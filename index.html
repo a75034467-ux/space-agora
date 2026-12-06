@@ -2774,7 +2774,7 @@
     replying: false, replyKind: "agree", replyTargetId: null,
     claimBusy: false, replyBusy: false,
     phase: null, fuel: null, lastTopicKey: "", lastClaimId: null, lastPhase: null,
-    summaryData: null, lastNoticeRoom: null, lastNoticeAt: 0
+    summaryData: null, lastNoticeRoom: null, lastNoticeAt: 0, crewSig: ""
   };
 
   var joy2 = { active: false, id: null, dx: 0, dy: 0, R: 32 };
@@ -3537,12 +3537,15 @@
   }
 
   /* --------- 승무원 목록 · 방장 내보내기 --------- */
+  var crewUI = { armId: null, armUntil: 0 };
+
   function kickCrew(userId, nick){
+    crewUI.armId = null;
+    crewUI.armUntil = 0;
     api("api/kick", { method: "POST", body: { user_id: userId } })
       .then(function(data){
         R.lastSig = "";
         renderRoom(data);
-        if (!$("crew-sheet").classList.contains("hidden")) renderCrewList();
         toast("👋 " + nick + " 님을 내보냈어요");
       })
       .catch(function(e){ toast(e.message || "내보내지 못했어요."); });
@@ -3563,28 +3566,37 @@
       return;
     }
     crew.forEach(function(c){
+      var isMe = c.id === R.meId;
       var item = el("div", "crew-item");
       item.appendChild(el("span", "avatar-dot", c.is_ai ? (c.emoji || "🤖") : "🧑"));
-      var who = el("span", "who", (c.nickname || "승무원") + (c.is_me ? " (나)" : ""));
+      var who = el("span", "who", (c.nickname || "승무원") + (isMe ? " (나)" : ""));
       who.appendChild(el("small", null, c.is_ai ? (c.role || "AI 승무원") : (c.id === host ? "방장" : "승무원")));
       item.appendChild(who);
       if (c.id === host && !c.is_ai) item.appendChild(el("span", "badge", "HOST"));
-      if (amHost && !c.is_me && !c.is_ai){
+      if (amHost && !isMe && !c.is_ai){
         var kb = el("button", "kick", "내보내기");
         kb.type = "button";
-        var armedUntil = 0;
+        function paint(){
+          var armed = crewUI.armId === c.id && performance.now() < crewUI.armUntil;
+          kb.classList.toggle("armed", armed);
+          kb.textContent = armed ? "정말 내보낼까요?" : "내보내기";
+        }
         kb.addEventListener("click", function(){
-          if (performance.now() < armedUntil){ kickCrew(c.id, c.nickname); return; }
-          armedUntil = performance.now() + 3000;
-          kb.classList.add("armed");
-          kb.textContent = "정말 내보낼까요?";
+          if (crewUI.armId === c.id && performance.now() < crewUI.armUntil){
+            kickCrew(c.id, c.nickname);
+            return;
+          }
+          crewUI.armId = c.id;
+          crewUI.armUntil = performance.now() + 3000;
+          paint();
           setTimeout(function(){
-            if (performance.now() >= armedUntil){
-              kb.classList.remove("armed");
-              kb.textContent = "내보내기";
+            if (crewUI.armId === c.id && performance.now() >= crewUI.armUntil){
+              crewUI.armId = null;
+              paint();
             }
           }, 3100);
         });
+        paint();
         item.appendChild(kb);
       }
       box.appendChild(item);
@@ -3618,6 +3630,7 @@
       C.fuel = 0; C.fuelTarget = 0; C.burst = 0;
       C.emotes = {}; C.seenEmotes = {};
       R.lastNoticeRoom = null; R.lastNoticeAt = 0;
+      R.crewSig = "";
     }
     R.roomId = r.id;
     R.room = data;
@@ -3642,7 +3655,11 @@
     applyCrewPositions(data.crew);
     applyEmotes(data.emotes || []);
     $("crew-count").textContent = String((data.crew || []).length);
-    if (!$("crew-sheet").classList.contains("hidden")) renderCrewList();
+    var crewSig = (data.crew || []).map(function(c){ return c.id + "|" + c.nickname; }).join(",");
+    if (crewSig !== R.crewSig){
+      R.crewSig = crewSig;
+      if (!$("crew-sheet").classList.contains("hidden")) renderCrewList();
+    }
 
     var notice = r.notice || { text: "", at: 0 };
     if (R.lastNoticeRoom !== r.id){
