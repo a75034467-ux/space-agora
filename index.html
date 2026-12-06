@@ -1,0 +1,3968 @@
+<!doctype html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#05070f">
+<meta name="description" content="우주 정거장 아고라 — 승무원들이 모여 6분씩 자유 주제로 토론하는 픽셀 우주 정거장. AI 승무원 소크라테스·플라톤·니체가 함께 이야기합니다.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="우주 정거장 아고라">
+<meta property="og:title" content="우주 정거장 아고라 · 자유 토론">
+<meta property="og:description" content="승무원들이 모여 6분씩 자유 주제로 토론하는 픽셀 우주 정거장. AI 승무원 소크라테스·플라톤·니체가 함께 이야기합니다.">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="우주 정거장 아고라 · 자유 토론">
+<meta name="twitter:description" content="승무원들이 모여 6분씩 자유 주제로 토론하는 픽셀 우주 정거장. AI 승무원 소크라테스·플라톤·니체가 함께 이야기합니다.">
+<title>우주 정거장 아고라 · 자유 토론</title>
+<style>
+  :root{
+    --bg:#04060f;
+    --panel:rgba(11,17,36,.9);
+    --panel-2:rgba(18,25,50,.72);
+    --line:rgba(126,160,255,.16);
+    --line-strong:rgba(126,160,255,.34);
+    --ink:#e9edff;
+    --dim:#95a2c9;
+    --cyan:#7fd7ff;
+    --violet:#c9a7ff;
+    --amber:#ffb86b;
+    --rose:#ff8fa3;
+    --mint:#7ef0c6;
+    --radius:20px;
+    --shadow:0 18px 60px rgba(0,0,0,.55);
+    color-scheme: dark;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0;background:var(--bg);color:var(--ink);
+    font-family:'Pretendard',-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo',system-ui,sans-serif;
+    font-size:15px;line-height:1.55;overflow:hidden;
+    -webkit-font-smoothing:antialiased;letter-spacing:-.01em;
+    -webkit-tap-highlight-color:transparent;
+  }
+  button{font-family:inherit;color:inherit}
+  input,textarea{font-family:inherit;color:inherit}
+  .hidden{display:none!important}
+
+  /* ================= 입장 게이트 ================= */
+  #gate{position:fixed;inset:0;z-index:20;overflow-y:auto;
+    background:
+      radial-gradient(1000px 640px at 78% -8%, rgba(80,60,170,.42) 0%, rgba(80,60,170,0) 62%),
+      radial-gradient(820px 520px at 8% 22%, rgba(30,110,190,.32) 0%, rgba(30,110,190,0) 66%),
+      radial-gradient(900px 700px at 50% 118%, rgba(12,40,80,.8) 0%, rgba(6,10,24,0) 62%),
+      linear-gradient(180deg,#04060f 0%,#080d20 52%,#04060f 100%);
+  }
+  #gate .stars{position:absolute;inset:-30%;pointer-events:none;
+    background-image:
+      radial-gradient(1.4px 1.4px at 24px 38px,#fff,transparent 60%),
+      radial-gradient(1px 1px at 128px 92px,#cfe2ff,transparent 60%),
+      radial-gradient(1.2px 1.2px at 212px 24px,#fff,transparent 60%),
+      radial-gradient(1px 1px at 64px 168px,#bcd6ff,transparent 60%),
+      radial-gradient(1.6px 1.6px at 300px 130px,#fff,transparent 60%);
+    background-size:360px 300px;opacity:.55;animation:drift 260s linear infinite}
+  @keyframes drift{from{transform:translate3d(0,0,0)}to{transform:translate3d(-200px,160px,0)}}
+  .gate-inner{position:relative;z-index:1;min-height:100%;max-width:520px;margin:0 auto;
+    padding:calc(38px + env(safe-area-inset-top)) 22px calc(30px + env(safe-area-inset-bottom));
+    display:flex;flex-direction:column;justify-content:center;gap:16px}
+  .gate-badge{display:inline-flex;align-items:center;gap:8px;align-self:flex-start;
+    border:1px solid rgba(127,215,255,.3);border-radius:999px;padding:5px 12px 5px 8px;
+    font-family:'Galmuri11','JetBrains Mono',monospace;font-size:10.5px;letter-spacing:.18em;
+    color:#a9e3ff;background:rgba(20,40,80,.5)}
+  .gate-badge i{width:7px;height:7px;border-radius:50%;background:var(--mint);box-shadow:0 0 10px var(--mint);
+    animation:blink 2.4s ease-in-out infinite}
+  @keyframes blink{50%{opacity:.35}}
+  #gate h1{font-family:'Hahmlet',serif;font-weight:600;font-size:clamp(34px,9vw,52px);line-height:1.16;
+    margin:2px 0 0;letter-spacing:-.03em;word-break:keep-all;
+    background:linear-gradient(180deg,#ffffff,#a9c4ff 65%,#7f9ae0);
+    -webkit-background-clip:text;background-clip:text;color:transparent}
+  #gate .lede{margin:0;color:#aebce0;font-size:13.2px;line-height:1.72;word-break:keep-all;max-width:42ch}
+  .gate-visual{position:relative;height:120px;margin:6px 0 2px;border-radius:18px;overflow:hidden;
+    border:1px solid rgba(126,160,255,.16);
+    background:linear-gradient(160deg,rgba(24,36,80,.55),rgba(6,10,24,.2))}
+  .gate-visual svg{position:absolute;inset:0;width:100%;height:100%}
+  .gate-form{display:flex;flex-direction:column;gap:10px;margin-top:2px}
+  .gate-field{display:flex;flex-direction:column;gap:7px}
+  .gate-field span{font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--dim)}
+  .gate-field input{width:100%;background:rgba(6,10,24,.8);border:1px solid var(--line-strong);
+    border-radius:14px;padding:14px 16px;font-size:16px;outline:none;color:var(--ink)}
+  .gate-field input:focus{border-color:rgba(127,215,255,.65);box-shadow:0 0 0 3px rgba(127,215,255,.12)}
+  .gate-go{border:1px solid rgba(160,190,255,.5);border-radius:16px;padding:15px 20px;font-size:16px;
+    font-weight:700;color:#fff;cursor:pointer;
+    background:linear-gradient(135deg,#2b6cff,#6f4bff 62%,#9b5cff);
+    box-shadow:0 12px 32px rgba(80,110,255,.4)}
+  .gate-go:active{transform:scale(.99)}
+  .gate-fine{margin:2px 0 0;font-size:11.5px;color:#7d8bb4;line-height:1.6}
+  .gate-keys{display:flex;gap:6px;flex-wrap:wrap;margin-top:2px}
+  .gate-keys span{border:1px solid var(--line);border-radius:8px;padding:3px 8px;font-size:10.5px;color:var(--dim);
+    font-family:'Galmuri11',monospace}
+
+  /* ================= 정거장 ================= */
+  #station{position:fixed;inset:0;z-index:5;overflow:hidden;background:#03050d}
+  #world{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+
+  .hud-top{position:absolute;top:0;left:0;right:0;z-index:6;display:flex;align-items:flex-start;
+    justify-content:space-between;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 12px 0;pointer-events:none}
+  .hud-left{display:flex;flex-direction:column;gap:3px;pointer-events:none}
+  .station-name{font-family:'Galmuri11','JetBrains Mono',monospace;font-size:12px;letter-spacing:.2em;
+    color:#dff0ff;text-shadow:0 2px 10px rgba(0,0,0,.9)}
+  .station-sub{display:flex;align-items:center;gap:6px;font-size:10.5px;color:#9fb4dd;
+    text-shadow:0 2px 8px rgba(0,0,0,.9);font-family:'Galmuri11',monospace;letter-spacing:.08em}
+  .station-sub i{width:6px;height:6px;border-radius:50%;background:var(--mint);box-shadow:0 0 8px var(--mint)}
+  .hud-right{display:flex;gap:6px;pointer-events:auto;flex:0 0 auto}
+  .hud-btn{border:1px solid rgba(126,160,255,.3);background:rgba(10,16,34,.78);color:#dce8ff;
+    border-radius:12px;padding:8px 11px;font-size:12px;font-weight:600;cursor:pointer;
+    backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);white-space:nowrap;
+    box-shadow:0 6px 18px rgba(0,0,0,.35)}
+  .hud-btn:active{transform:scale(.97)}
+  .hud-btn.primary{background:linear-gradient(135deg,#2b6cff,#7a4bff);border-color:rgba(160,190,255,.5);color:#fff}
+
+  .resume{position:absolute;z-index:7;left:12px;right:12px;top:calc(62px + env(safe-area-inset-top));
+    display:flex;align-items:center;gap:8px;padding:9px 10px 9px 13px;border-radius:14px;
+    background:rgba(18,12,40,.9);border:1px solid rgba(201,167,255,.4);box-shadow:0 10px 30px rgba(0,0,0,.45)}
+  .resume .txt{flex:1 1 auto;min-width:0;font-size:12px;color:#e7dcff;overflow:hidden;
+    text-overflow:ellipsis;white-space:nowrap}
+  .resume button{border:1px solid rgba(201,167,255,.5);background:rgba(201,167,255,.16);color:#f0e6ff;
+    border-radius:10px;padding:6px 11px;font-size:11.5px;font-weight:700;cursor:pointer;white-space:nowrap}
+  .resume .x{border:none;background:transparent;color:#9c93c4;font-size:14px;padding:4px 6px}
+
+  .hint{position:absolute;z-index:6;left:50%;top:calc(58px + env(safe-area-inset-top));transform:translateX(-50%);
+    padding:7px 14px;border-radius:999px;background:rgba(8,14,30,.82);border:1px solid var(--line);
+    font-size:11.5px;color:#c3d2f2;white-space:nowrap;transition:opacity .6s ease;pointer-events:none}
+  .hint.gone{opacity:0}
+
+  /* 조이스틱 */
+  .joy{position:absolute;z-index:6;left:8px;bottom:calc(10px + env(safe-area-inset-bottom));
+    width:172px;height:172px;display:grid;place-items:center;touch-action:none;user-select:none}
+  .joy-base{width:124px;height:124px;border-radius:50%;border:1px solid rgba(127,215,255,.26);
+    background:radial-gradient(circle at 50% 50%,rgba(44,78,150,.28),rgba(6,10,24,.18));
+    box-shadow:inset 0 0 26px rgba(80,140,255,.16),0 8px 24px rgba(0,0,0,.3)}
+  .joy-knob{position:absolute;width:56px;height:56px;border-radius:50%;pointer-events:none;
+    background:radial-gradient(circle at 36% 30%,#dbeaff,#6f92dd 62%,#31488a);
+    box-shadow:0 6px 18px rgba(0,0,0,.5),0 0 20px rgba(120,180,255,.35);
+    transition:box-shadow .18s ease}
+  .joy.active .joy-knob{box-shadow:0 6px 18px rgba(0,0,0,.5),0 0 28px rgba(150,210,255,.6)}
+  .joy-caption{position:absolute;bottom:2px;left:0;right:0;text-align:center;font-family:'Galmuri11',monospace;
+    font-size:9px;letter-spacing:.14em;color:rgba(159,180,221,.55);pointer-events:none}
+
+  /* 상황 버튼 */
+  .act{position:absolute;z-index:7;left:186px;right:12px;bottom:calc(22px + env(safe-area-inset-bottom));
+    display:flex;justify-content:flex-end;pointer-events:none}
+  .act-btn{pointer-events:auto;max-width:100%;display:flex;flex-direction:column;gap:1px;align-items:flex-start;
+    border:1px solid rgba(160,210,255,.55);border-radius:15px;padding:10px 16px;cursor:pointer;
+    background:linear-gradient(135deg,rgba(43,108,255,.96),rgba(122,75,255,.96));
+    box-shadow:0 12px 30px rgba(60,90,230,.45);color:#fff;text-align:left;
+    animation:pop .3s ease both}
+  @keyframes pop{from{opacity:0;transform:translateY(8px) scale(.96)}to{opacity:1;transform:none}}
+  .act-btn b{font-size:14.5px;font-weight:800;letter-spacing:-.01em;
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:230px}
+  .act-btn span{font-size:10.5px;color:rgba(230,240,255,.82);font-family:'Galmuri11',monospace;
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:230px}
+  .act-btn.ghost{background:linear-gradient(135deg,rgba(20,38,80,.95),rgba(28,24,64,.95));
+    border-color:rgba(127,215,255,.4)}
+  .act-btn:active{transform:scale(.985)}
+
+  /* 시트 */
+  .scrim{position:absolute;inset:0;z-index:8;background:rgba(2,4,12,.62);backdrop-filter:blur(2px)}
+  .sheet{position:absolute;z-index:9;left:0;right:0;bottom:0;max-height:82vh;display:flex;flex-direction:column;
+    background:linear-gradient(180deg,rgba(16,23,48,.98),rgba(8,12,28,.99));
+    border-top:1px solid rgba(127,215,255,.26);border-radius:22px 22px 0 0;
+    box-shadow:0 -20px 60px rgba(0,0,0,.6);animation:sheetIn .26s ease both;
+    padding-bottom:env(safe-area-inset-bottom)}
+  @keyframes sheetIn{from{transform:translateY(26px);opacity:.6}to{transform:none;opacity:1}}
+  .sheet-head{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:10px;
+    padding:16px 18px 10px;border-bottom:1px solid var(--line)}
+  .sheet-head h3{margin:0;font-family:"Hahmlet",serif;font-size:17px;font-weight:600}
+  .sheet-head .sheet-close{border:1px solid var(--line);background:transparent;color:var(--dim);
+    border-radius:10px;width:30px;height:30px;font-size:13px;cursor:pointer}
+  .sheet-body{flex:1 1 auto;min-height:0;overflow-y:auto;padding:14px 18px 20px;
+    display:flex;flex-direction:column;gap:12px}
+  .label{display:block;font-size:10.5px;letter-spacing:.15em;text-transform:uppercase;color:var(--dim)}
+  .label em{font-style:normal;color:var(--ink);letter-spacing:0;font-size:12px;margin-left:5px}
+
+  .ship-list{display:flex;flex-direction:column;gap:9px}
+  .ship-item{border:1px solid var(--line);border-radius:15px;padding:11px 12px;background:rgba(12,19,40,.7);
+    display:flex;flex-direction:column;gap:7px}
+  .ship-item-top{display:flex;align-items:center;gap:8px}
+  .ship-bay{font-family:'Galmuri11',monospace;font-size:10px;letter-spacing:.1em;color:var(--cyan);
+    border:1px solid rgba(127,215,255,.3);border-radius:6px;padding:1px 5px;flex:0 0 auto}
+  .ship-t{flex:1 1 auto;min-width:0;font-family:"Hahmlet",serif;font-size:14.5px;color:#f0f4ff;
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .ship-s{flex:0 0 auto;font-size:11px;color:var(--dim);font-family:'Galmuri11',monospace}
+  .ship-s.hot{color:var(--mint)}
+  .ship-q{font-size:11.5px;color:#93a4cc;line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;
+    -webkit-box-orient:vertical;overflow:hidden;word-break:keep-all}
+  .ship-row{display:flex;gap:7px}
+  .ship-row button{flex:1 1 auto;border:1px solid var(--line-strong);background:rgba(24,35,68,.7);color:#dbe7ff;
+    border-radius:10px;padding:8px 6px;font-size:12px;font-weight:700;cursor:pointer}
+  .ship-row button.go{background:linear-gradient(135deg,#2b6cff,#7a4bff);border-color:rgba(160,190,255,.5);color:#fff}
+  .ship-row button:disabled{opacity:.42;cursor:not-allowed}
+  .empty-ships{text-align:center;padding:26px 10px 30px;color:var(--dim);font-size:12.5px;line-height:1.7}
+
+  .custom-box{display:flex;flex-direction:column;gap:7px}
+  .custom-box input,.custom-box textarea{width:100%;background:rgba(6,10,24,.8);border:1px solid var(--line-strong);
+    border-radius:12px;padding:11px 12px;font-size:14px;outline:none;resize:none}
+  .custom-box input:focus,.custom-box textarea:focus{border-color:rgba(127,215,255,.6);
+    box-shadow:0 0 0 3px rgba(127,215,255,.1)}
+  .topic-preview{border-left:2px solid rgba(201,167,255,.5);padding:1px 0 1px 11px}
+  .topic-preview p{margin:0;font-family:"Hahmlet",serif;font-size:12.5px;line-height:1.55;color:#bccbea;
+    word-break:keep-all}
+  .chips{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:5px}
+  .chip{border:1px solid var(--line);background:rgba(10,16,34,.6);border-radius:10px;padding:9px 0;
+    text-align:center;font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--dim);cursor:pointer}
+  .chip.on{border-color:rgba(127,215,255,.7);background:rgba(127,215,255,.14);color:#eaf7ff;
+    box-shadow:0 0 14px rgba(127,215,255,.18)}
+  .btn{border:1px solid var(--line-strong);background:rgba(20,29,58,.8);color:var(--ink);border-radius:14px;
+    padding:13px 16px;font-size:14.5px;font-weight:700;cursor:pointer;width:100%}
+  .btn.primary{background:linear-gradient(135deg,#2b6cff,#6f4bff 60%,#9b5cff);
+    border-color:rgba(160,190,255,.55);box-shadow:0 10px 28px rgba(80,110,255,.35);color:#fff}
+  .btn.ghost{background:rgba(127,215,255,.07);border-color:rgba(127,215,255,.3);color:#d6efff}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  .btn:active{transform:scale(.99)}
+  .fine{margin:0;font-size:11px;line-height:1.6;color:#7d8bb4}
+  .err{margin:0;font-size:11.5px;color:#ffb3c1}
+
+  /* ================= 선실 ================= */
+  #room{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;
+    padding:max(10px,env(safe-area-inset-top)) 13px 0;
+    background:
+      radial-gradient(1000px 600px at 84% -10%, rgba(60,50,150,.35), transparent 62%),
+      radial-gradient(900px 600px at 6% 30%, rgba(20,90,160,.24), transparent 66%),
+      linear-gradient(180deg,#04060f,#070b1c 55%,#04060f)}
+  .rbar{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:4px 0 10px}
+  .rbar .back{display:flex;align-items:center;gap:7px;border:1px solid var(--line);background:rgba(10,16,34,.7);
+    color:#cfe0ff;border-radius:11px;padding:7px 11px;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap}
+  .rbar .mid{min-width:0;flex:1 1 auto;text-align:center}
+  .rbar .mid .st{display:block;font-family:'Galmuri11',monospace;font-size:10px;letter-spacing:.2em;
+    color:var(--cyan);opacity:.85}
+  .rbar .mid .ti{display:block;font-family:"Hahmlet",serif;font-size:14px;color:#eef4ff;overflow:hidden;
+    text-overflow:ellipsis;white-space:nowrap}
+  .timer{display:flex;align-items:baseline;gap:6px;border:1px solid var(--line-strong);
+    background:rgba(10,16,34,.7);border-radius:999px;padding:4px 11px;flex:0 0 auto}
+  .timer #timer-text{font-family:'JetBrains Mono',monospace;font-size:15px;font-variant-numeric:tabular-nums;
+    letter-spacing:.04em;color:#dff0ff}
+  .timer .timer-label{font-size:9.5px;letter-spacing:.16em;color:var(--dim);text-transform:uppercase}
+  .timer.urgent{border-color:rgba(255,143,163,.55);background:rgba(52,12,26,.7)}
+  .timer.urgent #timer-text{color:var(--rose);animation:pulse 1.1s ease-in-out infinite}
+  @keyframes pulse{50%{opacity:.55}}
+
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+  .room-main-wrap{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
+  .room-grid{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:10px}
+  .ship-panel{padding:13px 14px;border-radius:18px;flex:0 0 auto}
+  .ship-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+  .ship-head .label{margin-bottom:3px}
+  #room-topic-title{font-family:"Hahmlet",serif;font-size:16px;font-weight:600;line-height:1.32;
+    display:block;word-break:keep-all}
+  #room-topic-title-2{font-family:"Hahmlet",serif;font-size:16px;font-weight:600;line-height:1.32;
+    display:block;word-break:keep-all}
+  #room-question{margin:1px 0 0;font-size:10.5px;line-height:1.4;color:#8fa4cc;
+    word-break:keep-all;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .code{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.12em;color:var(--dim);
+    border:1px solid var(--line);border-radius:999px;padding:3px 9px;white-space:nowrap}
+  .deck{margin-top:8px;height:132px}
+  .deck svg{width:100%;height:100%;display:block;overflow:visible}
+  .seat-meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+  .seat-chip{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);border-radius:999px;
+    padding:3px 9px 3px 6px;font-size:10.5px;color:#cfdcf8;background:rgba(8,13,28,.6);max-width:148px}
+  .seat-chip .dot{width:13px;height:13px;border-radius:50%;flex:0 0 auto}
+  .seat-chip span.t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .actions{display:flex;flex-direction:column;gap:7px;margin-top:10px}
+  .actions .row{display:flex;gap:7px}
+  .room-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:8px}
+  .room-foot .state{font-size:10.5px;color:var(--dim)}
+  .room-foot button{border:1px solid var(--line);background:transparent;color:#b9c8e8;border-radius:10px;
+    padding:6px 12px;font-size:11.5px;cursor:pointer;white-space:nowrap}
+
+  .room-main{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;position:relative}
+
+  #waiting-main{flex:1 1 auto;min-height:0;overflow-y:auto;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;text-align:center;padding:10px 8px 22px;gap:5px}
+  .radar{width:92px;height:92px;border-radius:50%;border:1px solid rgba(127,215,255,.35);position:relative;
+    margin-bottom:8px;box-shadow:0 0 40px rgba(80,160,255,.18) inset}
+  .radar::before,.radar::after{content:"";position:absolute;inset:0;border-radius:50%;
+    border:1px solid rgba(127,215,255,.35);animation:ping 2.8s ease-out infinite}
+  .radar::after{animation-delay:1.4s}
+  @keyframes ping{from{transform:scale(.35);opacity:.9}to{transform:scale(1.15);opacity:0}}
+  .radar .core{position:absolute;left:50%;top:50%;width:9px;height:9px;border-radius:50%;
+    transform:translate(-50%,-50%);background:var(--cyan);box-shadow:0 0 18px var(--cyan)}
+  #waiting-main h2{font-family:"Hahmlet",serif;font-size:18px;margin:0}
+  #waiting-main p{margin:2px 0 0;color:var(--dim);font-size:12px;line-height:1.65;max-width:32ch;word-break:keep-all}
+
+  .chat{flex:1 1 auto;min-height:0;overflow-y:auto;padding:8px 2px 14px;display:flex;flex-direction:column;
+    gap:11px;scrollbar-width:thin}
+  .msg{display:flex;gap:8px;align-items:flex-start;animation:msgIn .22s ease both}
+  @keyframes msgIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .avatar{width:30px;height:30px;border-radius:50%;flex:0 0 auto;display:grid;place-items:center;
+    font-size:12px;font-weight:700;border:1px solid rgba(255,255,255,.12);
+    background:rgba(255,255,255,.06);color:#dfe9ff;margin-top:2px}
+  .msg-body{min-width:0;flex:1 1 auto;background:rgba(14,21,44,.72);border:1px solid var(--line);
+    border-radius:4px 16px 16px 16px;padding:8px 11px 7px;max-width:100%}
+  .msg.me .msg-body{background:rgba(60,80,190,.16);border-color:rgba(127,160,255,.3);
+    border-radius:16px 4px 16px 16px}
+  .msg-head{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:2px}
+  .msg-name{font-size:11.5px;font-weight:700;color:#e6efff}
+  .tag{font-size:9.5px;padding:1px 6px;border-radius:6px;border:1px solid transparent}
+  .tag-사유{color:#a9e6ff;background:rgba(127,215,255,.12);border-color:rgba(127,215,255,.25)}
+  .tag-반론{color:#ffc2cc;background:rgba(255,143,163,.12);border-color:rgba(255,143,163,.25)}
+  .tag-질문{color:#ffd8a8;background:rgba(255,184,107,.12);border-color:rgba(255,184,107,.25)}
+  .msg-time{font-size:9.5px;color:#6f7da6;margin-left:auto;font-family:'JetBrains Mono',monospace}
+  .msg-text{margin:0;font-size:14px;line-height:1.62;color:#e2e9ff;word-break:break-word;white-space:pre-wrap}
+  .reacts{display:flex;gap:5px;margin-top:6px}
+  .react{border:1px solid var(--line);background:transparent;border-radius:999px;padding:2px 9px;
+    font-size:10.5px;color:var(--dim);cursor:pointer;display:inline-flex;align-items:center;gap:4px}
+  .react.on{border-color:rgba(127,215,255,.55);color:#d9f4ff;background:rgba(127,215,255,.12)}
+  .react.on.dis{border-color:rgba(255,143,163,.55);color:#ffd3da;background:rgba(255,143,163,.12)}
+  .typing{padding:2px 4px 8px;font-size:11px;color:var(--dim);display:flex;align-items:center;gap:7px;flex:0 0 auto}
+  .typing .dots{display:inline-flex;gap:3px}
+  .typing .dots i{width:4px;height:4px;border-radius:50%;background:var(--dim);animation:bounce 1.1s infinite}
+  .typing .dots i:nth-child(2){animation-delay:.15s}
+  .typing .dots i:nth-child(3){animation-delay:.3s}
+  @keyframes bounce{0%,60%,100%{transform:translateY(0);opacity:.5}30%{transform:translateY(-3px);opacity:1}}
+
+  .composer{flex:0 0 auto;border-top:1px solid var(--line);padding:7px 0 calc(9px + env(safe-area-inset-bottom));
+    background:linear-gradient(180deg,rgba(6,10,22,0),rgba(6,10,22,.92) 28%)}
+  .tags{display:flex;gap:5px;margin-bottom:6px}
+  .tagchip{border:1px solid var(--line);background:rgba(10,16,34,.7);border-radius:999px;padding:4px 11px;
+    font-size:11px;color:var(--dim);cursor:pointer}
+  .tagchip.on[data-tag="사유"]{color:#bfeeff;border-color:rgba(127,215,255,.55);background:rgba(127,215,255,.13)}
+  .tagchip.on[data-tag="반론"]{color:#ffd0d8;border-color:rgba(255,143,163,.55);background:rgba(255,143,163,.13)}
+  .tagchip.on[data-tag="질문"]{color:#ffe1b8;border-color:rgba(255,184,107,.55);background:rgba(255,184,107,.13)}
+  .composer-row{display:flex;gap:7px;align-items:flex-end}
+  .composer textarea{flex:1 1 auto;resize:none;background:rgba(9,14,30,.9);border:1px solid var(--line-strong);
+    border-radius:14px;padding:10px 12px;font-size:14.5px;line-height:1.5;outline:none;max-height:100px;
+    min-height:42px;color:var(--ink)}
+  .composer textarea:focus{border-color:rgba(127,215,255,.6);box-shadow:0 0 0 3px rgba(127,215,255,.1)}
+  .send{width:44px;height:42px;flex:0 0 auto;border-radius:14px;border:1px solid rgba(160,190,255,.5);
+    background:linear-gradient(135deg,#2b6cff,#7a4bff);color:#fff;font-size:17px;cursor:pointer;
+    box-shadow:0 8px 22px rgba(70,100,255,.35)}
+  .send:disabled{opacity:.4}
+
+  #summary-main{flex:1 1 auto;min-height:0;overflow-y:auto;padding:4px 2px 22px}
+  .summary-card{padding:16px;border-radius:18px}
+  .eyebrow{font-family:'Galmuri11','JetBrains Mono',monospace;font-size:10px;letter-spacing:.24em;
+    text-transform:uppercase;color:var(--cyan);opacity:.82;margin:0 0 6px}
+  .summary-card h2{font-family:"Hahmlet",serif;font-size:20px;margin:0 0 4px}
+  .summary-card .sub{color:var(--dim);font-size:11.5px;margin:0 0 13px}
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:13px}
+  .stat{border:1px solid var(--line);border-radius:12px;padding:9px;text-align:center;background:rgba(8,13,28,.5)}
+  .stat b{display:block;font-family:'JetBrains Mono',monospace;font-size:19px;color:#dff0ff;line-height:1.2}
+  .stat span{font-size:10px;color:var(--dim);letter-spacing:.05em}
+  .quote{margin:0 0 13px;padding:12px 14px;border-radius:13px;border:1px solid rgba(255,184,107,.3);
+    background:rgba(255,184,107,.08)}
+  .quote .q-label{font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--amber);opacity:.85}
+  .quote p{margin:5px 0 5px;font-family:"Hahmlet",serif;font-size:14.5px;line-height:1.6;color:#fff6e8;
+    word-break:keep-all}
+  .quote .q-by{font-size:11px;color:var(--dim)}
+  .crew-lines{display:flex;flex-direction:column;gap:6px;margin-bottom:13px}
+  .crew-line{display:flex;align-items:center;gap:8px;font-size:11.5px;color:#cbd8f6}
+  .crew-line .bar{height:5px;border-radius:3px;background:linear-gradient(90deg,#4b7bff,#a06bff);opacity:.8}
+  .crew-line .n{margin-left:auto;font-family:'JetBrains Mono',monospace;color:var(--dim);font-size:10.5px}
+  .summary-actions{display:flex;flex-direction:column;gap:7px}
+  .transcript-title{font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--dim);
+    margin:16px 2px 7px}
+  .chat.readonly{padding-top:0}
+
+  /* 토스트 */
+  .toast{position:fixed;left:50%;bottom:calc(120px + env(safe-area-inset-bottom));transform:translateX(-50%);
+    z-index:60;background:rgba(14,22,44,.96);border:1px solid rgba(127,215,255,.4);color:#dff0ff;
+    padding:10px 16px;border-radius:12px;font-size:12.5px;box-shadow:var(--shadow);max-width:86vw;
+    text-align:center;line-height:1.5}
+
+  /* ================= 선실 · 2D 픽셀 캐빈 ================= */
+  .rbar .mid .q{display:block;font-size:10.5px;color:#8fa4cc;line-height:1.35;margin-top:1px;
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .room-main-wrap{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:8px;padding-bottom:calc(6px + env(safe-area-inset-bottom))}
+
+  .cabin-stage{position:relative;flex:1 1 auto;min-height:186px;border-radius:18px;overflow:hidden;
+    border:1px solid var(--line);background:#05080f;box-shadow:var(--shadow)}
+  #cabin{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+  .cabin-top{position:absolute;top:8px;left:8px;right:8px;z-index:3;display:flex;align-items:flex-start;
+    justify-content:space-between;gap:8px;pointer-events:none}
+  .cabin-top .hud-btn{pointer-events:auto;font-size:11px;padding:6px 10px}
+  .cabin-top .hud-btn b{font-family:'Galmuri11',monospace;color:var(--amber)}
+
+  .spot-banner{display:flex;align-items:center;gap:6px;flex:0 1 auto;min-width:0;max-width:none;pointer-events:none;
+    background:linear-gradient(135deg,rgba(64,44,12,.94),rgba(12,30,40,.92));
+    border:1px solid rgba(255,214,140,.55);border-radius:999px;padding:5px 12px 5px 8px;
+    box-shadow:0 0 22px rgba(255,200,120,.25);animation:spotIn .3s ease both;min-width:0}
+  @keyframes spotIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+  .spot-banner .mic{font-size:12px;flex:0 0 auto}
+  .spot-banner .who{font-size:11.5px;font-weight:800;color:#ffe9bf;white-space:nowrap;
+    overflow:hidden;text-overflow:ellipsis;min-width:0}
+  .spot-banner .cnt{font-size:10px;font-family:'Galmuri11',monospace;color:#bfe9e0;white-space:nowrap;flex:0 0 auto}
+
+  .cabin-top-right{display:flex;gap:6px;pointer-events:auto;flex:0 0 auto}
+  .cabin-top-right .hud-btn{pointer-events:auto}
+  #btn-end{font-size:13px;padding:6px 9px}
+  #btn-end.armed{border-color:rgba(255,143,163,.75);color:#ffd6dd;background:rgba(90,20,36,.85)}
+
+  /* 생각 연료 게이지 */
+  .fuel-hud{position:absolute;top:44px;left:8px;right:8px;z-index:3;display:flex;align-items:center;gap:7px;
+    padding:5px 10px;border-radius:999px;background:rgba(26,13,6,.74);border:1px solid rgba(255,168,80,.3);
+    backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);pointer-events:none;
+    box-shadow:0 6px 18px rgba(0,0,0,.35)}
+  .fuel-hud .ff{font-size:12px;filter:drop-shadow(0 0 6px rgba(255,150,60,.85))}
+  .fuel-hud .fl{font-family:'Galmuri11',monospace;font-size:9px;letter-spacing:.13em;color:#ffd5a6;white-space:nowrap}
+  .fuel-hud .fbar{flex:1 1 auto;min-width:0;height:8px;border-radius:999px;background:rgba(58,28,12,.92);
+    border:1px solid rgba(255,168,80,.22);overflow:hidden}
+  .fuel-hud .fbar i{display:block;height:100%;width:2%;border-radius:999px;
+    background:linear-gradient(90deg,#ff6f27,#ffb86b 58%,#fff1c8);
+    box-shadow:0 0 12px rgba(255,150,60,.75);transition:width .6s ease}
+  .fuel-hud .fp{font-family:'JetBrains Mono',monospace;font-size:10px;color:#ffe3bd;width:34px;text-align:right}
+  .fuel-hud.full{border-color:rgba(255,220,150,.75);box-shadow:0 0 26px rgba(255,160,60,.4)}
+
+  /* 주제 선정 카드 — 자유 주제 직접 입력 */
+  .pick-title{font-family:"Hahmlet",serif;font-size:15px;margin:6px 0 2px;color:#f5e9ff;word-break:keep-all}
+  #pick-custom{gap:8px;margin:9px 0 2px}
+  #pick-custom input{background:rgba(22,16,44,.88);border-color:rgba(201,167,255,.45);
+    font-size:16px;font-weight:600;padding:14px 13px;color:#f6f0ff}
+  #pick-custom input::placeholder{color:#8d86b8;font-weight:500}
+  #pick-custom input:focus{border-color:rgba(201,167,255,.8);
+    box-shadow:0 0 0 3px rgba(201,167,255,.14)}
+  #pick-custom textarea{font-size:14px}
+  #pick-custom .btn{padding:14px 16px;font-size:15px}
+  .pick-hint{margin:0;font-size:11px;line-height:1.55;color:#9d94c4;word-break:keep-all}
+
+  /* 태블릿 · 넓은 화면 전용 패널 요소 (기본은 숨김) */
+  .panel-topic,.fuel-hud.in-panel{display:none}
+  .panel-topic{border:1px solid var(--line);border-radius:14px;padding:11px 13px;background:rgba(12,19,40,.7)}
+  .panel-topic .label{display:block;margin-bottom:4px}
+  .panel-topic b{display:block;font-family:"Hahmlet",serif;font-size:16px;font-weight:600;line-height:1.36;
+    color:#f0f5ff;word-break:keep-all}
+  .panel-topic p{margin:4px 0 0;font-size:11.5px;line-height:1.55;color:#9fb0d4;word-break:keep-all}
+  .pt-meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  .pt-meta span{font-family:'Galmuri11','JetBrains Mono',monospace;font-size:9.5px;letter-spacing:.08em;
+    color:#cfe0ff;border:1px solid var(--line);border-radius:999px;padding:2px 8px;white-space:nowrap}
+
+  /* 찬반 투표 카드 */
+  .vote-q{margin:6px 0 2px;font-size:14px;color:#ffe9d2}
+  .vote-q b{color:#ffd08a}
+  .vote-topic{margin:0 0 8px;font-size:12px;color:#c9b6a4;font-family:"Hahmlet",serif;word-break:keep-all}
+  .vote-tally{display:flex;gap:8px;margin-bottom:8px}
+  .vote-tally span{flex:1 1 auto;text-align:center;font-size:11.5px;border-radius:11px;padding:6px 4px;
+    border:1px solid var(--line);color:#cfdcf8}
+  .vote-tally .yes{border-color:rgba(255,184,107,.45);background:rgba(255,184,107,.1);color:#ffd9a8}
+  .vote-tally .no{border-color:rgba(127,215,255,.4);background:rgba(127,215,255,.08);color:#c8e9ff}
+  .vote-tally b{font-family:'JetBrains Mono',monospace;font-size:14px;margin-left:3px}
+  .vote-btns{display:flex;gap:7px}
+  .vote-btns .btn{padding:10px 8px;font-size:13px}
+  .vote-btns .btn.on{box-shadow:0 0 0 2px rgba(255,255,255,.18) inset;transform:translateY(-1px)}
+  .vote-list{display:flex;flex-direction:column;gap:5px;margin-top:9px}
+  .vote-line{display:flex;gap:6px;align-items:flex-start;font-size:11.5px;color:#cfdcf8;
+    border-left:2px solid rgba(255,184,107,.5);padding-left:8px}
+  .vote-line.no{border-left-color:rgba(127,215,255,.5)}
+  .vote-line .vl-who{font-weight:700;color:#e6efff;white-space:nowrap}
+  .vote-line .vl-why{color:#9fb0cf;font-size:10.5px;line-height:1.4}
+
+  .stats.four{grid-template-columns:repeat(2,1fr)}
+  .create-note{border:1px solid rgba(255,184,107,.28);background:rgba(255,184,107,.07);border-radius:14px;
+    padding:10px 12px;display:flex;flex-direction:column;gap:5px}
+  .create-note b{font-size:12.5px;color:#ffd9a8}
+  .create-note p{margin:0;font-size:11.5px;line-height:1.6;color:#c3cfe6;word-break:keep-all}
+  .name-input{width:100%;background:rgba(6,10,24,.8);border:1px solid var(--line-strong);border-radius:13px;
+    padding:12px 13px;font-size:15px;outline:none;color:var(--ink)}
+  .name-input:focus{border-color:rgba(127,215,255,.6);box-shadow:0 0 0 3px rgba(127,215,255,.1)}
+
+  .joy.small{width:136px;height:136px;z-index:3}
+  .joy.small .joy-base{width:104px;height:104px}
+  .joy.small .joy-knob{width:46px;height:46px}
+  .joy.small .joy-caption{font-size:8px}
+
+  .wait-panel{position:absolute;left:50%;bottom:10px;top:auto;transform:translateX(-50%);z-index:4;
+    width:calc(100% - 28px);max-width:360px;text-align:center;padding:12px 14px;border-radius:16px;
+    background:rgba(8,13,28,.94);border:1px solid var(--line-strong);box-shadow:var(--shadow)}
+  .wait-panel h2{margin:0;font-family:"Hahmlet",serif;font-size:16px}
+  .wait-panel p{margin:3px 0 9px;font-size:11.5px;color:var(--dim);line-height:1.55;word-break:keep-all}
+  .wait-actions{display:flex;flex-direction:column;gap:6px}
+  .wait-actions .btn{padding:10px;font-size:13px}
+  .wait-panel .small{padding:8px;font-size:11.5px;margin-top:6px}
+
+  .stage-panel{flex:0 0 auto;max-height:44vh;min-height:120px;overflow-y:auto;
+    display:flex;flex-direction:column;gap:7px;padding:0 1px 2px}
+  .spot-card{border:1px solid rgba(255,214,140,.26);border-radius:16px;padding:11px 13px;
+    background:linear-gradient(160deg,rgba(42,32,12,.5),rgba(10,16,30,.92));box-shadow:0 10px 30px rgba(0,0,0,.35)}
+  .spot-card-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .spot-pos{font-family:'Galmuri11',monospace;font-size:9.5px;letter-spacing:.06em;color:var(--amber);opacity:.85}
+  .spot-body{margin:6px 0 8px;font-family:"Hahmlet",serif;font-size:14.5px;line-height:1.55;
+    color:#fff6e8;word-break:keep-all}
+  .spot-body.empty{font-size:12.5px;color:#9fb0d4;font-family:'Pretendard',sans-serif}
+  .spot-foot{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .spot-author{font-size:11px;color:#cfd9f2;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .spot-counts{display:flex;gap:6px;flex:0 0 auto}
+  .spot-counts .cnt{font-size:10.5px;font-family:'Galmuri11',monospace;border:1px solid var(--line);
+    border-radius:999px;padding:2px 8px;color:#dbe9ff;white-space:nowrap}
+  .spot-counts .cnt.agree{border-color:rgba(127,240,198,.45);color:#baf5e2}
+  .spot-counts .cnt.dis{border-color:rgba(255,143,163,.45);color:#ffd0d8}
+
+  .spot-replies{display:flex;flex-direction:column;gap:7px;margin-top:9px}
+  .spot-replies .fine{margin:0}
+  .reply-item{display:flex;gap:7px;align-items:flex-start;border-left:2px solid rgba(127,240,198,.55);
+    padding-left:8px}
+  .reply-item.dis{border-left-color:rgba(255,143,163,.6)}
+  .reply-item .kind{font-size:11px;flex:0 0 auto;line-height:1.4}
+  .reply-copy{min-width:0;flex:1 1 auto}
+  .reply-copy .who{display:block;font-size:10px;color:#9fb2d8;margin-bottom:1px}
+  .reply-copy p{margin:0;font-size:12.8px;line-height:1.5;color:#e6edff;word-break:break-word}
+
+  .reply-cta{display:flex;gap:7px;margin-top:11px}
+  .reply-cta .btn{padding:9px 8px;font-size:12.5px;border-radius:12px}
+  .btn.agree{background:rgba(127,240,198,.12);border-color:rgba(127,240,198,.45);color:#c9ffe9}
+  .btn.dis{background:rgba(255,143,163,.12);border-color:rgba(255,143,163,.45);color:#ffd6dd}
+  .reply-bar{margin-top:10px;display:flex;flex-direction:column;gap:6px}
+  .reply-kinds{display:flex;gap:6px}
+  .reply-kinds .kind{border:1px solid var(--line);background:rgba(10,16,34,.72);border-radius:999px;
+    padding:4px 11px;font-size:11.5px;color:var(--dim);cursor:pointer}
+  .reply-kinds .kind.on.agree{border-color:rgba(127,240,198,.6);color:#c9ffe9;background:rgba(127,240,198,.14)}
+  .reply-kinds .kind.on.dis{border-color:rgba(255,143,163,.6);color:#ffd6dd;background:rgba(255,143,163,.14)}
+  .reply-row{display:flex;gap:6px;align-items:center}
+  .reply-row input{flex:1 1 auto;min-width:0;background:rgba(9,14,30,.92);border:1px solid var(--line-strong);
+    border-radius:12px;padding:10px 11px;font-size:14px;outline:none;color:var(--ink)}
+  .reply-row input:focus{border-color:rgba(127,215,255,.6);box-shadow:0 0 0 3px rgba(127,215,255,.1)}
+  .reply-row .send{width:42px;height:42px;font-size:16px}
+
+  #claim-sheet textarea{width:100%;resize:none;background:rgba(6,10,24,.85);border:1px solid var(--line-strong);
+    border-radius:13px;padding:12px 13px;font-size:14.5px;line-height:1.55;outline:none;color:var(--ink)}
+  #claim-sheet textarea:focus{border-color:rgba(255,214,140,.6);box-shadow:0 0 0 3px rgba(255,214,140,.1)}
+
+  .tl-item{border:1px solid var(--line);border-radius:13px;padding:10px 12px;background:rgba(10,16,34,.62);
+    display:flex;flex-direction:column;gap:5px}
+  .tl-item .top{display:flex;justify-content:space-between;gap:8px;font-size:10.5px;color:var(--dim)}
+  .tl-item .top span:last-child{font-family:'Galmuri11',monospace;color:#9fb2d8;white-space:nowrap}
+  .tl-item p{margin:0;font-size:13px;line-height:1.55;color:#e8efff;word-break:keep-all}
+
+  .quote.debate{border-color:rgba(255,143,163,.32);background:rgba(255,143,163,.07)}
+  .quote.debate .q-label{color:#ffb3c1}
+
+  #typing{flex:0 0 auto}
+
+  /* ===== 반응형 기본: 모바일 세로 = 상단 선실 캔버스 + 하단 조작·토론 패널 ===== */
+  #room{height:100vh;height:100dvh}
+  .cabin-stage{min-height:170px}
+  .stage-panel{max-height:46vh;-webkit-overflow-scrolling:touch}
+
+  /* 태블릿 · 넓은 화면: 좌우 2단 — 왼쪽 선실 캔버스+조이스틱, 오른쪽 연료·주제·토론·투표 패널 */
+  @media (min-width:768px){
+    .room-main-wrap{flex-direction:row;gap:16px;padding-bottom:calc(10px + env(safe-area-inset-bottom))}
+    .cabin-stage{flex:1 1 auto;min-height:0;border-radius:20px}
+    #stage-panel{width:clamp(320px,36vw,430px);flex:0 0 clamp(320px,36vw,430px);max-height:none;
+      min-height:0;overflow-y:auto;padding:0 2px 6px;gap:10px}
+    .panel-topic{display:block}
+    .fuel-hud.in-panel{display:flex;position:static;box-shadow:none}
+    .cabin-stage .fuel-hud{display:none}
+    .wait-panel{top:auto;bottom:16px;width:auto;max-width:420px;transform:translate(-50%,0)}
+    #summary-main{padding-right:2px}
+  }
+
+  /* 넓은 화면 */
+  @media (min-width:768px){
+    .stats.four{grid-template-columns:repeat(4,1fr)}
+    #gate .gate-inner{max-width:620px}
+    .gate-visual{height:170px}
+    .hud-top{padding:16px 20px 0}
+    .joy{left:22px;bottom:22px}
+    .act{left:220px;right:20px;bottom:28px}
+    .sheet{left:auto;right:18px;bottom:18px;width:420px;max-height:74vh;border-radius:20px;
+      border:1px solid rgba(127,215,255,.26)}
+    .scrim{border-radius:0}
+    #room{padding:16px 22px 0;max-width:1180px;margin:0 auto}
+    .room-grid{flex-direction:row;gap:16px}
+    .ship-side{width:340px;flex:0 0 340px;display:flex;flex-direction:column;gap:10px}
+    .deck{height:180px}
+    #room-question{-webkit-line-clamp:2}
+    .summary-actions{flex-direction:row}
+    .summary-actions .btn{flex:1 1 auto}
+  }
+  @media (min-width:1080px){
+    #stage-panel{width:440px;flex-basis:440px}
+    .ship-side{width:370px;flex-basis:370px}
+    .deck{height:200px}
+  }
+  /* 짧은 가로 화면(폰을 눕힌 경우)도 세로 낭비 없이 좌우 2단으로 */
+  @media (max-height:540px) and (orientation:landscape){
+    #room{padding:8px 12px 0}
+    .rbar{padding:2px 0 6px}
+    .room-main-wrap{flex-direction:row;gap:12px;padding-bottom:calc(6px + env(safe-area-inset-bottom))}
+    .cabin-stage{min-height:0;border-radius:16px}
+    #stage-panel{flex:0 0 44%;width:44%;max-height:none;min-height:0;overflow-y:auto;gap:8px}
+    .panel-topic{display:none}
+    .fuel-hud.in-panel{display:flex;position:static}
+    .cabin-stage .fuel-hud{display:none}
+    .joy.small{width:112px;height:112px}
+    .joy.small .joy-base{width:88px;height:88px}
+    .joy.small .joy-knob{width:40px;height:40px}
+  }
+  @media (max-width:380px){
+    .hud-btn{padding:7px 9px;font-size:11px}
+    .joy{width:156px;height:156px}
+    .joy-base{width:112px;height:112px}
+    .act{left:170px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{animation-duration:.001s!important;animation-iteration-count:1!important;transition:none!important}
+  }
+</style>
+</head>
+<body>
+
+<!-- ================= 입장 ================= -->
+<div id="gate">
+  <div class="stars" aria-hidden="true"></div>
+  <div class="gate-inner">
+    <div class="gate-badge"><i></i> ORBITAL SEMINAR · DECK 01</div>
+    <h1>우주 정거장<br>아고라</h1>
+    <p class="lede">주제 없이 우주선에 오릅니다. 승무원이 모이면 출항하고, 선실 한가운데 모닥불 곁에서 <b>6분마다 돌아가며</b> 그날의 이야깃거리를 정합니다. 일상 고민부터 인간관계, 가치관, 심오한 질문까지 무엇이든 좋아요. 주장과 공감·반박이 쌓일수록 생각이 연료가 되어 불이 타오르고, 6분이 지나면 ‘한 번 더 이야기할까’ 찬반 투표가 열립니다.</p>
+    <div class="gate-visual" aria-hidden="true">
+      <svg viewBox="0 0 400 150" preserveAspectRatio="xMidYMid slice">
+        <defs>
+          <linearGradient id="gv-hull" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#dbe4f5"/><stop offset="100%" stop-color="#6d7fa6"/>
+          </linearGradient>
+          <linearGradient id="gv-glass" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#8fd9ff" stop-opacity=".55"/>
+            <stop offset="100%" stop-color="#2a5a9a" stop-opacity=".15"/>
+          </linearGradient>
+        </defs>
+        <circle cx="332" cy="34" r="26" fill="#8fb4ff" opacity=".55"/>
+        <circle cx="332" cy="34" r="26" fill="none" stroke="#cfe0ff" stroke-opacity=".4"/>
+        <ellipse cx="332" cy="38" rx="46" ry="9" fill="none" stroke="#c9b8ff" stroke-opacity=".5" stroke-width="3"
+                 transform="rotate(-14 332 38)"/>
+        <g opacity=".9">
+          <rect x="0" y="96" width="400" height="54" fill="#0a1122"/>
+          <rect x="0" y="96" width="400" height="3" fill="#2c3c68"/>
+          <g stroke="#25325a" stroke-width="2">
+            <path d="M40 96v54M120 96v54M200 96v54M280 96v54M360 96v54"/>
+          </g>
+          <path d="M0 108h400" stroke="#1b2547" stroke-width="1"/>
+        </g>
+        <g transform="translate(196 70)">
+          <ellipse cx="0" cy="16" rx="54" ry="9" fill="#000" opacity=".35"/>
+          <path d="M-52 2c8-16 30-24 56-24 22 0 42 8 50 22-8 14-28 22-50 22-26 0-48-8-56-20Z"
+                fill="url(#gv-hull)" opacity=".95"/>
+          <path d="M-16 -20c12-6 24-6 36 0" stroke="#ffffff" stroke-opacity=".5" fill="none" stroke-width="2"/>
+          <rect x="24" y="-14" width="26" height="13" rx="6" fill="url(#gv-glass)"/>
+          <rect x="-40" y="0" width="60" height="4" rx="2" fill="#7fd7ff" opacity=".85"/>
+          <circle cx="-52" cy="6" r="4" fill="#7fd7ff" opacity=".9"/>
+        </g>
+        <g fill="#fff" opacity=".8">
+          <circle cx="60" cy="22" r="1.1"/><circle cx="150" cy="12" r="1"/><circle cx="248" cy="30" r="1.2"/>
+          <circle cx="92" cy="60" r=".9"/><circle cx="300" cy="72" r="1"/><circle cx="24" cy="78" r="1"/>
+        </g>
+      </svg>
+    </div>
+    <div class="gate-form">
+      <label class="gate-field">
+        <span>승무원 이름</span>
+        <input id="gate-nick" type="text" maxlength="16" placeholder="예: 모닥불지기" autocomplete="nickname" enterkeyhint="go">
+      </label>
+      <button id="gate-enter" class="gate-go" type="button">정거장 입장하기</button>
+      <p class="gate-fine">누군가 주장을 올리면 그 주장이 모닥불 앞 스포트라이트를 차지하고, 다른 승무원들이 👍 공감과 ⚡ 반박으로 답합니다. 그 답이 생각 연료가 됩니다.</p>
+      <div class="gate-keys"><span>조이스틱</span><span>WASD</span><span>↑ ↓ ← →</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= 정거장 ================= -->
+<div id="station" class="hidden">
+  <canvas id="world"></canvas>
+
+  <div class="hud-top">
+    <div class="hud-left">
+      <span class="station-name">AGORA STATION</span>
+      <span class="station-sub"><i></i><span id="online">정거장 · 1명</span></span>
+    </div>
+    <div class="hud-right">
+      <button id="btn-ships" class="hud-btn" type="button">🛰 우주선</button>
+      <button id="btn-create" class="hud-btn primary" type="button">＋ 우주선</button>
+    </div>
+  </div>
+
+  <div id="resume" class="resume hidden">
+    <span class="txt" id="resume-text"></span>
+    <button id="resume-go" type="button">복귀</button>
+    <button class="x" id="resume-x" type="button" aria-label="닫기">✕</button>
+  </div>
+
+  <div id="hint" class="hint">👆 조이스틱을 밀거나 WASD 로 걸어보세요</div>
+
+  <div id="joy" class="joy">
+    <div class="joy-base"></div>
+    <div class="joy-knob" id="joy-knob"></div>
+    <div class="joy-caption">MOVE</div>
+  </div>
+
+  <div id="action" class="act hidden">
+    <button id="act-btn" class="act-btn" type="button">
+      <b id="act-label">탑승하기</b>
+      <span id="act-sub"></span>
+    </button>
+  </div>
+
+  <div id="scrim" class="scrim hidden"></div>
+
+  <div id="drawer" class="sheet hidden">
+    <div class="sheet-head">
+      <h3>도킹 중인 우주선</h3>
+      <button class="sheet-close" data-close="drawer" type="button" aria-label="닫기">✕</button>
+    </div>
+    <div class="sheet-body">
+      <div id="ship-list" class="ship-list"></div>
+    </div>
+  </div>
+
+  <div id="create" class="sheet hidden">
+    <div class="sheet-head">
+      <h3>토론 우주선 건조</h3>
+      <button class="sheet-close" data-close="create" type="button" aria-label="닫기">✕</button>
+    </div>
+    <div class="sheet-body">
+      <span class="label">선박 이름 <em>비워두면 자동</em></span>
+      <input id="ship-name" class="name-input" type="text" maxlength="20" placeholder="예: 아고라 3호">
+      <div class="create-note">
+        <b>🔥 주제 없이 출항합니다</b>
+        <p>승무원을 모아 출항하면, 모닥불 곁에서 <b>순서대로 한 명씩</b> 이번 6분 라운드의 주제를 정합니다. 정해진 목록은 없고, 각자 그날 나누고 싶은 이야기를 직접 적습니다. AI 승무원 차례에는 AI가 일상 고민부터 깊은 질문까지 골라 옵니다.</p>
+        <p>6분이 지나면 <b>‘6분 더 이야기할까?’</b> 찬반 투표로 연장하거나 다음 승무원에게 차례를 넘깁니다.</p>
+      </div>
+      <span class="label">정원 <em id="create-cap-hint">4명</em></span>
+      <div id="create-caps" class="chips"></div>
+      <p id="create-err" class="err hidden"></p>
+      <button id="create-go" class="btn primary" type="button">🛠 우주선 건조하기</button>
+      <p class="fine">건조한 우주선은 도킹 베이에 세워집니다. 조이스틱으로 걸어가 탑승하거나, 🛰 목록에서 찾아가기를 누르세요.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ================= 선실 ================= -->
+<section id="room" class="hidden">
+  <div class="rbar">
+    <button id="btn-back" class="back" type="button">← 정거장</button>
+    <div class="mid">
+      <span class="st" id="room-code">SHIP —</span>
+      <span class="ti" id="room-topic-title">—</span>
+      <span class="q" id="room-question">—</span>
+    </div>
+    <div id="timer" class="timer hidden">
+      <span id="timer-text">06:00</span>
+      <span class="timer-label" id="timer-label">라운드</span>
+    </div>
+  </div>
+
+  <div class="room-main-wrap">
+    <div id="cabin-stage" class="cabin-stage">
+      <canvas id="cabin"></canvas>
+
+      <div class="cabin-top">
+        <div id="spot-banner" class="spot-banner hidden">
+          <span class="mic">🎤</span>
+          <span class="who" id="spot-who"></span>
+          <span class="cnt" id="spot-cnt"></span>
+        </div>
+        <div class="cabin-top-right">
+          <button id="btn-timeline" class="hud-btn" type="button">🗂 지난 주장 <b id="tl-count">0</b></button>
+          <button id="btn-end" class="hud-btn" type="button" title="항해 마치기">🏁</button>
+        </div>
+      </div>
+
+      <div id="fuel-hud" class="fuel-hud hidden">
+        <span class="ff">🔥</span>
+        <span class="fl">생각 연료</span>
+        <span class="fbar"><i id="fuel-fill"></i></span>
+        <span class="fp" id="fuel-pct">0%</span>
+      </div>
+
+      <div id="joy2" class="joy small">
+        <div class="joy-base"></div>
+        <div class="joy-knob" id="joy-knob2"></div>
+        <div class="joy-caption">MOVE</div>
+      </div>
+
+      <div id="stage-actions" class="act">
+        <button id="btn-claim" class="act-btn hidden" type="button">
+          <b>🎤 주장 올리기</b>
+          <span id="claim-sub">스포트라이트를 차지합니다</span>
+        </button>
+      </div>
+
+      <div id="wait-panel" class="wait-panel hidden">
+        <h2 id="waiting-title">선실을 채우는 중</h2>
+        <p id="waiting-copy">정원이 차면 자동으로 출항해요. 출항하면 모닥불 곁에서 돌아가며 그날의 이야깃거리를 정합니다.</p>
+        <div id="wait-actions" class="wait-actions hidden">
+          <button id="btn-start" class="btn primary" type="button">출항</button>
+          <button id="btn-start-ai" class="btn ghost" type="button">🤖 AI 승무원 태우고 출항</button>
+        </div>
+        <button id="btn-leave" class="btn ghost small" type="button">정거장으로 내리기</button>
+      </div>
+    </div>
+
+    <div id="stage-panel" class="stage-panel">
+      <div class="panel-topic">
+        <span class="label">🔥 이번 라운드 주제</span>
+        <b id="room-topic-title-2">—</b>
+        <p id="room-question-2">—</p>
+        <div class="pt-meta">
+          <span id="room-phase-2">—</span>
+          <span id="room-round-2">—</span>
+        </div>
+      </div>
+      <div id="fuel-hud-2" class="fuel-hud in-panel">
+        <span class="ff">🔥</span>
+        <span class="fl">모닥불 연료</span>
+        <span class="fbar"><i id="fuel-fill-2"></i></span>
+        <span class="fp" id="fuel-pct-2">0%</span>
+      </div>
+      <div id="typing" class="typing hidden"><span class="dots"><i></i><i></i><i></i></span><span id="typing-text"></span></div>
+      <div id="spot-card" class="spot-card">
+        <div class="spot-card-head">
+          <span class="label">🎤 스포트라이트</span>
+          <span id="spot-pos" class="spot-pos">—</span>
+        </div>
+        <p id="spot-body" class="spot-body">아직 무대가 비어 있어요.</p>
+        <div class="spot-foot">
+          <span id="spot-author" class="spot-author"></span>
+          <div class="spot-counts">
+            <span class="cnt agree">👍 <b id="cnt-agree">0</b></span>
+            <span class="cnt dis">⚡ <b id="cnt-disagree">0</b></span>
+          </div>
+        </div>
+        <div id="spot-replies" class="spot-replies"></div>
+        <div id="reply-cta" class="reply-cta hidden">
+          <button id="cta-agree" class="btn agree" type="button">👍 공감 달기</button>
+          <button id="cta-disagree" class="btn dis" type="button">⚡ 반박 달기</button>
+        </div>
+        <div id="reply-bar" class="reply-bar hidden">
+          <div class="reply-kinds">
+            <button id="kind-agree" class="kind agree on" type="button">👍 공감</button>
+            <button id="kind-disagree" class="kind dis" type="button">⚡ 반박</button>
+          </div>
+          <div class="reply-row">
+            <input id="reply-input" type="text" maxlength="180" placeholder="한 줄 의견을 남겨보세요" enterkeyhint="send">
+            <button id="reply-send" class="send" type="button" aria-label="등록">↑</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="pick-card" class="spot-card pick-card hidden">
+        <div class="spot-card-head">
+          <span class="label">🔥 이번 라운드 주제 정하기</span>
+          <span id="pick-pos" class="spot-pos">—</span>
+        </div>
+        <p id="pick-title" class="pick-title">주제를 고르는 차례</p>
+        <p id="pick-copy" class="fine"></p>
+        <div id="pick-custom" class="custom-box">
+          <input id="pick-title-input" type="text" maxlength="34" autocomplete="off"
+                 placeholder="일상 고민, 인간관계, 심오한 질문 등 아무 주제나 적어 보세요">
+          <textarea id="pick-q-input" rows="2" maxlength="240"
+                    placeholder="질문을 한 줄 더 적어보세요 (선택) — 비워두면 제목으로 시작해요"></textarea>
+          <button id="pick-send" class="btn primary" type="button">이 주제로 6분 이야기</button>
+          <p class="pick-hint">정답은 없어요. 오늘 머릿속에 맴도는 것 하나면 충분합니다.</p>
+        </div>
+        <p id="pick-note" class="fine"></p>
+      </div>
+
+      <div id="vote-card" class="spot-card vote-card hidden">
+        <div class="spot-card-head">
+          <span class="label">⏱ 6분 종료 · 찬반 투표</span>
+          <span id="vote-clock" class="spot-pos">0:40</span>
+        </div>
+        <p class="vote-q">이 주제로 <b>6분 더</b> 이야기할까요?</p>
+        <p id="vote-topic" class="vote-topic"></p>
+        <div class="vote-tally">
+          <span class="yes">🔥 6분 더 <b id="vote-yes-n">0</b></span>
+          <span class="no">➡ 다음 주제 <b id="vote-no-n">0</b></span>
+        </div>
+        <div class="vote-btns">
+          <button id="vote-yes" class="btn agree" type="button">🔥 6분 더</button>
+          <button id="vote-no" class="btn dis" type="button">➡ 다음 주제</button>
+        </div>
+        <p id="vote-hint" class="fine"></p>
+        <div id="vote-list" class="vote-list"></div>
+        <button id="btn-end2" class="btn ghost small" type="button">🏁 지금 항해 마치기</button>
+      </div>
+    </div>
+
+    <div id="summary-main" class="hidden">
+      <div class="summary-card panel">
+        <p class="eyebrow">VOYAGE LOG</p>
+        <h2>오늘의 항해 요약</h2>
+        <p class="sub" id="summary-sub"></p>
+        <div class="stats four">
+          <div class="stat"><b id="stat-claims">0</b><span>올라온 주장</span></div>
+          <div class="stat"><b id="stat-rounds">0</b><span>6분 라운드</span></div>
+          <div class="stat"><b id="stat-agree">0</b><span>공감</span></div>
+          <div class="stat"><b id="stat-disagree">0</b><span>반박</span></div>
+        </div>
+        <div id="summary-top" class="quote hidden">
+          <span class="q-label">가장 많은 공감을 받은 주장</span>
+          <p id="top-text"></p>
+          <span class="q-by" id="top-by"></span>
+        </div>
+        <div id="summary-debate" class="quote debate hidden">
+          <span class="q-label">가장 뜨겁게 논쟁된 주장</span>
+          <p id="debate-text"></p>
+          <span class="q-by" id="debate-by"></span>
+        </div>
+        <div id="summary-crew" class="crew-lines"></div>
+        <p class="transcript-title">라운드별 주제</p>
+        <div id="summary-rounds" class="ship-list"></div>
+        <div class="summary-actions">
+          <button id="btn-station" class="btn primary" type="button">🛸 정거장으로 돌아가기</button>
+          <button id="btn-same" class="btn ghost" type="button">🛠 새 우주선 띄우기</button>
+        </div>
+      </div>
+      <p class="transcript-title">주장 타임라인</p>
+      <div id="summary-claims" class="ship-list"></div>
+    </div>
+  </div>
+
+  <div id="room-scrim" class="scrim hidden"></div>
+
+  <div id="claim-sheet" class="sheet hidden">
+    <div class="sheet-head">
+      <h3>🎤 주장 올리기</h3>
+      <button class="sheet-close" data-room-close type="button" aria-label="닫기">✕</button>
+    </div>
+    <div class="sheet-body">
+      <p class="fine">핵심 주장을 한 문장으로 올리면 그 주장이 모닥불 앞 스포트라이트를 차지합니다. 다른 승무원들이 공감과 반박으로 답하고, 그 답이 생각 연료가 됩니다. 라운드마다 4개까지 올릴 수 있어요.</p>
+      <textarea id="claim-input" rows="4" maxlength="400" placeholder="예: 먼저 연락하는 쪽이 더 용기 있는 사람이라고 봐요."></textarea>
+      <p id="claim-err" class="err hidden"></p>
+      <button id="claim-send" class="btn primary" type="button">무대에 올리기</button>
+    </div>
+  </div>
+
+  <div id="timeline-sheet" class="sheet hidden">
+    <div class="sheet-head">
+      <h3>🗂 지난 주장</h3>
+      <button class="sheet-close" data-room-close type="button" aria-label="닫기">✕</button>
+    </div>
+    <div class="sheet-body">
+      <div id="timeline-list" class="ship-list"></div>
+    </div>
+  </div>
+</section>
+
+<div id="toast" class="toast hidden" role="status"></div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* =====================================================================
+     공통
+     ===================================================================== */
+  var NS = "http://www.w3.org/2000/svg";
+  var TAU = Math.PI * 2;
+
+  var FALLBACK_PERSONAS = [
+    {id:"socrates",name:"소크라테스",emoji:"🦉",role:"끝까지 묻는 승무원",color:"#8fd3ff"},
+    {id:"plato",name:"플라톤",emoji:"🌀",role:"이데아 항해사",color:"#c9a7ff"},
+    {id:"nietzsche",name:"니체",emoji:"⚡",role:"망치 든 승무원",color:"#ffb86b"}
+  ];
+
+  var initial = window.initialData || {};
+  var PERSONAS = (initial.personas && initial.personas.length) ? initial.personas : FALLBACK_PERSONAS;
+  var TAGS = (initial.tags && initial.tags.length) ? initial.tags : ["사유","반론","질문"];
+  var DURATION = initial.duration || 360;
+  var PICK_SECONDS = initial.pick_seconds || 90;
+  var VOTE_SECONDS = initial.vote_seconds || 40;
+  var CLAIM_PER_ROUND = initial.claim_per_round || 4;
+  var DOCK_COUNT = initial.dock_count || 6;
+
+  function $(id){ return document.getElementById(id); }
+  function el(tag, cls, text){
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = text;
+    return n;
+  }
+  function svgEl(tag, attrs){
+    var n = document.createElementNS(NS, tag);
+    if (attrs) for (var k in attrs) if (Object.prototype.hasOwnProperty.call(attrs,k)) n.setAttribute(k, attrs[k]);
+    return n;
+  }
+  function rr(c, x, y, w, h, r){
+    r = Math.min(r, Math.abs(w)/2, Math.abs(h)/2);
+    c.beginPath();
+    c.moveTo(x+r, y);
+    c.lineTo(x+w-r, y);
+    c.quadraticCurveTo(x+w, y, x+w, y+r);
+    c.lineTo(x+w, y+h-r);
+    c.quadraticCurveTo(x+w, y+h, x+w-r, y+h);
+    c.lineTo(x+r, y+h);
+    c.quadraticCurveTo(x, y+h, x, y+h-r);
+    c.lineTo(x, y+r);
+    c.quadraticCurveTo(x, y, x+r, y);
+    c.closePath();
+  }
+  function hexA(hex, a){
+    if (!hex) return "rgba(127,215,255," + a + ")";
+    var h = String(hex).replace("#","");
+    if (h.length === 3) h = h[0]+h[0]+h[1]+h[1]+h[2]+h[2];
+    var num = parseInt(h, 16);
+    if (isNaN(num)) return "rgba(127,215,255," + a + ")";
+    return "rgba(" + ((num>>16)&255) + "," + ((num>>8)&255) + "," + (num&255) + "," + a + ")";
+  }
+  function fmtTime(sec){
+    sec = Math.max(0, Math.floor(sec));
+    var m = Math.floor(sec/60), s = sec%60;
+    return (m<10?"0"+m:m) + ":" + (s<10?"0"+s:s);
+  }
+  function clamp(v, lo, hi){ return Math.max(lo, Math.min(hi, v)); }
+  function hash(str){
+    var h = 2166136261;
+    for (var i = 0; i < str.length; i++){ h ^= str.charCodeAt(i); h = (h * 16777619) >>> 0; }
+    return h >>> 0;
+  }
+
+  var toastTimer = null;
+  function toast(msg){
+    var t = $("toast");
+    t.textContent = msg;
+    t.classList.remove("hidden");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ t.classList.add("hidden"); }, 3400);
+  }
+
+  /* ===================================================================
+     접속자 식별
+     피클 앱 안에서는 앱이 X-User 헤더를 넣어주지만, 일반 웹 브라우저에는
+     그런 것이 없다. 브라우저마다 한 번 고유 ID를 만들어 localStorage에 두고
+     모든 API 요청에 X-User로 실어 보낸다.
+     =================================================================== */
+  var VISITOR_KEY = "agora_visitor_id";
+  function randomId(){
+    try {
+      if (window.crypto && crypto.randomUUID) return "web_" + crypto.randomUUID();
+    } catch (e) {}
+    return "web_" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 12);
+  }
+  function visitorId(){
+    var id = "";
+    try { id = localStorage.getItem(VISITOR_KEY) || ""; } catch (e) {}
+    if (!id){
+      id = randomId();
+      try { localStorage.setItem(VISITOR_KEY, id); } catch (e) {}
+    }
+    return id;
+  }
+
+  function api(path, opts){
+    opts = opts || {};
+    var init = { method: opts.method || "GET", cache: "no-store", headers: {} };
+    init.headers["X-User"] = visitorId();
+    if (opts.body != null){
+      init.headers["Content-Type"] = "application/json";
+      init.body = JSON.stringify(opts.body);
+    }
+    return fetch(path, init).then(function(res){
+      return res.json().catch(function(){ return null; }).then(function(data){
+        if (!res.ok || (data && data.ok === false)){
+          var msg = (data && data.error) ? data.error : ("요청을 처리하지 못했어요 (" + res.status + ")");
+          var err = new Error(msg);
+          err.payload = data;
+          throw err;
+        }
+        return data || {};
+      });
+    });
+  }
+
+  /* =====================================================================
+     정거장 좌표 · 도킹 베이
+     ===================================================================== */
+  var STATION = {
+    w: 1500, h: 1250,
+    walk: { x0: 74, y0: 612, x1: 1426, y1: 1196 },
+    spawn: { x: 750, y: 1150 },
+    console: { x: 750, y: 740 },
+    plaza: { x: 750, y: 972, r: 212 }
+  };
+  var DOCK_N = Math.max(3, Math.min(8, DOCK_COUNT));
+  var DOCKS = [];
+  (function(){
+    var span = 1140, left = 180;
+    var step = DOCK_N > 1 ? span / (DOCK_N - 1) : 0;
+    for (var i = 0; i < DOCK_N; i++){
+      var x = left + i * step;
+      DOCKS.push({ i: i, x: x, shipY: 442, board: { x: x, y: 664 } });
+    }
+  })();
+
+  /* AI 철학자 NPC (정거장을 거닌다) */
+  var NPCS = [
+    { name:"소크라테스", role:"끝까지 묻는 승무원", hair:"#e4e8ef", hairDark:"#c8ccd6", skin:"#f1cdaa",
+      beard:true, prop:"none", a:{x:300,y:726}, b:{x:452,y:726}, speed:34, x:300, y:726, dir:"right", walk:0, moving:false, seed:1.2 },
+    { name:"플라톤", role:"이데아 항해사", hair:"#c9b6d8", hairDark:"#a794bb", skin:"#f3d3b3",
+      beard:true, prop:"orb", a:{x:1048,y:726}, b:{x:1200,y:726}, speed:30, x:1048, y:726, dir:"right", walk:0, moving:false, seed:2.7 },
+    { name:"니체", role:"망치 든 승무원", hair:"#2b2119", hairDark:"#1c150f", skin:"#f0c9a2",
+      beard:false, mustache:true, prop:"hammer", a:{x:566,y:1036}, b:{x:934,y:1036}, speed:38, x:566, y:1036, dir:"right", walk:0, moving:false, seed:4.1 }
+  ];
+  NPCS.forEach(function(n){
+    n.palette = { hair: n.hair, hairDark: n.hairDark, skin: n.skin };
+  });
+
+  /* =====================================================================
+     캐릭터 팔레트
+     ===================================================================== */
+  var HAIRS = ["#2b2119","#3a2a1c","#1d1d24","#4a3324","#553d2b","#241a1d","#3b2f3f","#2f2a22"];
+  var HAIRD = ["#1d1610","#2a1d12","#131318","#33231a","#3c2b1e","#181114","#29212c","#211d18"];
+  var SKINS = ["#f6d3ae","#eec39a","#e9bc92","#f9dcbd","#e0ae86","#f3cba6"];
+
+  function paletteFor(name, seed){
+    var h = (typeof seed === "number") ? seed : hash(name || "guest");
+    var i = h % HAIRS.length;
+    return { hair: HAIRS[i], hairDark: HAIRD[i], skin: SKINS[(h >> 3) % SKINS.length] };
+  }
+
+  /* =====================================================================
+     월드 · 카메라
+     ===================================================================== */
+  var CV = $("world");
+  var CX = CV.getContext("2d");
+  var view = { w: 390, h: 800, dpr: 1, zoom: 1 };
+  var cam = { x: 0, y: 0 };
+
+  var player = {
+    x: STATION.spawn.x, y: STATION.spawn.y, dir: "down", walk: 0, moving: false,
+    nick: "승무원", palette: paletteFor("guest"), seed: 0.4, target: null
+  };
+  var others = {};          // id -> {x,y,tx,ty,dir,moving,walk,nickname,palette,seed}
+  var ships = [];
+  var resume = null;
+  var pulseShip = null, pulseUntil = 0;
+  var nearAction = null;
+
+  var state = {
+    online: false, entered: false, lastSync: 0, syncTimer: null,
+    paused: false, focusShipId: null, hintTimer: null
+  };
+
+  function resize(){
+    var w = window.innerWidth, h = window.innerHeight;
+    var dpr = Math.min(2, window.devicePixelRatio || 1);
+    view.w = w; view.h = h; view.dpr = dpr;
+    view.zoom = 1;
+    CV.width = Math.round(w * dpr);
+    CV.height = Math.round(h * dpr);
+    CV.style.width = w + "px";
+    CV.style.height = h + "px";
+  }
+  window.addEventListener("resize", resize);
+
+  function viewW(){ return view.w / view.zoom; }
+  function viewH(){ return view.h / view.zoom; }
+
+  function clampCamera(){
+    var vw = viewW(), vh = viewH();
+    var maxX = Math.max(0, STATION.w - vw);
+    var maxY = Math.max(0, STATION.h - vh);
+    cam.x = clamp(cam.x, 0, maxX);
+    cam.y = clamp(cam.y, 0, maxY);
+    if (vw > STATION.w) cam.x = (STATION.w - vw) / 2;
+    if (vh > STATION.h) cam.y = (STATION.h - vh) / 2;
+  }
+  function centerCamera(hard){
+    var tx = player.x - viewW()/2, ty = player.y - viewH()/2 - 26;
+    if (hard){ cam.x = tx; cam.y = ty; clampCamera(); }
+    else return { x: tx, y: ty };
+  }
+
+  /* =====================================================================
+     입력 · 조이스틱
+     ===================================================================== */
+  var keys = {};
+  var joy = { active: false, id: null, dx: 0, dy: 0, R: 42 };
+
+  function keyVec(){
+    var x = 0, y = 0;
+    if (keys["a"] || keys["arrowleft"]) x -= 1;
+    if (keys["d"] || keys["arrowright"]) x += 1;
+    if (keys["w"] || keys["arrowup"]) y -= 1;
+    if (keys["s"] || keys["arrowdown"]) y += 1;
+    return { x: x, y: y };
+  }
+
+  document.addEventListener("keydown", function(e){
+    var k = (e.key || "").toLowerCase();
+    if (k === "arrowup" || k === "arrowdown" || k === "arrowleft" || k === "arrowright" ||
+        k === "w" || k === "a" || k === "s" || k === "d"){
+      var tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : "";
+      if (tag === "input" || tag === "textarea" || (e.target && e.target.isContentEditable)) return;
+      var inStation = !$("station").classList.contains("hidden");
+      var inRoom = !$("room").classList.contains("hidden");
+      if ((inStation || inRoom) && !e.metaKey && !e.ctrlKey && !e.altKey){
+        keys[k] = true;
+        e.preventDefault();
+        hideHint();
+        C.dirty = true;
+      }
+    }
+  });
+  document.addEventListener("keyup", function(e){
+    var k = (e.key || "").toLowerCase();
+    if (keys[k]){ keys[k] = false; e.preventDefault(); }
+  });
+
+  function setupJoystick(){
+    var joyEl = $("joy"), knob = $("joy-knob");
+
+    function point(e){ return { x: e.clientX, y: e.clientY }; }
+
+    function start(e){
+      if (joy.active) return;
+      joy.active = true;
+      joy.id = e.pointerId;
+      joyEl.classList.add("active");
+      move(e);
+      hideHint();
+      try { joyEl.setPointerCapture(e.pointerId); } catch (err) {}
+      e.preventDefault();
+    }
+    function move(e){
+      if (!joy.active || e.pointerId !== joy.id) return;
+      var box = joyEl.getBoundingClientRect();
+      var cx = box.left + box.width/2, cy = box.top + box.height/2;
+      var dx = e.clientX - cx, dy = e.clientY - cy;
+      var len = Math.sqrt(dx*dx + dy*dy);
+      if (len > joy.R){ dx = dx / len * joy.R; dy = dy / len * joy.R; len = joy.R; }
+      joy.dx = dx / joy.R; joy.dy = dy / joy.R;
+      knob.style.transform = "translate(" + dx.toFixed(1) + "px," + dy.toFixed(1) + "px)";
+      e.preventDefault();
+    }
+    function end(e){
+      if (!joy.active || (e && e.pointerId !== joy.id)) return;
+      joy.active = false; joy.id = null;
+      joy.dx = 0; joy.dy = 0;
+      knob.style.transform = "translate(0,0)";
+      joyEl.classList.remove("active");
+    }
+    joyEl.addEventListener("pointerdown", start);
+    joyEl.addEventListener("pointermove", move);
+    joyEl.addEventListener("pointerup", end);
+    joyEl.addEventListener("pointercancel", end);
+    joyEl.addEventListener("pointerleave", function(e){ if (e.buttons === 0) end(e); });
+    window.addEventListener("blur", function(){ end(); });
+  }
+
+  function hideHint(){
+    var h = $("hint");
+    if (h && !h.classList.contains("gone")) h.classList.add("gone");
+    clearTimeout(state.hintTimer);
+  }
+
+  /* =====================================================================
+     업데이트
+     ===================================================================== */
+  function update(dt, now){
+    var v = keyVec();
+    var jx = joy.active ? joy.dx : 0, jy = joy.active ? joy.dy : 0;
+    var mx = v.x + jx, my = v.y + jy;
+    var len = Math.sqrt(mx*mx + my*my);
+    if (len > 1){ mx /= len; my /= len; len = 1; }
+
+    var speed = 214;
+    var moving = false;
+
+    if (len > 0.06){
+      player.target = null;
+      player.x += mx * speed * dt;
+      player.y += my * speed * dt;
+      moving = true;
+      if (Math.abs(mx) > Math.abs(my)) player.dir = mx > 0 ? "right" : "left";
+      else player.dir = my > 0 ? "down" : "up";
+    } else if (player.target){
+      var dx = player.target.x - player.x, dy = player.target.y - player.y;
+      var d = Math.sqrt(dx*dx + dy*dy);
+      if (d < 6){ player.target = null; }
+      else {
+        var stepx = dx / d * Math.min(speed, d) * dt;
+        var stepy = dy / d * Math.min(speed, d) * dt;
+        player.x += stepx; player.y += stepy;
+        moving = true;
+        if (Math.abs(dx) > Math.abs(dy)) player.dir = dx > 0 ? "right" : "left";
+        else player.dir = dy > 0 ? "down" : "up";
+      }
+    }
+
+    player.x = clamp(player.x, STATION.walk.x0, STATION.walk.x1);
+    player.y = clamp(player.y, STATION.walk.y0, STATION.walk.y1);
+    player.moving = moving;
+    if (moving) player.walk += dt * 11.5;
+
+    var wasMoving = state.moving;
+    state.moving = moving;
+    if (wasMoving && !moving) lobbySync(false);
+
+    /* 카메라 */
+    var t = centerCamera(false);
+    var k = 1 - Math.pow(0.0016, dt);
+    cam.x += (t.x - cam.x) * k;
+    cam.y += (t.y - cam.y) * k;
+    clampCamera();
+
+    /* 다른 접속자 */
+    for (var id in others){
+      if (!Object.prototype.hasOwnProperty.call(others, id)) continue;
+      var o = others[id];
+      var odx = o.tx - o.x, ody = o.ty - o.y;
+      var od = Math.sqrt(odx*odx + ody*ody);
+      if (od > 260){ o.x = o.tx; o.y = o.ty; od = 0; }
+      else if (od > 0.4){
+        var kk = Math.min(1, dt * 5.5);
+        o.x += odx * kk; o.y += ody * kk;
+      }
+      o.moving = od > 1.6 || o.moving;
+      if (o.moving) o.walk = (o.walk || 0) + dt * 11.5;
+    }
+
+    /* NPC 배회 */
+    for (var i = 0; i < NPCS.length; i++){
+      var n = NPCS[i];
+      n.pause = n.pause || 0;
+      if (n.pause > 0){ n.pause -= dt; n.moving = false; continue; }
+      var tgt = n.toB ? n.b : n.a;
+      var ndx = tgt.x - n.x, ndy = tgt.y - n.y;
+      var nd = Math.sqrt(ndx*ndx + ndy*ndy);
+      if (nd < 4){ n.toB = !n.toB; n.pause = 1.6 + Math.random()*2.4; n.moving = false; continue; }
+      var ns = n.speed * dt / nd;
+      n.x += ndx * ns; n.y += ndy * ns;
+      n.dir = Math.abs(ndx) > Math.abs(ndy) ? (ndx > 0 ? "right" : "left") : (ndy > 0 ? "down" : "up");
+      n.moving = true;
+      n.walk = (n.walk || 0) + dt * 8;
+    }
+
+    /* 다가간 대상 */
+    updateNearAction();
+
+    /* 네트워크 */
+    if (now - state.lastSync > 2000 && state.online && !state.paused){
+      state.lastSync = now;
+      lobbySync(player.moving);
+    }
+  }
+
+  function updateNearAction(){
+    var best = null, bestD = 1e9;
+    for (var i = 0; i < ships.length; i++){
+      var d = DOCKS[ships[i].dock] || DOCKS[0];
+      var dx = player.x - d.board.x, dy = player.y - d.board.y;
+      var dist = Math.sqrt(dx*dx + dy*dy);
+      if (dist < 116 && dist < bestD){ bestD = dist; best = { type:"board", ship:ships[i] }; }
+    }
+    var cd = Math.sqrt(Math.pow(player.x - STATION.console.x,2) + Math.pow(player.y - STATION.console.y,2));
+    if (!best && cd < 104){ best = { type:"console" }; }
+
+    var changed = (!nearAction && best) || (nearAction && !best) ||
+      (nearAction && best && (nearAction.type !== best.type ||
+        (best.type === "board" && nearAction.ship.id !== best.ship.id)));
+    nearAction = best;
+    if (changed) renderAction();
+  }
+
+  function renderAction(){
+    var box = $("action"), btn = $("act-btn"), lb = $("act-label"), sb = $("act-sub");
+    if (!nearAction){ box.classList.add("hidden"); return; }
+    box.classList.remove("hidden");
+    btn.classList.toggle("ghost", nearAction.type === "console");
+    if (nearAction.type === "board"){
+      var s = nearAction.ship;
+      lb.textContent = "🚀 " + (s.name || s.title) + " 탑승하기";
+      var stTxt = statusText(s);
+      sb.textContent = "BAY " + ((s.dock + 1 < 10 ? "0" : "") + (s.dock + 1)) + " · " +
+        s.total + "/" + s.capacity + "명 · " + stTxt;
+      btn.disabled = !!s.full && !s.is_crew;
+    } else {
+      lb.textContent = "🛠 우주선 건조 콘솔";
+      sb.textContent = "새 토론 우주선을 띄웁니다";
+      btn.disabled = false;
+    }
+  }
+
+  /* =====================================================================
+     그리기
+     ===================================================================== */
+  var STARS = [];
+  (function(){
+    var seed = 12345;
+    function rnd(){ seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed / 0x7fffffff; }
+    for (var i = 0; i < 190; i++){
+      STARS.push({
+        x: rnd() * 2400, y: rnd() * 1100,
+        r: rnd() * 1.4 + 0.3, a: rnd() * 0.6 + 0.3,
+        tw: rnd() * TAU, sp: rnd() * 0.9 + 0.3
+      });
+    }
+  })();
+
+  function drawSpace(now){
+    var w = view.w, h = view.h;
+    CX.fillStyle = "#03050c";
+    CX.fillRect(0, 0, w, h);
+
+    /* 성운 */
+    var g1 = CX.createRadialGradient(w*0.78 - cam.x*0.02, -h*0.1 - cam.y*0.02, 20, w*0.78 - cam.x*0.02, -h*0.1 - cam.y*0.02, Math.max(w,h)*0.7);
+    g1.addColorStop(0, "rgba(88,62,170,.34)");
+    g1.addColorStop(0.6, "rgba(50,40,110,.10)");
+    g1.addColorStop(1, "rgba(0,0,0,0)");
+    CX.fillStyle = g1; CX.fillRect(0, 0, w, h);
+
+    var g2 = CX.createRadialGradient(w*0.12 - cam.x*0.03, h*0.3 - cam.y*0.03, 20, w*0.12 - cam.x*0.03, h*0.3 - cam.y*0.03, Math.max(w,h)*0.55);
+    g2.addColorStop(0, "rgba(30,120,190,.22)");
+    g2.addColorStop(1, "rgba(0,0,0,0)");
+    CX.fillStyle = g2; CX.fillRect(0, 0, w, h);
+
+    /* 별 */
+    var ox = -(cam.x * 0.07) % 2400;
+    var oy = -(cam.y * 0.05) % 1100;
+    for (var i = 0; i < STARS.length; i++){
+      var s = STARS[i];
+      var sx = s.x + ox, sy = s.y + oy;
+      if (sx < -10) sx += 2400;
+      if (sy < -10) sy += 1100;
+      if (sx > w + 10 || sy > h + 10) continue;
+      var tw = 0.65 + 0.35 * Math.sin(now * s.sp + s.tw);
+      CX.globalAlpha = s.a * tw;
+      CX.fillStyle = "#dbe9ff";
+      CX.beginPath(); CX.arc(sx, sy, s.r, 0, TAU); CX.fill();
+    }
+    CX.globalAlpha = 1;
+
+    /* 행성 */
+    var px = w * 0.82 - cam.x * 0.04, py = h * 0.12 - cam.y * 0.06;
+    var pr = Math.max(58, Math.min(w, h) * 0.13);
+    var pg = CX.createRadialGradient(px - pr*0.35, py - pr*0.4, pr*0.1, px, py, pr);
+    pg.addColorStop(0, "#a9d4ff");
+    pg.addColorStop(0.45, "#5f83d8");
+    pg.addColorStop(1, "#232a52");
+    CX.fillStyle = pg;
+    CX.beginPath(); CX.arc(px, py, pr, 0, TAU); CX.fill();
+    CX.strokeStyle = "rgba(200,220,255,.28)"; CX.lineWidth = 1.5;
+    CX.beginPath(); CX.ellipse(px, py + pr*0.12, pr*1.7, pr*0.34, -0.24, 0, TAU); CX.stroke();
+
+    /* 별똥별 */
+    var cycle = 15;
+    var t = (now % cycle) / cycle;
+    if (t > 0.86 && t < 0.93){
+      var p = (t - 0.86) / 0.07;
+      var sx2 = w * (0.15 + p * 0.7), sy2 = h * (0.05 + p * 0.22);
+      var grad = CX.createLinearGradient(sx2 - 120, sy2 - 40, sx2, sy2);
+      grad.addColorStop(0, "rgba(255,255,255,0)");
+      grad.addColorStop(1, "rgba(220,240,255,.9)");
+      CX.strokeStyle = grad; CX.lineWidth = 1.8;
+      CX.beginPath(); CX.moveTo(sx2 - 120, sy2 - 40); CX.lineTo(sx2, sy2); CX.stroke();
+    }
+  }
+
+  function drawDeck(now){
+    var x0 = 0, y0 = 330, w = STATION.w, h = STATION.h - y0;
+
+    /* 바닥 */
+    CX.fillStyle = "#0a0f1f";
+    CX.fillRect(x0, y0, w, h);
+
+    /* 타일 */
+    var T = 100;
+    var sx = Math.max(0, Math.floor((cam.x - 60) / T) * T);
+    var ex = Math.min(STATION.w, cam.x + viewW() + 60);
+    var sy = Math.max(y0, Math.floor((cam.y - 60) / T) * T);
+    var ey = Math.min(STATION.h, cam.y + viewH() + 60);
+    for (var tx = sx; tx < ex; tx += T){
+      for (var ty = sy; ty < ey; ty += T){
+        if (ty < y0) continue;
+        var alt = ((tx / T) + (ty / T)) % 2 === 0;
+        CX.fillStyle = alt ? "#0d1428" : "#0b1122";
+        CX.fillRect(tx, ty, T, T);
+        CX.strokeStyle = "rgba(120,165,255,.055)";
+        CX.lineWidth = 1;
+        CX.strokeRect(tx + 0.5, ty + 0.5, T, T);
+      }
+    }
+
+    /* 도킹 플랫폼 */
+    CX.fillStyle = "rgba(16,26,52,.6)";
+    CX.fillRect(0, y0, w, 300);
+    CX.strokeStyle = "rgba(127,215,255,.16)";
+    CX.lineWidth = 2;
+    CX.setLineDash([16, 12]);
+    CX.beginPath(); CX.moveTo(0, 630); CX.lineTo(w, 630); CX.stroke();
+    CX.setLineDash([]);
+
+    /* 위험 표시 띠 */
+    for (var hx = 0; hx < w; hx += 34){
+      CX.fillStyle = ((hx / 34) % 2 === 0) ? "rgba(255,184,107,.16)" : "rgba(20,30,60,.5)";
+      CX.beginPath();
+      CX.moveTo(hx, 616); CX.lineTo(hx + 18, 616); CX.lineTo(hx + 34, 630); CX.lineTo(hx + 16, 630);
+      CX.closePath(); CX.fill();
+    }
+
+    /* 외벽 기둥 */
+    CX.fillStyle = "#0e1730";
+    CX.fillRect(0, y0, 46, STATION.h - y0);
+    CX.fillRect(STATION.w - 46, y0, 46, STATION.h - y0);
+    CX.strokeStyle = "rgba(127,215,255,.12)";
+    CX.lineWidth = 1;
+    for (var py = y0 + 40; py < STATION.h; py += 90){
+      CX.beginPath(); CX.moveTo(0, py); CX.lineTo(46, py); CX.stroke();
+      CX.beginPath(); CX.moveTo(STATION.w - 46, py); CX.lineTo(STATION.w, py); CX.stroke();
+    }
+    /* 벽 조명 */
+    for (var ly = y0 + 90; ly < STATION.h; ly += 180){
+      CX.fillStyle = "rgba(127,215,255,.5)";
+      CX.fillRect(8, ly, 30, 3);
+      CX.fillRect(STATION.w - 38, ly, 30, 3);
+    }
+
+    /* 유리벽 */
+    var glassH = 330;
+    for (var gx = 0; gx < STATION.w; gx += 250){
+      CX.fillStyle = "rgba(120,180,255,.045)";
+      CX.fillRect(gx + 12, 12, 226, glassH - 30);
+      CX.fillStyle = "#141d38";
+      CX.fillRect(gx, 0, 16, glassH);
+      CX.fillStyle = "rgba(127,215,255,.14)";
+      CX.fillRect(gx + 3, 0, 2, glassH);
+    }
+    CX.fillStyle = "#101a34";
+    CX.fillRect(0, glassH - 18, STATION.w, 18);
+    CX.fillStyle = "rgba(127,215,255,.28)";
+    CX.fillRect(0, glassH - 18, STATION.w, 2);
+
+    /* 유리 반사 */
+    var gr = CX.createLinearGradient(0, 0, STATION.w * 0.55, glassH);
+    gr.addColorStop(0, "rgba(255,255,255,.05)");
+    gr.addColorStop(0.35, "rgba(255,255,255,0)");
+    gr.addColorStop(0.6, "rgba(255,255,255,.035)");
+    gr.addColorStop(1, "rgba(255,255,255,0)");
+    CX.fillStyle = gr;
+    CX.fillRect(0, 0, STATION.w, glassH - 18);
+
+    /* 바닥 안내 화살표 */
+    for (var ax = 300; ax < 1300; ax += 320){
+      CX.fillStyle = "rgba(127,215,255,.10)";
+      CX.beginPath();
+      CX.moveTo(ax, 700); CX.lineTo(ax + 26, 686); CX.lineTo(ax + 26, 694);
+      CX.lineTo(ax + 54, 694); CX.lineTo(ax + 54, 706); CX.lineTo(ax + 26, 706);
+      CX.lineTo(ax + 26, 714); CX.closePath(); CX.fill();
+    }
+
+    /* 광원 웅덩이 */
+    var lg = CX.createRadialGradient(STATION.plaza.x, STATION.plaza.y, 20, STATION.plaza.x, STATION.plaza.y, 420);
+    lg.addColorStop(0, "rgba(70,130,255,.16)");
+    lg.addColorStop(1, "rgba(0,0,0,0)");
+    CX.fillStyle = lg;
+    CX.fillRect(STATION.plaza.x - 460, STATION.plaza.y - 460, 920, 920);
+  }
+
+  function drawPlaza(now){
+    var p = STATION.plaza;
+    CX.save();
+    CX.translate(p.x, p.y);
+
+    CX.fillStyle = "rgba(22,34,68,.62)";
+    CX.beginPath(); CX.arc(0, 0, p.r, 0, TAU); CX.fill();
+
+    CX.strokeStyle = "rgba(127,215,255,.16)";
+    CX.lineWidth = 2;
+    CX.beginPath(); CX.arc(0, 0, p.r, 0, TAU); CX.stroke();
+    CX.strokeStyle = "rgba(127,215,255,.10)";
+    CX.lineWidth = 1;
+    [150, 110, 190].forEach(function(r){
+      CX.beginPath(); CX.arc(0, 0, r, 0, TAU); CX.stroke();
+    });
+
+    /* 바닥 글자 */
+    CX.save();
+    CX.fillStyle = "rgba(127,215,255,.20)";
+    CX.font = "700 22px Galmuri11, monospace";
+    CX.textAlign = "center";
+    CX.textBaseline = "middle";
+    CX.fillText("AGORA HALL", 0, -160);
+    CX.font = "600 11px Galmuri11, monospace";
+    CX.fillStyle = "rgba(160,185,235,.30)";
+    CX.fillText("DECK 01 · OPEN FORUM", 0, -140);
+    CX.restore();
+
+    /* 홀로그램 기둥 */
+    CX.save();
+    CX.globalAlpha = 0.9;
+    var hg = CX.createRadialGradient(0, -8, 4, 0, -8, 62);
+    hg.addColorStop(0, "rgba(127,215,255,.45)");
+    hg.addColorStop(1, "rgba(127,215,255,0)");
+    CX.fillStyle = hg;
+    CX.beginPath(); CX.arc(0, -8, 62, 0, TAU); CX.fill();
+
+    CX.fillStyle = "rgba(16,26,54,.9)";
+    CX.beginPath(); CX.ellipse(0, 4, 30, 12, 0, 0, TAU); CX.fill();
+    CX.strokeStyle = "rgba(127,215,255,.6)"; CX.lineWidth = 1.6;
+    CX.beginPath(); CX.ellipse(0, 4, 30, 12, 0, 0, TAU); CX.stroke();
+
+    var bob = Math.sin(now * 1.6) * 5;
+    CX.strokeStyle = "rgba(150,225,255,.85)";
+    CX.lineWidth = 2;
+    CX.beginPath(); CX.arc(0, -34 + bob, 15, 0, TAU); CX.stroke();
+    CX.strokeStyle = "rgba(150,225,255,.35)";
+    CX.lineWidth = 1;
+    CX.beginPath(); CX.ellipse(0, -34 + bob, 26, 8, now * 0.9, 0, TAU); CX.stroke();
+    CX.beginPath(); CX.ellipse(0, -34 + bob, 8, 26, now * 0.9 + 1, 0, TAU); CX.stroke();
+    CX.fillStyle = "rgba(190,240,255,.9)";
+    CX.beginPath(); CX.arc(0, -34 + bob, 4, 0, TAU); CX.fill();
+
+    /* 훑는 빛 */
+    CX.strokeStyle = "rgba(127,215,255,.16)";
+    CX.lineWidth = 1;
+    CX.beginPath(); CX.arc(0, 0, 60 + (now * 22 % 150), 0, TAU); CX.stroke();
+    CX.restore();
+    CX.restore();
+  }
+
+  function drawBays(now){
+    for (var i = 0; i < DOCKS.length; i++){
+      var d = DOCKS[i];
+      var has = ships.some(function(s){ return s.dock === d.i; });
+      CX.save();
+      CX.translate(d.x, 0);
+
+      CX.fillStyle = has ? "rgba(24,38,78,.66)" : "rgba(13,20,42,.55)";
+      rr(CX, -104, 366, 208, 236, 16);
+      CX.fill();
+      CX.strokeStyle = has ? "rgba(127,215,255,.30)" : "rgba(126,160,255,.14)";
+      CX.lineWidth = 1.6;
+      CX.stroke();
+
+      /* 코너 브래킷 */
+      CX.strokeStyle = has ? "rgba(127,215,255,.55)" : "rgba(126,160,255,.22)";
+      CX.lineWidth = 3;
+      [[-96, 374, 1, 1], [96, 374, -1, 1], [-96, 594, 1, -1], [96, 594, -1, -1]].forEach(function(c){
+        CX.beginPath();
+        CX.moveTo(c[0], c[1] + 16 * c[3]);
+        CX.lineTo(c[0], c[1]);
+        CX.lineTo(c[0] + 16 * c[2], c[1]);
+        CX.stroke();
+      });
+
+      CX.fillStyle = "rgba(127,215,255,.42)";
+      CX.font = "700 12px Galmuri11, monospace";
+      CX.textAlign = "center";
+      CX.textBaseline = "middle";
+      CX.fillText("BAY " + (d.i + 1 < 10 ? "0" : "") + (d.i + 1), 0, 584);
+
+      /* 바닥 램프 */
+      CX.fillStyle = has ? "rgba(127,215,255,.55)" : "rgba(127,215,255,.14)";
+      CX.fillRect(-60, 600, 120, 3);
+      CX.restore();
+    }
+  }
+
+  function drawShip(ship, now){
+    var d = DOCKS[ship.dock] || DOCKS[0];
+    var acc = ship.accent || "#7fd7ff";
+    var cx = d.x;
+    var cy = d.shipY + Math.sin(now * 0.95 + d.i * 1.3) * 2.4;
+    var focused = (pulseShip === ship.id && now * 1000 < pulseUntil);
+    var near = nearAction && nearAction.type === "board" && nearAction.ship.id === ship.id;
+
+    CX.save();
+    CX.translate(cx, cy);
+
+    /* 빛 웅덩이 */
+    var g = CX.createRadialGradient(0, 30, 8, 0, 30, 108);
+    g.addColorStop(0, hexA(acc, focused ? 0.4 : 0.2));
+    g.addColorStop(1, "rgba(0,0,0,0)");
+    CX.fillStyle = g;
+    CX.beginPath(); CX.arc(0, 30, 108, 0, TAU); CX.fill();
+
+    /* 그림자 */
+    CX.fillStyle = "rgba(0,0,0,.4)";
+    CX.beginPath(); CX.ellipse(0, 30, 76, 12, 0, 0, TAU); CX.fill();
+
+    /* 랜딩 기어 */
+    CX.fillStyle = "#8fa2c4";
+    CX.fillRect(-44, 20, 7, 12);
+    CX.fillRect(34, 20, 7, 12);
+    CX.fillStyle = "#5d6d8e";
+    CX.fillRect(-50, 30, 19, 5);
+    CX.fillRect(28, 30, 19, 5);
+
+    /* 엔진 불빛 */
+    var flame = ship.status === "debating" ? 1 : 0.45;
+    var fg = CX.createRadialGradient(-74, 8, 2, -74, 8, 26 * flame);
+    fg.addColorStop(0, hexA(acc, 0.9));
+    fg.addColorStop(1, hexA(acc, 0));
+    CX.fillStyle = fg;
+    CX.beginPath(); CX.arc(-74, 8, 26 * flame, 0, TAU); CX.fill();
+
+    /* 날개 */
+    CX.fillStyle = "#7d8cad";
+    CX.beginPath();
+    CX.moveTo(-52, 4); CX.lineTo(-88, 26); CX.lineTo(-44, 22); CX.closePath(); CX.fill();
+    CX.beginPath();
+    CX.moveTo(52, 4); CX.lineTo(88, 26); CX.lineTo(44, 22); CX.closePath(); CX.fill();
+
+    /* 선체 */
+    var hullG = CX.createLinearGradient(0, -32, 0, 28);
+    hullG.addColorStop(0, "#eaf1ff");
+    hullG.addColorStop(0.55, "#c7d3e8");
+    hullG.addColorStop(1, "#8fa0bf");
+    CX.fillStyle = hullG;
+    CX.beginPath();
+    CX.moveTo(-80, -2);
+    CX.quadraticCurveTo(-70, -32, -8, -33);
+    CX.lineTo(40, -33);
+    CX.quadraticCurveTo(86, -30, 86, -2);
+    CX.quadraticCurveTo(86, 24, 34, 27);
+    CX.lineTo(-16, 27);
+    CX.quadraticCurveTo(-70, 27, -80, 6);
+    CX.closePath();
+    CX.fill();
+
+    /* 상단 하이라이트 */
+    CX.fillStyle = "rgba(255,255,255,.55)";
+    CX.beginPath();
+    CX.moveTo(-52, -22);
+    CX.quadraticCurveTo(-20, -31, 30, -31);
+    CX.quadraticCurveTo(56, -30, 62, -22);
+    CX.quadraticCurveTo(20, -27, -20, -26);
+    CX.closePath();
+    CX.fill();
+
+    /* 조종석 */
+    CX.fillStyle = "rgba(120,215,255,.85)";
+    rr(CX, 40, -24, 30, 15, 7);
+    CX.fill();
+    CX.fillStyle = "rgba(255,255,255,.45)";
+    rr(CX, 44, -22, 10, 5, 3);
+    CX.fill();
+
+    /* 창문 */
+    CX.fillStyle = "rgba(150,225,255,.75)";
+    for (var wi = 0; wi < 3; wi++){
+      CX.beginPath(); CX.arc(-30 + wi * 22, -12, 3.2, 0, TAU); CX.fill();
+    }
+
+    /* 액센트 스트라이프 */
+    CX.fillStyle = acc;
+    CX.fillRect(-58, 10, 116, 4);
+    CX.fillStyle = hexA(acc, .5);
+    CX.fillRect(-58, 15, 116, 1.6);
+
+    /* 도킹 클램프 */
+    CX.strokeStyle = "#93a6c8";
+    CX.lineWidth = 3;
+    CX.beginPath(); CX.moveTo(-56, 26); CX.lineTo(-56, 34); CX.lineTo(-30, 34); CX.stroke();
+    CX.beginPath(); CX.moveTo(56, 26); CX.lineTo(56, 34); CX.lineTo(30, 34); CX.stroke();
+
+    CX.restore();
+
+    /* 근접/집중 표시 */
+    if (near || focused){
+      var pulse = 0.55 + 0.45 * Math.sin(now * 5);
+      CX.save();
+      CX.globalAlpha = pulse;
+      CX.strokeStyle = acc;
+      CX.lineWidth = 2;
+      rr(CX, cx - 106, d.shipY - 46, 212, 118, 18);
+      CX.stroke();
+      CX.restore();
+
+      var ay = d.shipY - 58 - Math.abs(Math.sin(now * 4)) * 6;
+      CX.fillStyle = acc;
+      CX.beginPath();
+      CX.moveTo(cx - 9, ay); CX.lineTo(cx + 9, ay); CX.lineTo(cx, ay + 12);
+      CX.closePath(); CX.fill();
+    }
+
+    /* 팻말 */
+    drawShipTag(cx, d.shipY + 78, ship, acc, near);
+  }
+
+  function drawShipTag(x, y, ship, acc, near){
+    var title = ship.name || ship.title || "아고라";
+    var status = ship.status === "debating"
+      ? ("R" + (ship.round || 1) + " 토론 " + fmtTime(ship.remaining))
+      : ship.status === "voting"
+        ? ("투표 " + fmtTime(ship.remaining))
+        : ship.status === "picking"
+          ? "주제 선정"
+          : (ship.full ? "정원 마감" : "대기중");
+    var sub = ship.total + "/" + ship.capacity + "명 · " + status;
+
+    CX.font = "600 13px Pretendard, sans-serif";
+    var tw = Math.min(176, CX.measureText(title).width);
+    var w = Math.max(136, tw + 26), h = 46;
+
+    /* 줄 */
+    CX.strokeStyle = "rgba(127,215,255,.35)";
+    CX.lineWidth = 1;
+    CX.beginPath(); CX.moveTo(x, y - 24); CX.lineTo(x, y - 6); CX.stroke();
+
+    CX.save();
+    CX.shadowColor = "rgba(0,0,0,.5)"; CX.shadowBlur = 10;
+    CX.fillStyle = near ? "rgba(16,28,56,.96)" : "rgba(10,17,36,.92)";
+    rr(CX, x - w/2, y - 6, w, h, 12);
+    CX.fill();
+    CX.restore();
+
+    CX.strokeStyle = hexA(acc, near ? 0.9 : 0.42);
+    CX.lineWidth = near ? 2 : 1.2;
+    rr(CX, x - w/2, y - 6, w, h, 12);
+    CX.stroke();
+
+    CX.textAlign = "center";
+    CX.textBaseline = "middle";
+    CX.fillStyle = "#f2f6ff";
+    CX.font = "600 13px Pretendard, sans-serif";
+    CX.fillText(fitText(title, 150), x, y + 11);
+
+    CX.fillStyle = ship.status === "debating" ? "#9df0cf" : (ship.full ? "#ffb3c1" : "#9fc6ef");
+    CX.font = "700 11px Galmuri11, monospace";
+    CX.fillText(sub, x, y + 27);
+  }
+
+  function fitText(text, maxW){
+    if (!text) return "";
+    if (CX.measureText(text).width <= maxW) return text;
+    var cut = text;
+    while (cut.length > 2 && CX.measureText(cut + "…").width > maxW) cut = cut.slice(0, -1);
+    return cut + "…";
+  }
+
+  function drawConsole(now){
+    var c = STATION.console;
+    CX.save();
+    CX.translate(c.x, c.y);
+
+    var g = CX.createRadialGradient(0, -10, 4, 0, -10, 92);
+    g.addColorStop(0, "rgba(255,184,107,.22)");
+    g.addColorStop(1, "rgba(255,184,107,0)");
+    CX.fillStyle = g;
+    CX.beginPath(); CX.arc(0, -10, 92, 0, TAU); CX.fill();
+
+    CX.fillStyle = "rgba(0,0,0,.4)";
+    CX.beginPath(); CX.ellipse(0, 12, 44, 11, 0, 0, TAU); CX.fill();
+
+    /* 본체 */
+    CX.fillStyle = "#1a2444";
+    rr(CX, -34, -34, 68, 46, 8);
+    CX.fill();
+    CX.strokeStyle = "rgba(255,184,107,.45)";
+    CX.lineWidth = 1.4;
+    CX.stroke();
+
+    /* 화면 */
+    CX.fillStyle = "rgba(255,206,140,.16)";
+    rr(CX, -26, -26, 52, 24, 5);
+    CX.fill();
+    CX.fillStyle = "rgba(255,214,160,.9)";
+    CX.font = "700 9px Galmuri11, monospace";
+    CX.textAlign = "center";
+    CX.textBaseline = "middle";
+    CX.fillText("SHIPYARD", 0, -18);
+    CX.fillStyle = "rgba(255,206,140,.55)";
+    CX.fillText("＋ NEW SHIP", 0, -8);
+
+    /* 다리 */
+    CX.fillStyle = "#141c36";
+    CX.fillRect(-6, 12, 12, 6);
+
+    /* 떠 있는 표시 */
+    var bob = Math.sin(now * 2.2) * 3;
+    CX.strokeStyle = "rgba(255,206,140,.85)";
+    CX.lineWidth = 2;
+    CX.beginPath(); CX.arc(0, -56 + bob, 11, 0, TAU); CX.stroke();
+    CX.fillStyle = "rgba(255,206,140,.9)";
+    CX.font = "700 12px Galmuri11, monospace";
+    CX.fillText("🛠", 0, -56 + bob);
+
+    CX.fillStyle = "rgba(255,214,160,.8)";
+    CX.font = "700 10px Galmuri11, monospace";
+    CX.fillText("우주선 건조 콘솔", 0, 34);
+
+    CX.restore();
+  }
+
+  function drawProps(now){
+    /* 에어록 */
+    CX.save();
+    CX.translate(750, 1210);
+    CX.fillStyle = "rgba(16,26,52,.9)";
+    rr(CX, -110, -26, 220, 60, 10);
+    CX.fill();
+    CX.strokeStyle = "rgba(127,215,255,.3)";
+    CX.lineWidth = 2;
+    CX.stroke();
+    CX.fillStyle = "rgba(127,215,255,.10)";
+    rr(CX, -92, -14, 184, 42, 6);
+    CX.fill();
+    CX.fillStyle = "rgba(127,215,255,.55)";
+    CX.font = "700 11px Galmuri11, monospace";
+    CX.textAlign = "center";
+    CX.textBaseline = "middle";
+    CX.fillText("AIRLOCK 01 · DECK 01", 0, 8);
+    CX.restore();
+
+    /* 화물 상자 */
+    [[148, 1032, 0.1], [1372, 1096, -0.06], [1360, 880, 0.04]].forEach(function(c){
+      CX.save();
+      CX.translate(c[0], c[1]);
+      CX.rotate(c[2]);
+      CX.fillStyle = "rgba(0,0,0,.35)";
+      CX.beginPath(); CX.ellipse(0, 22, 34, 9, 0, 0, TAU); CX.fill();
+      CX.fillStyle = "#243056";
+      rr(CX, -30, -22, 60, 44, 5); CX.fill();
+      CX.strokeStyle = "rgba(127,215,255,.28)"; CX.lineWidth = 1.2; CX.stroke();
+      CX.fillStyle = "rgba(255,184,107,.55)";
+      CX.fillRect(-30, -4, 60, 4);
+      CX.fillStyle = "rgba(127,215,255,.22)";
+      CX.fillRect(-30, 8, 60, 2);
+      CX.restore();
+    });
+
+    /* 벤치 (광장 주변) */
+    [[520, 1140], [980, 1140]].forEach(function(b){
+      CX.save();
+      CX.translate(b[0], b[1]);
+      CX.fillStyle = "rgba(0,0,0,.3)";
+      CX.beginPath(); CX.ellipse(0, 12, 46, 10, 0, 0, TAU); CX.fill();
+      CX.fillStyle = "#223058";
+      rr(CX, -44, -12, 88, 22, 6); CX.fill();
+      CX.strokeStyle = "rgba(127,215,255,.22)"; CX.lineWidth = 1; CX.stroke();
+      CX.fillStyle = "rgba(127,215,255,.16)";
+      CX.fillRect(-40, -8, 80, 3);
+      CX.restore();
+    });
+
+    /* 도킹 안내 홀로그램 (좌우) */
+    [[560, 700], [940, 700]].forEach(function(h, idx){
+      if (idx !== 0) return;
+      CX.save();
+      CX.globalAlpha = 0.55;
+      CX.strokeStyle = "rgba(127,215,255,.5)";
+      CX.lineWidth = 1.4;
+      CX.beginPath(); CX.arc(h[0], h[1], 18 + Math.sin(now*2)*2, 0, TAU); CX.stroke();
+      CX.restore();
+    });
+  }
+
+  /* --------- ZEP 스타일 2등신 도트 캐릭터 (24×30 그리드 · 1도트 검정 외곽선) --------- */
+  /* 도트 아트 원본(24×30)을 그대로 찍는다. 머리가 전체 키의 절반 이상인 2등신 비율,
+     실루엣 전체를 1도트 검정 외곽선으로 감싼 ZEP 스타일. */
+  var SPR_W = 24, SPR_H = 30, SPR_S = 4;      // 원본 캔버스: 도트 한 칸 = 4px (96×120)
+  var SPR_DOT = 2;                            // 화면: 도트 한 칸 = 2 CSS px (키 60px)
+  var SM = { dpr: 1, dd: 4, w: 96, h: 120, cw: 48, ch: 60, k: 0.5 };
+  var SPR_CACHE = {};
+
+  /* 방향(정면/뒷면/옆면) × 걷기 프레임(서기/왼발/오른발) × 얼굴형(수염 없음/턱수염/콧수염)
+     — 각 칸은 한 글자 = 도트 한 칸. '.'은 투명. */
+  var ZEP_ART = {"down":{"i":{"plain":["........oooooooo........","......oohhhhhhhhoo......","....oohhhhhhhhhhhhoo....","...ohhhlllhhhhhhhhhho...","..ohllhhhhhhhhhhhhhhho..","..ohhhhhhhhhhhhhhhhhho..","..ohhhhhsssssssshhhhho..","..oddhsssssssssssshhho..","..oddssssssssssssssddo..","..ohhssppssssssppsshho..","..ohhsiwiissssiiwishho..","..ohhsipiissssiipishho..","..ohhsiiiissssiiiishho..","..ohsssssssSSsssssssho..","...ooosssssmmsssssooo...","......oossssssssoo......",".......oSSSSSSSSo.......","....ooooooSSSSoooooo....","...okvccccwwwwvccccko...","...ovvccccwnnwvvcccco...","...occccckwnnwkccccco...","...occccccknnkcccccco...","...okcccccckkccccccko...","...ossoccccccccccosso...","....oookkkkkkkkkkooo....",".......oqqqooqqqo.......",".......oqqqooqqqo.......","......oxxxxooxxxxo......","......oxxxxooxxxxo......",".......oooo..oooo......."],"beard":["........oooooooo........","......oohhhhhhhhoo......","....oohhhhhhhhhhhhoo....","...ohhhlllhhhhhhhhhho...","..ohllhhhhhhhhhhhhhhho..","..ohhhhhhhhhhhhhhhhhho..","..ohhhhhsssssssshhhhho..","..oddhsssssssssssshhho..","..oddssssssssssssssddo..","..ohhssppssssssppsshho..","..ohhsiwiissssiiwishho..","..ohhsipiissssiipishho..","..oBBsiiiissssiiiisBBo..","..ohBBsssssSSsssssBBho..","...oBBssBBBmmBBBssBBo...","....ooddBBBBBBBBBdoo....","......ooddBBBBddoo......","....ooooooddddoooooo....","...okvccccwwwwvccccko...","...ovvccccwnnwvvcccco...","...occccckwnnwkccccco...","...occccccknnkcccccco...","...okcccccckkccccccko...","...ossoccccccccccosso...","....oookkkkkkkkkkooo....",".......oqqqooqqqo.......",".......oqqqooqqqo.......","......oxxxxooxxxxo......","......oxxxxooxxxxo......",".......oooo..oooo......."],"mustache":["........oooooooo........","......oohhhhhhhhoo......","....oohhhhhhhhhhhhoo....","...ohhhlllhhhhhhhhhho...","..ohllhhhhhhhhhhhhhhho..","..ohhhhhhhhhhhhhhhhhho..","..ohhhhhsssssssshhhhho..","..oddhsssssssssssshhho..","..oddssssssssssssssddo..","..ohhssppssssssppsshho..","..ohhsiwiissssiiwishho..","..ohhsipiissssiipishho..","..ohhsiiiissssiiiishho..","..ohsssssddddddsssssho..","...ooosssdssssdsssooo...","......oossssssssoo......",".......oSSSSSSSSo.......","....ooooooSSSSoooooo....","...okvccccwwwwvccccko...","...ovvccccwnnwvvcccco...","...occccckwnnwkccccco...","...occccccknnkcccccco...","...okcccccckkccccccko...","...ossoccccccccccosso...","....oookkkkkkkkkkooo....",".......oqqqooqqqo.......",".......oqqqooqqqo.......","......oxxxxooxxxxo......","......oxxxxooxxxxo......",".......oooo..oooo......."]},"l":{"plain":["........oooooooo........","......oohhhhhhhhoo......","....oohhhhhhhhhhhhoo....","...ohhhlllhhhhhhhhhho...","..ohllhhhhhhhhhhhhhhho..","..ohhhhhhhhhhhhhhhhhho..","..ohhhhhsssssssshhhhho..","..oddhsssssssssssshhho..","..oddssssssssssssssddo..","..ohhssppssssssppsshho..","..ohhsiwiissssiiwishho..","..ohhsipiissssiipishho..","..ohhsiiiissssiiiishho..","..ohsssssssSSsssssssho..","...ooosssssmmsssssooo...","......oossssssssoo......",".......oSSSSSSSSo.......","....ooooooSSSSoooooo....","...okvccccwwwwvccccko...","...ovvccccwnnwvvcccco...","...occccckwnnwkccccco...","...occccccknnkcccccco...","...ossccccckkccccccko...","....oooccccccccccosso...","......okkkkkkkkkkooo....",".......oqqqooqqqo.......",".......oqqqooxxxxo......","......oxxxxooxxxxo......","......oxxxxo.oooo.......",".......oooo............."],"beard":["........oooooooo........","......oohhhhhhhhoo......","....oohhhhhhhhhhhhoo....","...ohhhlllhhhhhhhhhho...","..ohllhhhhhhhhhhhhhhho..","..ohhhhhhhhhhhhhhhhhho..","..ohhhhhsssssssshhhhho..","..oddhsssssssssssshhho..","..oddssssssssssssssddo..","..ohhssppssssssppsshho..","..ohhsiwiissssiiwishho..","..ohhsipiissssiipishho..","..oBBsiiiissssiiiisBBo..","..ohBBsssssSSsssssBBho..","...oBBssBBBmmBBBssBBo...","....ooddBBBBBBBBBdoo....","......ooddBBBBddoo......","....ooooooddddoooooo....","...okvccccwwwwvccccko...","...ovvccccwnnwvvcccco...","...occccckwnnwkccccco...","...occccccknnkcccccco...","...ossccccckkccccccko...","....oooccccccccccosso...","......okkkkkkkkkkooo....",".......oqqqooqqqo.......",".......oqqqooxxxxo......","......oxxxxooxxxxo......","......oxxxxo.oooo.......",".......oooo............."],"mustache":["........oooooooo........","......oohhhhhhhhoo......","....oohhhhhhhhhhhhoo....","...ohhhlllhhhhhhhhhho...","..ohllhhhhhhhhhhhhhhho..","..ohhhhhhhhhhhhhhhhhho..","..ohhhhhsssssssshhhhho..","..oddhsssssssssssshhho..","..oddssssssssssssssddo..","..ohhssppssssssppsshho..","..ohhsiwiissssiiwishho..","..ohhsipiissssiipishho..","..ohhsiiiissssiiiishho..","..ohsssssddddddsssssho..","...ooosssdssssdsssooo...","......oossssssssoo......",".......oSSSSSSSSo.......","....ooooooSSSSoooooo....","...okvccccwwwwvccccko...","...ovvccccwnnwvvcccco...","...occccckwnnwkccccco...","...occccccknnkcccccco...","...ossccccckkccccccko...","....oooccccccccccosso...","......okkkkkkkkkkooo....",".......oqqqooqqqo.......",".......oqqqooxxxxo......","......oxxxxooxxxxo......","......oxxxxo.oooo.......",".......oooo............."]},"r":{"plain":["........oooooooo........","......oohhhhhhhhoo......","....oohhhhhhhhhhhhoo....","...ohhhlllhhhhhhhhhho...","..ohllhhhhhhhhhhhhhhho..","..ohhhhhhhhhhhhhhhhhho..","..ohhhhhsssssssshhhhho..","..oddhsssssssssssshhho..","..oddssssssssssssssddo..","..ohhssppssssssppsshho..","..ohhsiwiissssiiwishho..","..ohhsipiissssiipishho..","..ohhsiiiissssiiiishho..","..ohsssssssSSsssssssho..","...ooosssssmmsssssooo...","......oossssssssoo......",".......oSSSSSSSSo.......","....ooooooSSSSoooooo....","...okvccccwwwwvccccko...","...ovvccccwnnwvvcccco...","...occccckwnnwkccccco...","...occccccknnkcccccco...","...okcccccckkcccccsso...","...ossoccccccccccooo....","....oookkkkkkkkkko......",".......oqqqooqqqo.......","......oxxxxooqqqo.......","......oxxxxooxxxxo......",".......oooo.oxxxxo......",".............oooo......."],"beard":["........oooooooo........","......oohhhhhhhhoo......","....oohhhhhhhhhhhhoo....","...ohhhlllhhhhhhhhhho...","..ohllhhhhhhhhhhhhhhho..","..ohhhhhhhhhhhhhhhhhho..","..ohhhhhsssssssshhhhho..","..oddhsssssssssssshhho..","..oddssssssssssssssddo..","..ohhssppssssssppsshho..","..ohhsiwiissssiiwishho..","..ohhsipiissssiipishho..","..oBBsiiiissssiiiisBBo..","..ohBBsssssSSsssssBBho..","...oBBssBBBmmBBBssBBo...","....ooddBBBBBBBBBdoo....","......ooddBBBBddoo......","....ooooooddddoooooo....","...okvccccwwwwvccccko...","...ovvccccwnnwvvcccco...","...occccckwnnwkccccco...","...occccccknnkcccccco...","...okcccccckkcccccsso...","...ossoccccccccccooo....","....oookkkkkkkkkko......",".......oqqqooqqqo.......","......oxxxxooqqqo.......","......oxxxxooxxxxo......",".......oooo.oxxxxo......",".............oooo......."],"mustache":["........oooooooo........","......oohhhhhhhhoo......","....oohhhhhhhhhhhhoo....","...ohhhlllhhhhhhhhhho...","..ohllhhhhhhhhhhhhhhho..","..ohhhhhhhhhhhhhhhhhho..","..ohhhhhsssssssshhhhho..","..oddhsssssssssssshhho..","..oddssssssssssssssddo..","..ohhssppssssssppsshho..","..ohhsiwiissssiiwishho..","..ohhsipiissssiipishho..","..ohhsiiiissssiiiishho..","..ohsssssddddddsssssho..","...ooosssdssssdsssooo...","......oossssssssoo......",".......oSSSSSSSSo.......","....ooooooSSSSoooooo....","...okvccccwwwwvccccko...","...ovvccccwnnwvvcccco...","...occccckwnnwkccccco...","...occccccknnkcccccco...","...okcccccckkcccccsso...","...ossoccccccccccooo....","....oookkkkkkkkkko......",".......oqqqooqqqo.......","......oxxxxooqqqo.......","......oxxxxooxxxxo......",".......oooo.oxxxxo......",".............oooo......."]}},"up":{"i":{"plain":["........oooooooo........","......oohhhhhhhhoo......","....oohhhhhhhhhhhhoo....","...ohhlllhhhhhhhhhhho...","..ohhllllhhhhhhhhhhhho..","..ohhllhhhhhhhhhhhhhho..","..ohhhhhhhhhhhhhhhhhho..","..ohhhhhhhhhhhhhhhhhho..","..ohhhhhhhhhhhhhhhhhho..","..ohhhhhhhhhhhhhhhhhho..","..oddhhhhhhhhhhhhhhddo..","..oddhhhhhhhhhhhhhhddo..","..oddhhhhhhhhhhhhhhddo..","..oddhddddddddddddhddo..","...ooddhhhhhhhhhhddoo...",".....odddhhhhhhdddo.....","......oooSSSSSSooo......","....ooooooSSSSoooooo....","...okccvvkkkkkkvvccko...","...okcccckkkkkkccccko...","...okcccccckkccccccko...","...okcccccckkccccccko...","...okcccccckkccccccko...","...ossoccccccccccosso...","....oookkkkkkkkkkooo....",".......oqqqooqqqo.......",".......oqqqooqqqo.......","......oxxxxooxxxxo......","......oxxxxooxxxxo......",".......oooo..oooo......."],"beard":["........oooooooo........","......oohhhhhhhhoo......","....oohhhhhhhhhhhhoo....","...ohhlllhhhhhhhhhhho...","..ohhllllhhhhhhhhhhhho..","..ohhllhhhhhhhhhhhhhho..","..ohhhhhhhhhhhhhhhhhho..","..ohhhhhhhhhhhhhhhhhho..","..ohhhhhhhhhhhhhhhhhho..","..ohhhhhhhhhhhhhhhhhho..","..oddhhhhhhhhhhhhhhddo..","..oddhhhhhhhhhhhhhhddo..","..oddhhhhhhhhhhhhhhddo..","..oddhddddddddddddhddo..","...ooddhhhhhhhhhhddoo...",".....odddhhhhhhdddo.....","......oooBBSSBBooo......","....ooooooddddoooooo....","...okccvvkkkkkkvvccko...","...okcccckkkkkkccccko...","...okcccccckkccccccko...","...okcccccckkccccccko...","...okcccccckkccccccko...","...ossoccccccccccosso...","....oookkkkkkkkkkooo....",".......oqqqooqqqo.......",".......oqqqooqqqo.......","......oxxxxooxxxxo......","......oxxxxooxxxxo......",".......oooo..oooo......."],"mustache":["........oooooooo........","......oohhhhhhhhoo......","....oohhhhhhhhhhhhoo....","...ohhlllhhhhhhhhhhho...","..ohhllllhhhhhhhhhhhho..","..ohhllhhhhhhhhhhhhhho..","..ohhhhhhhhhhhhhhhhhho..","..ohhhhhhhhhhhhhhhhhho..","..ohhhhhhhhhhhhhhhhhho..","..ohhhhhhhhhhhhhhhhhho..","..oddhhhhhhhhhhhhhhddo..","..oddhhhhhhhhhhhhhhddo..","..oddhhhhhhhhhhhhhhddo..","..oddhddddddddddddhddo..","...ooddhhhhhhhhhhddoo...",".....odddhhhhhhdddo.....","......oooSSSSSSooo......","....ooooooSSSSoooooo....","...okccvvkkkkkkvvccko...","...okcccckkkkkkccccko...","...okcccccckkccccccko...","...okcccccckkccccccko...","...okcccccckkccccccko...","...ossoccccccccccosso...","....oookkkkkkkkkkooo....",".......oqqqooqqqo.......",".......oqqqooqqqo.......","......oxxxxooxxxxo......","......oxxxxooxxxxo......",".......oooo..oooo......."]},"l":{"plain":["........oooooooo........","......oohhhhhhhhoo......","....oohhhhhhhhhhhhoo....","...ohhlllhhhhhhhhhhho...","..ohhllllhhhhhhhhhhhho..","..ohhllhhhhhhhhhhhhhho..","..ohhhhhhhhhhhhhhhhhho..","..ohhhhhhhhhhhhhhhhhho..","..ohhhhhhhhhhhhhhhhhho..","..ohhhhhhhhhhhhhhhhhho..","..oddhhhhhhhhhhhhhhddo..","..oddhhhhhhhhhhhhhhddo..","..oddhhhhhhhhhhhhhhddo..","..oddhddddddddddddhddo..","...ooddhhhhhhhhhhddoo...",".....odddhhhhhhdddo.....","......oooSSSSSSooo......","....ooooooSSSSoooooo....","...okccvvkkkkkkvvccko...","...okcccckkkkkkccccko...","...okcccccckkccccccko...","...okcccccckkccccccko...","...ossccccckkccccccko...","....oooccccccccccosso...","......okkkkkkkkkkooo....",".......oqqqooqqqo.......",".......oqqqooxxxxo......","......oxxxxooxxxxo......","......oxxxxo.oooo.......",".......oooo............."],"beard":["........oooooooo........","......oohhhhhhhhoo......","....oohhhhhhhhhhhhoo....","...ohhlllhhhhhhhhhhho...","..ohhllllhhhhhhhhhhhho..","..ohhllhhhhhhhhhhhhhho..","..ohhhhhhhhhhhhhhhhhho..","..ohhhhhhhhhhhhhhhhhho..","..ohhhhhhhhhhhhhhhhhho..","..ohhhhhhhhhhhhhhhhhho..","..oddhhhhhhhhhhhhhhddo..","..oddhhhhhhhhhhhhhhddo..","..oddhhhhhhhhhhhhhhddo..","..oddhddddddddddddhddo..","...ooddhhhhhhhhhhddoo...",".....odddhhhhhhdddo.....","......oooBBSSBBooo......","....ooooooddddoooooo....","...okccvvkkkkkkvvccko...","...okcccckkkkkkccccko...","...okcccccckkccccccko...","...okcccccckkccccccko...","...ossccccckkccccccko...","....oooccccccccccosso...","......okkkkkkkkkkooo....",".......oqqqooqqqo.......",".......oqqqooxxxxo......","......oxxxxooxxxxo......","......oxxxxo.oooo.......",".......oooo............."],"mustache":["........oooooooo........","......oohhhhhhhhoo......","....oohhhhhhhhhhhhoo....","...ohhlllhhhhhhhhhhho...","..ohhllllhhhhhhhhhhhho..","..ohhllhhhhhhhhhhhhhho..","..ohhhhhhhhhhhhhhhhhho..","..ohhhhhhhhhhhhhhhhhho..","..ohhhhhhhhhhhhhhhhhho..","..ohhhhhhhhhhhhhhhhhho..","..oddhhhhhhhhhhhhhhddo..","..oddhhhhhhhhhhhhhhddo..","..oddhhhhhhhhhhhhhhddo..","..oddhddddddddddddhddo..","...ooddhhhhhhhhhhddoo...",".....odddhhhhhhdddo.....","......oooSSSSSSooo......","....ooooooSSSSoooooo....","...okccvvkkkkkkvvccko...","...okcccckkkkkkccccko...","...okcccccckkccccccko...","...okcccccckkccccccko...","...ossccccckkccccccko...","....oooccccccccccosso...","......okkkkkkkkkkooo....",".......oqqqooqqqo.......",".......oqqqooxxxxo......","......oxxxxooxxxxo......","......oxxxxo.oooo.......",".......oooo............."]},"r":{"plain":["........oooooooo........","......oohhhhhhhhoo......","....oohhhhhhhhhhhhoo....","...ohhlllhhhhhhhhhhho...","..ohhllllhhhhhhhhhhhho..","..ohhllhhhhhhhhhhhhhho..","..ohhhhhhhhhhhhhhhhhho..","..ohhhhhhhhhhhhhhhhhho..","..ohhhhhhhhhhhhhhhhhho..","..ohhhhhhhhhhhhhhhhhho..","..oddhhhhhhhhhhhhhhddo..","..oddhhhhhhhhhhhhhhddo..","..oddhhhhhhhhhhhhhhddo..","..oddhddddddddddddhddo..","...ooddhhhhhhhhhhddoo...",".....odddhhhhhhdddo.....","......oooSSSSSSooo......","....ooooooSSSSoooooo....","...okccvvkkkkkkvvccko...","...okcccckkkkkkccccko...","...okcccccckkccccccko...","...okcccccckkccccccko...","...okcccccckkcccccsso...","...ossoccccccccccooo....","....oookkkkkkkkkko......",".......oqqqooqqqo.......","......oxxxxooqqqo.......","......oxxxxooxxxxo......",".......oooo.oxxxxo......",".............oooo......."],"beard":["........oooooooo........","......oohhhhhhhhoo......","....oohhhhhhhhhhhhoo....","...ohhlllhhhhhhhhhhho...","..ohhllllhhhhhhhhhhhho..","..ohhllhhhhhhhhhhhhhho..","..ohhhhhhhhhhhhhhhhhho..","..ohhhhhhhhhhhhhhhhhho..","..ohhhhhhhhhhhhhhhhhho..","..ohhhhhhhhhhhhhhhhhho..","..oddhhhhhhhhhhhhhhddo..","..oddhhhhhhhhhhhhhhddo..","..oddhhhhhhhhhhhhhhddo..","..oddhddddddddddddhddo..","...ooddhhhhhhhhhhddoo...",".....odddhhhhhhdddo.....","......oooBBSSBBooo......","....ooooooddddoooooo....","...okccvvkkkkkkvvccko...","...okcccckkkkkkccccko...","...okcccccckkccccccko...","...okcccccckkccccccko...","...okcccccckkcccccsso...","...ossoccccccccccooo....","....oookkkkkkkkkko......",".......oqqqooqqqo.......","......oxxxxooqqqo.......","......oxxxxooxxxxo......",".......oooo.oxxxxo......",".............oooo......."],"mustache":["........oooooooo........","......oohhhhhhhhoo......","....oohhhhhhhhhhhhoo....","...ohhlllhhhhhhhhhhho...","..ohhllllhhhhhhhhhhhho..","..ohhllhhhhhhhhhhhhhho..","..ohhhhhhhhhhhhhhhhhho..","..ohhhhhhhhhhhhhhhhhho..","..ohhhhhhhhhhhhhhhhhho..","..ohhhhhhhhhhhhhhhhhho..","..oddhhhhhhhhhhhhhhddo..","..oddhhhhhhhhhhhhhhddo..","..oddhhhhhhhhhhhhhhddo..","..oddhddddddddddddhddo..","...ooddhhhhhhhhhhddoo...",".....odddhhhhhhdddo.....","......oooSSSSSSooo......","....ooooooSSSSoooooo....","...okccvvkkkkkkvvccko...","...okcccckkkkkkccccko...","...okcccccckkccccccko...","...okcccccckkccccccko...","...okcccccckkcccccsso...","...ossoccccccccccooo....","....oookkkkkkkkkko......",".......oqqqooqqqo.......","......oxxxxooqqqo.......","......oxxxxooxxxxo......",".......oooo.oxxxxo......",".............oooo......."]}},"right":{"i":{"plain":["........ooooooo.........","......oohhhhhhhoo.......",".....ohhhhhhhhhhho......","....ohlllhhhhhhhhho.....","...ollhhhhhhhhhhhhho....","...ohhhhhhhhhhhhhhho....","..ohhhhhhhhhhdddsssso...","..ohhhhhhhhhdddssssso...","..ohhhhhhhhdddsssssso...","..ohhhhhhhhddssppssso...","..ohhhhhhhhdssiwiisso...","..ohhhhhhhhdSsipiisSo...","..ohhhhhhhhdSsiiiisSso..","...ohhhhhhhdsssiissso...","....ohhhhhhdsssssmmo....",".....ohhhhhhsssssso.....","......ooosssssssoo......","......oooooSSSSoo.......",".....occcccccccwwo......",".....occccccckkko.......",".....ocvccccckkko.......",".....ovvvcccckkko.......",".....occccccckkko.......",".....occccccccccco......",".....okkkkkkkkkkko......","......ooqqqqqqooo.......",".......oqqqqqqo.........","......oxxxxxxxxo........","......oxxxxxxxxo........",".......oooooooo........."],"beard":["........ooooooo.........","......oohhhhhhhoo.......",".....ohhhhhhhhhhho......","....ohlllhhhhhhhhho.....","...ollhhhhhhhhhhhhho....","...ohhhhhhhhhhhhhhho....","..ohhhhhhhhhhdddsssso...","..ohhhhhhhhhdddssssso...","..ohhhhhhhhdddsssssso...","..ohhhhhhhhddssppssso...","..ohhhhhhhhdssiwiisso...","..ohhhhhhhhdSsipiisSo...","..ohhhhhhhhdSsiiiisSso..","...ohhhhhhhBBssiissso...","....ohhhhhhBBBBBBmmo....",".....ohhhhBBBBBBBBo.....","......oooddBBBBBoo......","......oooooddddoo.......",".....occcccccccwwo......",".....occccccckkko.......",".....ocvccccckkko.......",".....ovvvcccckkko.......",".....occccccckkko.......",".....occccccccccco......",".....okkkkkkkkkkko......","......ooqqqqqqooo.......",".......oqqqqqqo.........","......oxxxxxxxxo........","......oxxxxxxxxo........",".......oooooooo........."],"mustache":["........ooooooo.........","......oohhhhhhhoo.......",".....ohhhhhhhhhhho......","....ohlllhhhhhhhhho.....","...ollhhhhhhhhhhhhho....","...ohhhhhhhhhhhhhhho....","..ohhhhhhhhhhdddsssso...","..ohhhhhhhhhdddssssso...","..ohhhhhhhhdddsssssso...","..ohhhhhhhhddssppssso...","..ohhhhhhhhdssiwiisso...","..ohhhhhhhhdSsipiisSo...","..ohhhhhhhhdSsiiiisSso..","...ohhhhhhhdsssiissso...","....ohhhhhhdsssBBBBBo...",".....ohhhhhhsssBBBBo....","......ooosssssssooo.....","......oooooSSSSoo.......",".....occcccccccwwo......",".....occccccckkko.......",".....ocvccccckkko.......",".....ovvvcccckkko.......",".....occccccckkko.......",".....occccccccccco......",".....okkkkkkkkkkko......","......ooqqqqqqooo.......",".......oqqqqqqo.........","......oxxxxxxxxo........","......oxxxxxxxxo........",".......oooooooo........."]},"l":{"plain":["........ooooooo.........","......oohhhhhhhoo.......",".....ohhhhhhhhhhho......","....ohlllhhhhhhhhho.....","...ollhhhhhhhhhhhhho....","...ohhhhhhhhhhhhhhho....","..ohhhhhhhhhhdddsssso...","..ohhhhhhhhhdddssssso...","..ohhhhhhhhdddsssssso...","..ohhhhhhhhddssppssso...","..ohhhhhhhhdssiwiisso...","..ohhhhhhhhdSsipiisSo...","..ohhhhhhhhdSsiiiisSso..","...ohhhhhhhdsssiissso...","....ohhhhhhdsssssmmo....",".....ohhhhhhsssssso.....","......ooosssssssoo......","......oooooSSSSoo.......",".....occcccccccwwo......",".....occccccckkko.......",".....ocvccccckkko.......",".....ovvvcccckkko.......",".....occccccckkko.......",".....occccccccccco......",".....okkkkkkkkkkko......","......ooqqqqqqooo.......",".......oqqqqqqooo.......","........oxxxxxxxxo......","........oxxxxxxxxo......",".........oooooooo......."],"beard":["........ooooooo.........","......oohhhhhhhoo.......",".....ohhhhhhhhhhho......","....ohlllhhhhhhhhho.....","...ollhhhhhhhhhhhhho....","...ohhhhhhhhhhhhhhho....","..ohhhhhhhhhhdddsssso...","..ohhhhhhhhhdddssssso...","..ohhhhhhhhdddsssssso...","..ohhhhhhhhddssppssso...","..ohhhhhhhhdssiwiisso...","..ohhhhhhhhdSsipiisSo...","..ohhhhhhhhdSsiiiisSso..","...ohhhhhhhBBssiissso...","....ohhhhhhBBBBBBmmo....",".....ohhhhBBBBBBBBo.....","......oooddBBBBBoo......","......oooooddddoo.......",".....occcccccccwwo......",".....occccccckkko.......",".....ocvccccckkko.......",".....ovvvcccckkko.......",".....occccccckkko.......",".....occccccccccco......",".....okkkkkkkkkkko......","......ooqqqqqqooo.......",".......oqqqqqqooo.......","........oxxxxxxxxo......","........oxxxxxxxxo......",".........oooooooo......."],"mustache":["........ooooooo.........","......oohhhhhhhoo.......",".....ohhhhhhhhhhho......","....ohlllhhhhhhhhho.....","...ollhhhhhhhhhhhhho....","...ohhhhhhhhhhhhhhho....","..ohhhhhhhhhhdddsssso...","..ohhhhhhhhhdddssssso...","..ohhhhhhhhdddsssssso...","..ohhhhhhhhddssppssso...","..ohhhhhhhhdssiwiisso...","..ohhhhhhhhdSsipiisSo...","..ohhhhhhhhdSsiiiisSso..","...ohhhhhhhdsssiissso...","....ohhhhhhdsssBBBBBo...",".....ohhhhhhsssBBBBo....","......ooosssssssooo.....","......oooooSSSSoo.......",".....occcccccccwwo......",".....occccccckkko.......",".....ocvccccckkko.......",".....ovvvcccckkko.......",".....occccccckkko.......",".....occccccccccco......",".....okkkkkkkkkkko......","......ooqqqqqqooo.......",".......oqqqqqqooo.......","........oxxxxxxxxo......","........oxxxxxxxxo......",".........oooooooo......."]},"r":{"plain":["........ooooooo.........","......oohhhhhhhoo.......",".....ohhhhhhhhhhho......","....ohlllhhhhhhhhho.....","...ollhhhhhhhhhhhhho....","...ohhhhhhhhhhhhhhho....","..ohhhhhhhhhhdddsssso...","..ohhhhhhhhhdddssssso...","..ohhhhhhhhdddsssssso...","..ohhhhhhhhddssppssso...","..ohhhhhhhhdssiwiisso...","..ohhhhhhhhdSsipiisSo...","..ohhhhhhhhdSsiiiisSso..","...ohhhhhhhdsssiissso...","....ohhhhhhdsssssmmo....",".....ohhhhhhsssssso.....","......ooosssssssoo......","......oooooSSSSoo.......",".....occcccccccwwo......",".....occccccckkko.......",".....ocvccccckkko.......",".....ovvvcccckkko.......",".....occccccckkko.......",".....occccccccccco......",".....okkkkkkkkkkko......","......ooqqqqqqooo.......",".....oooqqqqqqo.........","....oxxxxxxxxo..........","....oxxxxxxxxo..........",".....oooooooo..........."],"beard":["........ooooooo.........","......oohhhhhhhoo.......",".....ohhhhhhhhhhho......","....ohlllhhhhhhhhho.....","...ollhhhhhhhhhhhhho....","...ohhhhhhhhhhhhhhho....","..ohhhhhhhhhhdddsssso...","..ohhhhhhhhhdddssssso...","..ohhhhhhhhdddsssssso...","..ohhhhhhhhddssppssso...","..ohhhhhhhhdssiwiisso...","..ohhhhhhhhdSsipiisSo...","..ohhhhhhhhdSsiiiisSso..","...ohhhhhhhBBssiissso...","....ohhhhhhBBBBBBmmo....",".....ohhhhBBBBBBBBo.....","......oooddBBBBBoo......","......oooooddddoo.......",".....occcccccccwwo......",".....occccccckkko.......",".....ocvccccckkko.......",".....ovvvcccckkko.......",".....occccccckkko.......",".....occccccccccco......",".....okkkkkkkkkkko......","......ooqqqqqqooo.......",".....oooqqqqqqo.........","....oxxxxxxxxo..........","....oxxxxxxxxo..........",".....oooooooo..........."],"mustache":["........ooooooo.........","......oohhhhhhhoo.......",".....ohhhhhhhhhhho......","....ohlllhhhhhhhhho.....","...ollhhhhhhhhhhhhho....","...ohhhhhhhhhhhhhhho....","..ohhhhhhhhhhdddsssso...","..ohhhhhhhhhdddssssso...","..ohhhhhhhhdddsssssso...","..ohhhhhhhhddssppssso...","..ohhhhhhhhdssiwiisso...","..ohhhhhhhhdSsipiisSo...","..ohhhhhhhhdSsiiiisSso..","...ohhhhhhhdsssiissso...","....ohhhhhhdsssBBBBBo...",".....ohhhhhhsssBBBBo....","......ooosssssssooo.....","......oooooSSSSoo.......",".....occcccccccwwo......",".....occccccckkko.......",".....ocvccccckkko.......",".....ovvvcccckkko.......",".....occccccckkko.......",".....occccccccccco......",".....okkkkkkkkkkko......","......ooqqqqqqooo.......",".....oooqqqqqqo.........","....oxxxxxxxxo..........","....oxxxxxxxxo..........",".....oooooooo..........."]}}};
+
+  var ZEP_COLORS = {
+    o: "#12141a", s: "#f6d3ae", S: "#d9a87f", e: "#f7f9ff", i: "#5b4331",
+    p: "#16131a", m: "#7c464a", c: "#2b3244", k: "#1a2030", v: "#3d465e",
+    w: "#eef2f8", n: "#101218", q: "#242b3b", x: "#14151d", g: "#d9b45c"
+  };
+
+  /* 화면 배율 — 도트 하나가 기기 픽셀 정수 개가 되게 맞춰 픽셀이 깨지지 않도록 한다. */
+  function spriteScale(dpr){
+    dpr = dpr || 1;
+    var dd = Math.max(2, Math.round(SPR_DOT * dpr));
+    SM.dpr = dpr;
+    SM.dd = dd;
+    SM.w = SPR_W * dd;
+    SM.h = SPR_H * dd;
+    SM.cw = SM.w / dpr;
+    SM.ch = SM.h / dpr;
+    SM.k = (dd / dpr) / SPR_S;
+    return SM;
+  }
+
+  function mixHex(a, b, f){
+    var pa = parseInt(a.slice(1), 16), pb = parseInt(b.slice(1), 16);
+    var r = Math.round(((pa >> 16) & 255) + (((pb >> 16) & 255) - ((pa >> 16) & 255)) * f);
+    var g = Math.round(((pa >> 8) & 255) + (((pb >> 8) & 255) - ((pa >> 8) & 255)) * f);
+    var bl = Math.round((pa & 255) + ((pb & 255) - (pa & 255)) * f);
+    return "#" + ((1 << 24) + (r << 16) + (g << 8) + bl).toString(16).slice(1);
+  }
+
+  function spriteColors(pal){
+    var out = {}, k;
+    for (k in ZEP_COLORS){
+      if (Object.prototype.hasOwnProperty.call(ZEP_COLORS, k)) out[k] = ZEP_COLORS[k];
+    }
+    out.h = pal.hair;
+    out.d = pal.hairDark;
+    out.l = mixHex(pal.hair, "#ffffff", 0.26);
+    out.B = mixHex(pal.hair, "#e6d9c4", 0.32);
+    out.s = pal.skin;
+    out.S = mixHex(pal.skin, "#8a5a37", 0.3);
+    return out;
+  }
+
+  function buildSprite(pal, opts, dir, frame){
+    var table = ZEP_ART[dir] || ZEP_ART.down;
+    var frames = table[frame] || table.i;
+    var variant = opts.beard ? "beard" : (opts.mustache ? "mustache" : "plain");
+    var rows = frames[variant] || frames.plain;
+    var col = spriteColors(pal);
+    var cv = document.createElement("canvas");
+    cv.width = SPR_W * SPR_S;
+    cv.height = SPR_H * SPR_S;
+    var c = cv.getContext("2d");
+    c.imageSmoothingEnabled = false;
+    for (var y = 0; y < rows.length; y++){
+      var line = rows[y];
+      for (var x = 0; x < line.length; x++){
+        var ch = line.charAt(x);
+        if (ch === ".") continue;
+        var cl = col[ch];
+        if (!cl) continue;
+        c.fillStyle = cl;
+        c.fillRect(x * SPR_S, y * SPR_S, SPR_S, SPR_S);
+      }
+    }
+    return cv;
+  }
+
+  function getSprite(pal, opts, dir, frame){
+    var mirror = (dir === "left");
+    var base = mirror ? "right" : dir;
+    var key = [pal.hair, pal.hairDark, pal.skin, opts.beard ? 1 : 0,
+               opts.mustache ? 1 : 0, base, frame, mirror ? 1 : 0].join("|");
+    if (SPR_CACHE[key]) return SPR_CACHE[key];
+    var src = buildSprite(pal, opts, base, frame);
+    var out = src;
+    if (mirror){
+      out = document.createElement("canvas");
+      out.width = src.width;
+      out.height = src.height;
+      var c = out.getContext("2d");
+      c.imageSmoothingEnabled = false;
+      c.translate(src.width, 0);
+      c.scale(-1, 1);
+      c.drawImage(src, 0, 0);
+    }
+    SPR_CACHE[key] = out;
+    return out;
+  }
+
+  function drawPixelOrb(x, y, now, s){
+    var k = s || 1;
+    var u = 4 * k;
+    var bob = Math.sin(now * 2.2) * 3 * k;
+    var g2 = PCTX;
+    g2.save();
+    g2.translate(Math.round(x), Math.round(y + bob));
+    var g = g2.createRadialGradient(0, 0, 2 * k, 0, 0, 22 * k);
+    g.addColorStop(0, "rgba(200,240,255,.55)");
+    g.addColorStop(1, "rgba(140,190,255,0)");
+    g2.fillStyle = g;
+    g2.beginPath(); g2.arc(0, 0, 22 * k, 0, TAU); g2.fill();
+    g2.fillStyle = "#9fe8ff"; g2.fillRect(-u, -u, u * 2, u * 2);
+    g2.fillStyle = "#e6fbff"; g2.fillRect(-u, -u, u, u);
+    g2.fillStyle = "rgba(160,220,255,.65)"; g2.fillRect(-u * 2, u * 1.5, u, u);
+    g2.fillStyle = "rgba(160,220,255,.4)"; g2.fillRect(u * 1.5, -u * 2, u, u);
+    g2.restore();
+  }
+
+  function drawPixelHammer(x, y, now, s){
+    var u = 4 * (s || 1);
+    var g2 = PCTX;
+    g2.save();
+    g2.translate(Math.round(x), Math.round(y));
+    g2.rotate(-0.2 + Math.sin(now * 1.6) * 0.04);
+    g2.fillStyle = "#6b4a2f";
+    g2.fillRect(-u / 2, -2, u / 2, u * 5);
+    g2.fillStyle = "#3f2c1c";
+    g2.fillRect(-u / 2, -2, u / 4, u * 5);
+    g2.fillStyle = "#9aa6bd";
+    g2.fillRect(-u * 2, -u * 1.5, u * 4, u * 1.5);
+    g2.fillStyle = "#cfd8ea";
+    g2.fillRect(-u * 2, -u * 1.5, u * 4, u / 2);
+    g2.restore();
+  }
+
+  function drawPerson(p, now, opts){
+    opts = opts || {};
+    var dir = p.dir || "down";
+    var walking = !!p.moving;
+    var step = walking ? (Math.floor(p.walk || 0) % 2 === 0 ? "l" : "r") : "i";
+    var pal = p.palette || paletteFor(p.nickname || p.name || "guest");
+    var img = getSprite(pal, opts, dir, step);
+    var m = SM;
+    var bob = (walking && step === "r") ? -m.dd / m.dpr : 0;
+
+    var g = PCTX;
+    g.fillStyle = "rgba(2,4,10,.42)";
+    g.beginPath(); g.ellipse(p.x, p.y, 15, 5, 0, 0, TAU); g.fill();
+
+    /* 기기 픽셀 기준으로 위치·크기를 정수에 맞춰 그린다(도트 깨짐 방지) */
+    g.imageSmoothingEnabled = false;
+    var dx = Math.round(p.x * m.dpr - m.w / 2) / m.dpr;
+    var dy = Math.round(p.y * m.dpr - m.h) / m.dpr + bob;
+    g.drawImage(img, dx, dy, m.cw, m.ch);
+
+    if (opts.prop === "orb") drawPixelOrb(p.x + 21, p.y - 25, now, m.k);
+    if (opts.prop === "hammer") drawPixelHammer(p.x + 19, p.y - 21, now, m.k);
+  }
+
+  function drawTag(text, x, y, color, bg, border, maxW){
+    var g = PCTX;
+    g.font = "600 12px Pretendard, sans-serif";
+    var label = text || "승무원";
+    if (maxW){
+      while (label.length > 2 && g.measureText(label).width > maxW) label = label.slice(0, -1);
+      if (label !== text) label += "…";
+    }
+    var w = g.measureText(label).width + 16;
+    var h = 20;
+
+    g.fillStyle = bg || "rgba(6,11,24,.78)";
+    rr(g, x - w/2, y - h, w, h, 8);
+    g.fill();
+    if (border){
+      g.strokeStyle = border;
+      g.lineWidth = 1.2;
+      rr(g, x - w/2, y - h, w, h, 8);
+      g.stroke();
+    }
+    g.fillStyle = color || "#e8f1ff";
+    g.textAlign = "center";
+    g.textBaseline = "middle";
+    g.fillText(label, x, y - h/2 + 0.5);
+  }
+
+  function drawEntities(now){
+    var list = [];
+    for (var id in others){
+      if (!Object.prototype.hasOwnProperty.call(others, id)) continue;
+      list.push({ y: others[id].y, kind: "other", o: others[id] });
+    }
+    for (var i = 0; i < NPCS.length; i++) list.push({ y: NPCS[i].y, kind: "npc", o: NPCS[i] });
+    list.push({ y: player.y, kind: "me", o: player });
+    list.sort(function(a, b){ return a.y - b.y; });
+
+    for (var k = 0; k < list.length; k++){
+      var it = list[k];
+      if (it.kind === "npc"){
+        drawPerson(it.o, now, { beard: it.o.beard, mustache: it.o.mustache, prop: it.o.prop });
+      } else {
+        drawPerson(it.o, now, {});
+      }
+    }
+
+    /* 이름표 */
+    for (var j = 0; j < list.length; j++){
+      var e = list[j];
+      var o = e.o;
+      var top = o.y - SM.ch - 12;
+      if (e.kind === "me"){
+        drawTag(o.nick, o.x, top, "#c9f2ff", "rgba(8,20,44,.9)", "rgba(127,215,255,.75)", 150);
+      } else if (e.kind === "npc"){
+        drawTag(o.name, o.x, top, "#e6dcff", "rgba(18,12,38,.86)", "rgba(201,167,255,.5)", 150);
+      } else {
+        drawTag(o.nickname, o.x, top, "#e8f1ff", "rgba(6,11,24,.8)", null, 140);
+      }
+    }
+  }
+
+  function drawVignette(){
+    var w = view.w, h = view.h;
+    var g = CX.createRadialGradient(w/2, h/2, Math.min(w,h)*0.34, w/2, h/2, Math.max(w,h)*0.78);
+    g.addColorStop(0, "rgba(0,0,0,0)");
+    g.addColorStop(1, "rgba(2,4,12,.6)");
+    CX.fillStyle = g;
+    CX.fillRect(0, 0, w, h);
+  }
+
+  function draw(now){
+    CX.setTransform(view.dpr, 0, 0, view.dpr, 0, 0);
+    CX.clearRect(0, 0, view.w, view.h);
+    spriteScale(view.dpr);
+    PCTX = CX;
+
+    drawSpace(now);
+
+    CX.save();
+    CX.scale(view.zoom, view.zoom);
+    CX.translate(-Math.round(cam.x), -Math.round(cam.y));
+    CX.imageSmoothingEnabled = false;
+
+    drawDeck(now);
+    drawBays(now);
+    drawPlaza(now);
+    drawProps(now);
+    drawConsole(now);
+    for (var i = 0; i < ships.length; i++) drawShip(ships[i], now);
+    drawEntities(now);
+
+    CX.restore();
+    drawVignette();
+  }
+
+  var lastTs = 0, rafId = null;
+  function loop(ts){
+    rafId = requestAnimationFrame(loop);
+    if (!ts) ts = performance.now();
+    var dt = lastTs ? Math.min(0.05, (ts - lastTs) / 1000) : 0.016;
+    lastTs = ts;
+
+    resizeIfNeeded();
+    if (!state.paused){
+      update(dt, ts);
+      draw(ts / 1000);
+    }
+  }
+
+  var lastSize = { w: 0, h: 0 };
+  function resizeIfNeeded(){
+    if (window.innerWidth !== lastSize.w || window.innerHeight !== lastSize.h){
+      lastSize.w = window.innerWidth; lastSize.h = window.innerHeight;
+      resize();
+      clampCamera();
+    }
+  }
+
+  function startLoop(){
+    if (rafId) return;
+    lastTs = 0;
+    rafId = requestAnimationFrame(loop);
+  }
+  function stopLoop(){
+    if (rafId){ cancelAnimationFrame(rafId); rafId = null; }
+  }
+
+  /* =====================================================================
+     로비 네트워크
+     ===================================================================== */
+  function applyLobby(res, first){
+    if (!res) return;
+    if (res.me){
+      player.nick = res.me.nickname || player.nick;
+      if (first){
+        player.x = res.me.x;
+        player.y = res.me.y;
+        player.dir = res.me.dir || "down";
+        centerCamera(true);
+      }
+    }
+    var seen = {};
+    (res.players || []).forEach(function(p){
+      seen[p.id] = true;
+      var o = others[p.id];
+      if (!o){
+        o = others[p.id] = {
+          x: p.x, y: p.y, tx: p.x, ty: p.y, dir: p.dir, moving: !!p.moving, walk: 0,
+          nickname: p.nickname, palette: paletteFor(p.nickname), seed: Math.random() * 6
+        };
+      } else {
+        o.tx = p.x; o.ty = p.y; o.dir = p.dir || o.dir;
+        o.moving = !!p.moving && (Math.abs(o.tx - o.x) + Math.abs(o.ty - o.y) > 1.2);
+        o.nickname = p.nickname;
+      }
+    });
+    Object.keys(others).forEach(function(id){ if (!seen[id]) delete others[id]; });
+
+    if (res.ships) ships = res.ships;
+    $("online").textContent = "정거장 · " + ((res.players ? res.players.length : 0) + 1) + "명";
+
+    if (first){
+      resume = res.resume || null;
+      renderResume();
+      if (res.dock_count) { /* 서버 베이 수는 고정 */ }
+    }
+    renderAction();
+    if (!$("drawer").classList.contains("hidden")) renderShipList();
+  }
+
+  function renderResume(){
+    var box = $("resume");
+    if (!resume){ box.classList.add("hidden"); return; }
+    var st = resume.status === "debating" ? ("R" + (resume.round || 1) + " 토론 중")
+      : resume.status === "voting" ? "찬반 투표 중"
+      : resume.status === "picking" ? "주제 선정 중"
+      : resume.status === "waiting" ? "대기 중" : "항해 종료";
+    $("resume-text").textContent = "🔥 " + resume.title + " · " + st +
+      (resume.topic && resume.topic !== "주제 미정" ? " · " + resume.topic : "") + " — 탑승 중인 우주선이 있어요";
+    $("resume-go").textContent = resume.status === "finished" ? "요약 보기" : "복귀";
+    box.classList.remove("hidden");
+  }
+
+  function lobbySync(moving){
+    if (!state.online) return;
+    api("api/lobby/move", {
+      method: "POST",
+      body: {
+        x: Math.round(player.x * 10) / 10,
+        y: Math.round(player.y * 10) / 10,
+        dir: player.dir,
+        moving: moving ? 1 : 0,
+        nickname: player.nick
+      }
+    }).then(function(res){ applyLobby(res, false); }).catch(function(){ /* 조용히 */ });
+  }
+
+  function enterStation(nick, spawn){
+    player.nick = nick;
+    player.palette = paletteFor(nick);
+    if (spawn){ player.x = spawn.x; player.y = spawn.y; }
+    state.online = true;
+    $("gate").classList.add("hidden");
+    $("station").classList.remove("hidden");
+    resize();
+    centerCamera(true);
+    startLoop();
+    state.hintTimer = setTimeout(hideHint, 7000);
+
+    api("api/lobby/enter", {
+      method: "POST",
+      body: { nickname: nick, x: player.x, y: player.y, dir: player.dir }
+    }).then(function(res){
+      state.entered = true;
+      applyLobby(res, true);
+    }).catch(function(err){
+      toast(err.message || "정거장에 들어가지 못했어요.");
+    });
+  }
+
+  function leaveStationUI(){
+    state.online = false;
+    stopLoop();
+    $("station").classList.add("hidden");
+  }
+
+  /* =====================================================================
+     선실 화면 전환
+     ===================================================================== */
+  function enterRoom(data){
+    leaveStationUI();
+    api("api/lobby/leave", { method: "POST", body: {} }).catch(function(){});
+    $("room").classList.remove("hidden");
+    C.inited = false;
+    C.sized.w = 0;
+    renderRoom(data);
+    cabinStart();
+  }
+
+  function backToStation(dockIndex){
+    stopPoll(); stopTick();
+    cabinStop();
+    C.inited = false;
+    closeRoomSheets();
+    $("room").classList.add("hidden");
+    $("timer").classList.add("hidden");
+    $("station").classList.remove("hidden");
+    state.online = true;
+    var d = DOCKS[dockIndex] || DOCKS[0];
+    player.x = d.board.x;
+    player.y = d.board.y + 40;
+    player.dir = "down";
+    resize();
+    centerCamera(true);
+    startLoop();
+    api("api/lobby/enter", {
+      method: "POST",
+      body: { nickname: player.nick, x: player.x, y: player.y, dir: player.dir }
+    }).then(function(res){ applyLobby(res, true); }).catch(function(){});
+  }
+
+  /* =====================================================================
+     시트 · 모달
+     ===================================================================== */
+  function openSheet(id){
+    $("scrim").classList.remove("hidden");
+    $(id).classList.remove("hidden");
+  }
+  function closeSheets(){
+    $("scrim").classList.add("hidden");
+    $("drawer").classList.add("hidden");
+    $("create").classList.add("hidden");
+  }
+  $("scrim").addEventListener("click", closeSheets);
+  Array.prototype.forEach.call(document.querySelectorAll("[data-close]"), function(b){
+    b.addEventListener("click", closeSheets);
+  });
+
+  function statusText(s){
+    if (s.status === "debating") return "토론중 " + fmtTime(s.remaining);
+    if (s.status === "voting") return "찬반 투표 " + fmtTime(s.remaining);
+    if (s.status === "picking") return "주제 선정";
+    if (s.full && !s.is_crew) return "정원 마감";
+    if (s.is_crew) return "탑승 중";
+    return "대기중";
+  }
+
+  function renderShipList(){
+    var box = $("ship-list");
+    box.textContent = "";
+    if (!ships.length){
+      var e = el("div", "empty-ships");
+      e.appendChild(el("p", null, "아직 도킹된 우주선이 없어요."));
+      e.appendChild(el("p", null, "＋ 우주선으로 첫 번째 토론선을 띄워보세요."));
+      box.appendChild(e);
+      return;
+    }
+    ships.slice().sort(function(a,b){ return a.dock - b.dock; }).forEach(function(s){
+      var item = el("div", "ship-item");
+      var top = el("div", "ship-item-top");
+      top.appendChild(el("span", "ship-bay", "BAY " + ((s.dock + 1 < 10 ? "0" : "") + (s.dock + 1))));
+      top.appendChild(el("span", "ship-t", s.name || s.title));
+      var st = el("span", "ship-s" + (s.status === "debating" ? " hot" : ""), s.total + "/" + s.capacity + "명");
+      top.appendChild(st);
+      item.appendChild(top);
+
+      var q = el("p", "ship-q");
+      q.textContent = s.status === "waiting"
+        ? (s.question || "출항하면 승무원이 돌아가며 주제를 정합니다.")
+        : ("🔥 R" + (s.round || 1) + " · " + (s.title || "") + " · " + statusText(s));
+      item.appendChild(q);
+
+      var row = el("div", "ship-row");
+      var go = el("button", null, "🚶 찾아가기");
+      go.type = "button";
+      go.addEventListener("click", function(){
+        var d = DOCKS[s.dock] || DOCKS[0];
+        player.target = { x: d.board.x, y: d.board.y + 8 };
+        closeSheets();
+        toast((s.name || s.title) + " 쪽으로 걸어갑니다");
+      });
+      row.appendChild(go);
+
+      var bt = el("button", "go", s.is_crew ? "선실로 복귀" : "탑승");
+      bt.type = "button";
+      bt.disabled = !s.is_crew && s.full;
+      bt.addEventListener("click", function(){
+        closeSheets();
+        if (s.is_crew){
+          api("api/room").then(function(data){
+            if (data.room) enterRoom(data);
+            else toast("이미 떠난 우주선이에요.");
+          }).catch(function(e){ toast(e.message); });
+        } else {
+          boardShip(s);
+        }
+      });
+      row.appendChild(bt);
+      item.appendChild(row);
+      box.appendChild(item);
+    });
+  }
+
+  $("btn-ships").addEventListener("click", function(){
+    renderShipList();
+    openSheet("drawer");
+  });
+  $("btn-create").addEventListener("click", function(){
+    openCreate();
+  });
+
+  /* --------- 건조 모달 --------- */
+  var create = { capacity: 4 };
+
+  function openCreate(){
+    renderCreate();
+    $("create-err").classList.add("hidden");
+    openSheet("create");
+  }
+
+  function renderCreate(){
+    var caps = $("create-caps");
+    if (!caps.children.length){
+      (initial.capacities || [2,3,4,5,6,7,8,9]).forEach(function(n){
+        var b = el("button", "chip", String(n));
+        b.type = "button";
+        b.addEventListener("click", function(){
+          create.capacity = n;
+          $("create-cap-hint").textContent = n + "명";
+          Array.prototype.forEach.call(caps.children, function(c){
+            c.classList.toggle("on", Number(c.textContent) === n);
+          });
+        });
+        caps.appendChild(b);
+      });
+    }
+    Array.prototype.forEach.call(caps.children, function(c){
+      c.classList.toggle("on", Number(c.textContent) === create.capacity);
+    });
+    $("create-cap-hint").textContent = create.capacity + "명";
+  }
+
+  $("create-go").addEventListener("click", function(){
+    var err = $("create-err");
+    err.classList.add("hidden");
+    var body = {
+      capacity: create.capacity,
+      nickname: player.nick,
+      name: ($("ship-name").value || "").trim()
+    };
+
+    var go = $("create-go");
+    go.disabled = true;
+    go.textContent = "건조 중…";
+    api("api/ships", { method: "POST", body: body }).then(function(res){
+      ships = res.ships || ships;
+      closeSheets();
+      var ship = res.ship;
+      if (ship){
+        pulseShip = ship.id;
+        pulseUntil = performance.now() + 6000;
+        toast("🛠 " + ship.name + " — 베이 " + (ship.dock + 1) + "에 도킹했어요. 걸어가서 탑승하세요!");
+      } else {
+        toast("우주선이 도킹했어요.");
+      }
+      renderAction();
+      if (!$("drawer").classList.contains("hidden")) renderShipList();
+    }).catch(function(e){
+      err.textContent = e.message || "우주선을 건조하지 못했어요.";
+      err.classList.remove("hidden");
+      if (e.payload && e.payload.room_id){
+        $("resume-text").textContent = "🛸 " + (e.payload.room_title || "우주선") + " — 탑승 중인 우주선이 있어요";
+        $("resume").classList.remove("hidden");
+      }
+    }).then(function(){
+      go.disabled = false;
+      go.textContent = "🛠 우주선 건조하기";
+    });
+  });
+
+  /* --------- 상황 버튼 --------- */
+  $("act-btn").addEventListener("click", function(){
+    if (!nearAction) return;
+    if (nearAction.type === "console"){ openCreate(); return; }
+    var s = nearAction.ship;
+    if (s.is_crew){
+      api("api/room").then(function(data){
+        if (data.room) enterRoom(data);
+        else toast("이미 떠난 우주선이에요.");
+      }).catch(function(e){ toast(e.message); });
+      return;
+    }
+    if (s.full){ toast("정원이 찼어요. 다른 우주선을 찾아보세요."); return; }
+    boardShip(s);
+  });
+
+  function boardShip(ship){
+    api("api/board", { method: "POST", body: { room_id: ship.id, nickname: player.nick } })
+      .then(function(data){
+        enterRoom(data);
+      })
+      .catch(function(e){ toast(e.message || "탑승하지 못했어요."); });
+  }
+
+  /* --------- 이어서 탑승 --------- */
+  $("resume-go").addEventListener("click", function(){
+    api("api/room").then(function(data){
+      if (data.room) enterRoom(data);
+      else { resume = null; renderResume(); toast("이미 떠난 우주선이에요."); }
+    }).catch(function(e){ toast(e.message); });
+  });
+  $("resume-x").addEventListener("click", function(){ $("resume").classList.add("hidden"); });
+
+  /* =====================================================================
+     선실 — 2D 픽셀 캐빈 & 스포트라이트 토론
+     ===================================================================== */
+  var CAB = (function(){
+    var c = initial.cabin || {};
+    return {
+      w: c.w || 640,
+      h: c.h || 520,
+      walk: c.walk || { x0: 48, y0: 200, x1: 592, y1: 492 },
+      fire: c.fire || c.podium || { x: 320, y: 318, r: 64 },
+      podium: c.podium || c.fire || { x: 320, y: 318, r: 64 },
+      spawn: c.spawn || { x: 320, y: 446 },
+      mark: { x: 320, y: 426 }
+    };
+  })();
+
+  var PERSONA_LOOK = {
+    socrates: { beard: true, hair: "#e6eaf2", hairDark: "#c2c9d6" },
+    plato: { beard: true, hair: "#cfc3e0", hairDark: "#a99bc4", prop: "orb" },
+    nietzsche: { mustache: true, hair: "#2b2119", hairDark: "#1c150f", prop: "hammer" }
+  };
+  var PERSONA_SKIN = { socrates: "#f1cdaa", plato: "#f3d3b3", nietzsche: "#f0c9a2" };
+
+  var CCV = null, CCX = null;
+  /* 캐릭터·이름표를 그리는 현재 캔버스 컨텍스트 (로비 CX / 선실 CCX) */
+  var PCTX = null;
+  var C = {
+    w: 0, h: 0, dpr: 1, cam: { x: 0, y: 0 },
+    me: { x: 320, y: 446, dir: "up", moving: false, walk: 0, target: null },
+    others: {}, raf: null, last: 0, lastSync: 0, dirty: false,
+    spotlight: null, bg: null, inited: false, sized: { w: 0, h: 0 },
+    fuel: 0, fuelTarget: 0, burst: 0
+  };
+
+  var R = {
+    roomId: null, room: null, meId: null, nick: "", remaining: 0, skew: 0,
+    pollTimer: null, tickTimer: null, stage: null, lastSig: "",
+    replying: false, replyKind: "agree", replyTargetId: null,
+    claimBusy: false, replyBusy: false,
+    phase: null, fuel: null, lastTopicKey: "", lastClaimId: null, lastPhase: null
+  };
+
+  var joy2 = { active: false, id: null, dx: 0, dy: 0, R: 32 };
+
+  /* --------- 선실 배경 (한 번만 그려 두고 매 프레임 blit) --------- */
+  function buildCabinBG(){
+    var cv = document.createElement("canvas");
+    cv.width = CAB.w;
+    cv.height = CAB.h;
+    var g = cv.getContext("2d");
+    var S = 4;
+    function cell(x, y, w, h, c1){
+      g.fillStyle = c1;
+      g.fillRect(x * S, y * S, w * S, h * S);
+    }
+    function dot(x, y, c1){ g.fillStyle = c1; g.fillRect(x * S, y * S, S, S); }
+
+    cell(0, 0, 160, 130, "#080c18");
+
+    /* 바닥 타일 */
+    for (var ty = 50; ty < 118; ty += 6){
+      for (var tx = 0; tx < 160; tx += 6){
+        var alt = ((tx / 6) + (ty / 6)) % 2 === 0;
+        cell(tx, ty, 6, 6, alt ? "#101a32" : "#0c1526");
+      }
+    }
+    g.strokeStyle = "rgba(120,165,255,.10)";
+    g.lineWidth = 1;
+    for (var gx = 0; gx <= 160; gx += 6){
+      g.beginPath(); g.moveTo(gx * S, 50 * S); g.lineTo(gx * S, 118 * S); g.stroke();
+    }
+    for (var gy = 50; gy <= 118; gy += 6){
+      g.beginPath(); g.moveTo(0, gy * S); g.lineTo(160 * S, gy * S); g.stroke();
+    }
+    /* 큰 바닥 패널 이음선 */
+    g.strokeStyle = "rgba(127,215,255,.16)";
+    for (var gy2 = 50; gy2 <= 118; gy2 += 12){
+      g.beginPath(); g.moveTo(0, gy2 * S + 2); g.lineTo(160 * S, gy2 * S + 2); g.stroke();
+    }
+
+    /* 천장 */
+    cell(0, 0, 160, 11, "#0a1122");
+    cell(0, 10, 160, 1, "#1a2a4c");
+    for (var lx = 14; lx < 148; lx += 24){ cell(lx, 6, 8, 1, "rgba(127,215,255,.45)"); }
+
+    /* 관측창 */
+    cell(18, 12, 124, 26, "#16213c");
+    cell(20, 14, 120, 22, "#04060e");
+    cell(20, 14, 120, 1, "#0a1630");
+    cell(78, 12, 2, 26, "#22304f");
+    cell(59, 12, 1, 26, "#1b2742");
+    cell(99, 12, 1, 26, "#1b2742");
+    cell(16, 38, 128, 2, "#1d2a46");
+
+    /* 조종 콘솔 */
+    cell(8, 40, 144, 8, "#131c33");
+    cell(8, 40, 144, 1, "#24345a");
+    for (var sx = 14; sx < 148; sx += 18){
+      cell(sx, 42, 12, 4, "#0b1a33");
+      dot(sx + 2, 43, "#4fd6ff");
+      dot(sx + 5, 43, "#7ef0c6");
+      dot(sx + 8, 43, "#ffb86b");
+      dot(sx + 3, 45, "#2b6cff");
+    }
+    /* 조종석 */
+    cell(46, 44, 10, 3, "#1b2440");
+    cell(104, 44, 10, 3, "#1b2440");
+
+    /* 좌우 벽 */
+    cell(0, 11, 8, 107, "#0a1226");
+    cell(152, 11, 8, 107, "#0a1226");
+    for (var wy = 16; wy < 120; wy += 10){
+      cell(1, wy, 6, 1, "rgba(127,215,255,.10)");
+      cell(153, wy, 6, 1, "rgba(127,215,255,.10)");
+    }
+    for (var ly = 24; ly < 118; ly += 22){
+      cell(2, ly, 4, 1, "rgba(127,215,255,.5)");
+      cell(154, ly, 4, 1, "rgba(127,215,255,.5)");
+    }
+
+    /* 라운지 소파 · 테이블 · 화분 */
+    cell(8, 52, 4, 18, "#222e50");
+    cell(12, 54, 2, 14, "#2d3c63");
+    cell(9, 50, 3, 2, "#394b78");
+    cell(9, 68, 3, 2, "#394b78");
+    cell(148, 52, 4, 18, "#222e50");
+    cell(146, 54, 2, 14, "#2d3c63");
+    cell(148, 50, 3, 2, "#394b78");
+    cell(148, 68, 3, 2, "#394b78");
+    cell(10, 74, 3, 3, "#24314f");
+    cell(147, 74, 3, 3, "#24314f");
+    cell(9, 92, 4, 4, "#1c2a44");
+    dot(9, 91, "#2f6b58"); dot(11, 91, "#3d8a6f"); dot(10, 90, "#57c39b");
+    cell(147, 92, 4, 4, "#1c2a44");
+    dot(147, 91, "#2f6b58"); dot(149, 91, "#3d8a6f"); dot(148, 90, "#57c39b");
+
+    /* 모닥불 자리 — 그을린 바닥과 돌 테두리(정적) */
+    var px = CAB.fire.x, py = CAB.fire.y;
+    g.fillStyle = "rgba(0,0,0,.42)";
+    g.beginPath(); g.ellipse(px, py + 18, 94, 36, 0, 0, TAU); g.fill();
+    var grad = g.createRadialGradient(px, py + 10, 8, px, py + 10, 96);
+    grad.addColorStop(0, "rgba(30,22,16,.95)");
+    grad.addColorStop(0.7, "rgba(16,14,16,.9)");
+    grad.addColorStop(1, "rgba(10,12,22,.9)");
+    g.fillStyle = grad;
+    g.beginPath(); g.ellipse(px, py + 18, 88, 34, 0, 0, TAU); g.fill();
+    for (var a = 0; a < 14; a++){
+      var ang = (a / 14) * TAU;
+      var sx = Math.round(px + Math.cos(ang) * 76);
+      var sy = Math.round(py + 18 + Math.sin(ang) * 29);
+      g.fillStyle = a % 2 ? "#2a344f" : "#35415f";
+      g.fillRect(sx - 5, sy - 3, 10, 6);
+      g.fillStyle = "rgba(127,215,255,.10)";
+      g.fillRect(sx - 5, sy - 3, 10, 1);
+    }
+    /* 장작 */
+    g.fillStyle = "#3a2a1c";
+    g.save(); g.translate(px, py + 16);
+    g.rotate(-0.35); g.fillRect(-24, -4, 48, 8);
+    g.rotate(0.7); g.fillRect(-24, -4, 48, 8);
+    g.restore();
+    g.fillStyle = "#5a4028";
+    g.fillRect(px - 20, py + 10, 40, 3);
+
+    /* 바닥 글자 · 안내선 */
+    g.fillStyle = "rgba(127,215,255,.16)";
+    g.font = "700 9px Galmuri11, monospace";
+    g.textAlign = "center";
+    g.fillText("S.S. AGORA", 320, 208);
+    g.fillStyle = "rgba(127,215,255,.09)";
+    g.fillRect(316, 392, 8, 84);
+
+    /* 뒷벽 · 에어록 */
+    cell(0, 118, 160, 12, "#0b1224");
+    cell(0, 118, 160, 1, "#26355a");
+    cell(64, 119, 32, 11, "#16213c");
+    cell(66, 121, 28, 9, "#0a1428");
+    cell(66, 125, 28, 1, "#2f4470");
+    g.fillStyle = "rgba(127,215,255,.45)";
+    g.font = "700 7px Galmuri11, monospace";
+    g.textAlign = "center";
+    g.fillText("AIRLOCK", 320, 515);
+
+    /* 화물 상자 */
+    cell(20, 108, 8, 8, "#1e2a48");
+    cell(20, 108, 8, 1, "#31456f");
+    cell(132, 108, 8, 8, "#1e2a48");
+    cell(132, 108, 8, 1, "#31456f");
+
+    return cv;
+  }
+
+  /* --------- 캐빈 캔버스 --------- */
+  function cabinResize(){
+    if (!CCV) return;
+    var box = $("cabin-stage").getBoundingClientRect();
+    var w = Math.max(240, Math.round(box.width));
+    var h = Math.max(150, Math.round(box.height));
+    var dpr = Math.min(2, window.devicePixelRatio || 1);
+    C.w = w; C.h = h; C.dpr = dpr;
+    C.sized.w = w; C.sized.h = h;
+    CCV.width = Math.round(w * dpr);
+    CCV.height = Math.round(h * dpr);
+    CCV.style.width = w + "px";
+    CCV.style.height = h + "px";
+  }
+
+  function cabinCamera(){
+    var vw = C.w, vh = C.h;
+    var tx, ty;
+    if (vw >= CAB.w) tx = (CAB.w - vw) / 2;
+    else tx = clamp(C.me.x - vw / 2, 0, CAB.w - vw);
+    if (vh >= CAB.h) ty = (CAB.h - vh) / 2;
+    else ty = clamp(C.me.y - vh / 2 - 12, 0, CAB.h - vh);
+    C.cam.x = tx;
+    C.cam.y = ty;
+  }
+
+  var WSTARS = (function(){
+    var out = [];
+    for (var i = 0; i < 44; i++){
+      out.push({ x: Math.random() * 480, y: Math.random() * 84,
+                 sp: 18 + Math.random() * 54, s: Math.random() < 0.18 ? 2 : 1 });
+    }
+    return out;
+  })();
+
+  function drawCabinWindow(now){
+    var wx = 80, wy = 56, ww = 480, wh = 88;
+    CCX.save();
+    CCX.beginPath();
+    CCX.rect(wx, wy, ww, wh);
+    CCX.clip();
+    CCX.fillStyle = "#04060e";
+    CCX.fillRect(wx, wy, ww, wh);
+    var g = CCX.createRadialGradient(wx + ww * 0.72, wy + wh * 0.4, 6,
+                                     wx + ww * 0.72, wy + wh * 0.4, 150);
+    g.addColorStop(0, "rgba(88,68,180,.35)");
+    g.addColorStop(1, "rgba(10,10,30,0)");
+    CCX.fillStyle = g;
+    CCX.fillRect(wx, wy, ww, wh);
+    for (var i = 0; i < WSTARS.length; i++){
+      var s = WSTARS[i];
+      var x = wx + ((s.x + now * s.sp) % ww);
+      var y = wy + s.y;
+      CCX.fillStyle = s.s > 1 ? "rgba(226,242,255,.95)" : "rgba(186,212,255,.65)";
+      CCX.fillRect(Math.round(x), Math.round(y), s.s, s.s);
+      if (s.s > 1){
+        CCX.fillStyle = "rgba(150,195,255,.30)";
+        CCX.fillRect(Math.round(x) - 9, Math.round(y), 9, 1);
+      }
+    }
+    CCX.restore();
+  }
+
+  function drawPodiumGlow(now){
+    /* 모닥불의 바닥 빛과 배의 추진력으로 흐르는 생각 연료 */
+    var p = CAB.fire;
+    var lvl = C.fuel || 0;
+    var pulse = 0.5 + 0.5 * Math.sin(now * 2.3) + C.burst * 0.5;
+    CCX.save();
+    CCX.globalCompositeOperation = "lighter";
+    CCX.globalAlpha = 0.5 + lvl * 0.4;
+    var g = CCX.createRadialGradient(p.x, p.y + 6, 4, p.x, p.y + 6, 110 + lvl * 60);
+    g.addColorStop(0, "rgba(255,178,96," + (0.16 + lvl * 0.16).toFixed(2) + ")");
+    g.addColorStop(0.5, "rgba(255,120,48,0.06)");
+    g.addColorStop(1, "rgba(0,0,0,0)");
+    CCX.fillStyle = g;
+    CCX.beginPath(); CCX.ellipse(p.x, p.y + 8, 110 + lvl * 60, 54 + lvl * 26, 0, 0, TAU); CCX.fill();
+
+    /* 불에서 좌우 엔진으로 흐르는 생각 연료 라인 */
+    if (lvl > 0.03){
+      var flow = 0.08 + lvl * 0.30;
+      CCX.lineWidth = 2;
+      for (var s = 0; s < 2; s++){
+        var dirn = s ? 1 : -1;
+        var lg = CCX.createLinearGradient(p.x + dirn * 36, p.y + 22, p.x + dirn * 250, p.y + 62);
+        lg.addColorStop(0, "rgba(255,190,110," + (flow * 1.1).toFixed(2) + ")");
+        lg.addColorStop(1, "rgba(255,120,50,0)");
+        CCX.strokeStyle = lg;
+        CCX.beginPath();
+        CCX.moveTo(p.x + dirn * 36, p.y + 22);
+        CCX.lineTo(p.x + dirn * 250, p.y + 62);
+        CCX.stroke();
+      }
+      /* 엔진 벤트 */
+      var er = 12 + lvl * 26;
+      for (var v = 0; v < 2; v++){
+        var vx = v ? 588 : 52, vy = 470;
+        var eg = CCX.createRadialGradient(vx, vy, 2, vx, vy, er + 10);
+        eg.addColorStop(0, "rgba(255,200,130," + (0.18 + lvl * 0.35).toFixed(2) + ")");
+        eg.addColorStop(1, "rgba(255,120,40,0)");
+        CCX.fillStyle = eg;
+        CCX.beginPath(); CCX.arc(vx, vy, er + 10, 0, TAU); CCX.fill();
+      }
+    }
+    CCX.restore();
+
+    /* 연료가 거의 찬 모닥불의 숨쉬는 고리 */
+    if (lvl > 0.2){
+      CCX.save();
+      CCX.globalAlpha = (0.16 + lvl * 0.3) * (0.6 + 0.4 * pulse);
+      CCX.strokeStyle = "rgba(255,214,150,.7)";
+      CCX.lineWidth = 1.6;
+      CCX.beginPath();
+      CCX.ellipse(p.x, p.y + 18, 84 + pulse * 4, 32 + pulse * 2, 0, 0, TAU);
+      CCX.stroke();
+      CCX.restore();
+    }
+  }
+
+  function drawFlame(now){
+    var f = CAB.fire;
+    var lvl = C.fuel || 0;
+    var base = f.y - 2;
+    var flick = Math.sin(now * 7.3) * 1.6 + Math.sin(now * 11.7) * 0.9;
+    var h0 = 46 + lvl * 46 + flick + C.burst * 22;
+    var w0 = 22 + lvl * 9;
+
+    CCX.save();
+    CCX.globalCompositeOperation = "lighter";
+
+    /* 불꽃 세 겹 */
+    var layers = [
+      { k: 1.00, w: w0,       h: h0,       c0: "rgba(255,112,32,.82)", c1: "rgba(255,60,10,0)",  ph: 0.0 },
+      { k: 0.68, w: w0 * 0.7, h: h0 * 0.78, c0: "rgba(255,176,76,.88)", c1: "rgba(255,120,20,0)", ph: 1.7 },
+      { k: 0.38, w: w0 * 0.42, h: h0 * 0.52, c0: "rgba(255,244,206,.92)", c1: "rgba(255,210,120,0)", ph: 3.1 }
+    ];
+    for (var i = 0; i < layers.length; i++){
+      var L = layers[i];
+      var wob = Math.sin(now * (4.2 + i * 0.9) + L.ph) * (3 + lvl * 5);
+      var tip = base - L.h - Math.sin(now * 6.1 + L.ph) * (2 + lvl * 4);
+      var lg = CCX.createLinearGradient(0, base, 0, tip);
+      lg.addColorStop(0, L.c0);
+      lg.addColorStop(0.55, L.c0);
+      lg.addColorStop(1, L.c1);
+      CCX.fillStyle = lg;
+      CCX.beginPath();
+      CCX.moveTo(f.x - L.w, base);
+      CCX.quadraticCurveTo(f.x - L.w * 0.9 + wob, base - L.h * 0.5, f.x + wob * 0.35, tip);
+      CCX.quadraticCurveTo(f.x + L.w * 0.9 + wob, base - L.h * 0.5, f.x + L.w, base);
+      CCX.closePath();
+      CCX.fill();
+    }
+
+    /* 숯불 */
+    var ember = CCX.createRadialGradient(f.x, base, 2, f.x, base, 26);
+    ember.addColorStop(0, "rgba(255,196,110,.9)");
+    ember.addColorStop(1, "rgba(255,90,20,0)");
+    CCX.fillStyle = ember;
+    CCX.beginPath(); CCX.arc(f.x, base, 26, 0, TAU); CCX.fill();
+
+    /* 불티 */
+    var count = 7 + Math.round(lvl * 16) + Math.round(C.burst * 10);
+    for (var s = 0; s < count; s++){
+      var ph = (now * (0.5 + (s % 5) * 0.11) + s * 0.173) % 1;
+      var px = f.x + Math.sin(s * 2.7 + now * 1.9) * (7 + ph * 24) * (0.45 + lvl * 0.7);
+      var py = base - ph * (54 + lvl * 64) - 4;
+      var al = (1 - ph) * (0.5 + lvl * 0.45);
+      var g2 = 140 + Math.round(ph * 70);
+      CCX.fillStyle = "rgba(255," + g2 + ",80," + al.toFixed(2) + ")";
+      CCX.fillRect(Math.round(px), Math.round(py), 2, 2);
+    }
+    CCX.restore();
+  }
+
+  function drawSpotBeam(x, y, now){
+    var top = 46;
+    var pulse = 0.5 + 0.5 * Math.sin(now * 2.2);
+    CCX.save();
+    var g = CCX.createLinearGradient(0, top, 0, y);
+    g.addColorStop(0, "rgba(255,214,140,.20)");
+    g.addColorStop(0.5, "rgba(180,240,220,.11)");
+    g.addColorStop(1, "rgba(127,240,220,.02)");
+    CCX.fillStyle = g;
+    CCX.beginPath();
+    CCX.moveTo(x - 30, top);
+    CCX.lineTo(x + 30, top);
+    CCX.lineTo(x + 46, y);
+    CCX.lineTo(x - 46, y);
+    CCX.closePath();
+    CCX.fill();
+    CCX.fillStyle = "rgba(255,214,140,.16)";
+    CCX.beginPath(); CCX.ellipse(x, y, 46, 17, 0, 0, TAU); CCX.fill();
+    CCX.strokeStyle = "rgba(255,222,160," + (0.3 + pulse * 0.4).toFixed(2) + ")";
+    CCX.lineWidth = 2;
+    CCX.beginPath(); CCX.ellipse(x, y, 40 + pulse * 6, 14 + pulse * 2, 0, 0, TAU); CCX.stroke();
+    CCX.restore();
+  }
+
+  function drawMicBubble(x, y, now){
+    var by = y - SM.ch - 40 + Math.sin(now * 3) * 2;
+    var w = 58, h = 20;
+    CCX.save();
+    CCX.fillStyle = "rgba(48,34,10,.94)";
+    rr(CCX, x - w / 2, by - h, w, h, 8);
+    CCX.fill();
+    CCX.strokeStyle = "rgba(255,214,140,.8)";
+    CCX.lineWidth = 1.4;
+    rr(CCX, x - w / 2, by - h, w, h, 8);
+    CCX.stroke();
+    CCX.fillStyle = "rgba(48,34,10,.94)";
+    CCX.beginPath();
+    CCX.moveTo(x - 4, by);
+    CCX.lineTo(x + 4, by);
+    CCX.lineTo(x, by + 6);
+    CCX.closePath();
+    CCX.fill();
+    CCX.fillStyle = "#ffe9bf";
+    CCX.font = "700 10px Galmuri11, monospace";
+    CCX.textAlign = "center";
+    CCX.textBaseline = "middle";
+    CCX.fillText("🎤 주장", x, by - h / 2 + 1);
+    CCX.restore();
+  }
+
+  function drawCrew(o, now){
+    var look = o.persona ? PERSONA_LOOK[o.persona] : null;
+    var pal = look
+      ? { hair: look.hair, hairDark: look.hairDark, skin: PERSONA_SKIN[o.persona] || "#f3d3b3" }
+      : (o.palette || paletteFor(o.nickname));
+    var p = {
+      x: o.x, y: o.y, dir: o.dir || "up", moving: !!o.moving,
+      walk: o.walk || 0, palette: pal
+    };
+    drawPerson(p, now, look || {});
+  }
+
+  function drawCabin(now){
+    CCX.setTransform(C.dpr, 0, 0, C.dpr, 0, 0);
+    CCX.clearRect(0, 0, C.w, C.h);
+    spriteScale(C.dpr);
+    PCTX = CCX;
+    CCX.fillStyle = "#05080f";
+    CCX.fillRect(0, 0, C.w, C.h);
+    CCX.imageSmoothingEnabled = false;
+
+    CCX.save();
+    CCX.translate(-Math.round(C.cam.x), -Math.round(C.cam.y));
+
+    if (!C.bg) C.bg = buildCabinBG();
+    CCX.drawImage(C.bg, 0, 0);
+    drawCabinWindow(now);
+    drawPodiumGlow(now);
+
+    var target = null;
+    if (C.spotlight){
+      if (C.spotlight.user_id === R.meId) target = C.me;
+      else if (C.others[C.spotlight.user_id]) target = C.others[C.spotlight.user_id];
+      if (target) drawSpotBeam(target.x, target.y, now);
+    }
+
+    var list = [];
+    for (var id in C.others){
+      if (!Object.prototype.hasOwnProperty.call(C.others, id)) continue;
+      list.push({ y: C.others[id].y, o: C.others[id], kind: "crew" });
+    }
+    list.push({ y: C.me.y, o: C.me, kind: "me" });
+    list.sort(function(a, b){ return a.y - b.y; });
+
+    for (var i = 0; i < list.length; i++){
+      if (list[i].kind === "me") drawPerson(C.me, now, {});
+      else drawCrew(list[i].o, now);
+    }
+
+    for (var j = 0; j < list.length; j++){
+      var it = list[j], o = it.o;
+      var top = o.y - SM.ch - 12;
+      if (it.kind === "me"){
+        drawTag(R.nick || "나", o.x, top, "#c9f2ff", "rgba(8,20,44,.92)",
+                "rgba(127,215,255,.78)", 140);
+      } else {
+        drawTag(o.nickname, o.x, top,
+                o.persona ? "#e6dcff" : "#e8f1ff",
+                o.persona ? "rgba(18,12,38,.88)" : "rgba(6,11,24,.82)",
+                o.persona ? "rgba(201,167,255,.5)" : null, 130);
+      }
+    }
+
+    drawFlame(now);
+
+    if (target) drawMicBubble(target.x, target.y, now);
+    CCX.restore();
+
+    var vg = CCX.createRadialGradient(C.w / 2, C.h / 2, Math.min(C.w, C.h) * 0.36,
+                                      C.w / 2, C.h / 2, Math.max(C.w, C.h) * 0.8);
+    vg.addColorStop(0, "rgba(0,0,0,0)");
+    vg.addColorStop(1, "rgba(2,4,12,.55)");
+    CCX.fillStyle = vg;
+    CCX.fillRect(0, 0, C.w, C.h);
+  }
+
+  function cabinUpdate(dt, now){
+    var v = keyVec();
+    var jx = joy2.active ? joy2.dx : 0;
+    var jy = joy2.active ? joy2.dy : 0;
+    var mx = v.x + jx, my = v.y + jy;
+    var len = Math.sqrt(mx * mx + my * my);
+    if (len > 1){ mx /= len; my /= len; len = 1; }
+    var moving = false;
+    var speed = 188;
+
+    if (len > 0.06){
+      C.me.target = null;
+      C.me.x += mx * speed * dt;
+      C.me.y += my * speed * dt;
+      moving = true;
+      if (Math.abs(mx) > Math.abs(my)) C.me.dir = mx > 0 ? "right" : "left";
+      else C.me.dir = my > 0 ? "down" : "up";
+    } else if (C.me.target){
+      var dx = C.me.target.x - C.me.x;
+      var dy = C.me.target.y - C.me.y;
+      var d = Math.sqrt(dx * dx + dy * dy);
+      if (d < 5){ C.me.target = null; }
+      else {
+        var st = Math.min(speed, d) * dt;
+        C.me.x += dx / d * st;
+        C.me.y += dy / d * st;
+        moving = true;
+        if (Math.abs(dx) > Math.abs(dy)) C.me.dir = dx > 0 ? "right" : "left";
+        else C.me.dir = dy > 0 ? "down" : "up";
+      }
+    }
+
+    C.me.x = clamp(C.me.x, CAB.walk.x0, CAB.walk.x1);
+    C.me.y = clamp(C.me.y, CAB.walk.y0, CAB.walk.y1);
+    /* 모닥불 화로 안으로는 걸어 들어가지 않는다 */
+    (function(){
+      var hx = CAB.fire.x, hy = CAB.fire.y + 18, minR = 78;
+      var dxh = C.me.x - hx, dyh = C.me.y - hy;
+      var dh = Math.sqrt(dxh * dxh + dyh * dyh);
+      if (dh < minR){
+        if (dh < 0.01){ dxh = 0; dyh = 1; dh = 1; }
+        C.me.x = clamp(hx + dxh / dh * minR, CAB.walk.x0, CAB.walk.x1);
+        C.me.y = clamp(hy + dyh / dh * minR, CAB.walk.y0, CAB.walk.y1);
+      }
+    })();
+    if (C.me.moving !== moving) C.dirty = true;
+    C.me.moving = moving;
+    if (moving){
+      C.me.walk += dt * 9.5;
+      C.dirty = true;
+    }
+
+    for (var id in C.others){
+      if (!Object.prototype.hasOwnProperty.call(C.others, id)) continue;
+      var o = C.others[id];
+      var odx = o.tx - o.x, ody = o.ty - o.y;
+      var od = Math.sqrt(odx * odx + ody * ody);
+      if (od > 240){ o.x = o.tx; o.y = o.ty; od = 0; }
+      else if (od > 0.4){
+        var k = Math.min(1, dt * 6);
+        o.x += odx * k;
+        o.y += ody * k;
+      }
+      o.moving = od > 1.6;
+      if (o.moving) o.walk = (o.walk || 0) + dt * 9.5;
+    }
+
+    if (C.dirty && now - C.lastSync > 0.85){
+      C.lastSync = now;
+      C.dirty = false;
+      cabinSync();
+    }
+    cabinCamera();
+
+    /* 생각 연료 → 모닥불 크기 */
+    var tf = C.fuelTarget || 0;
+    C.fuel += (tf - C.fuel) * Math.min(1, dt * 2.4);
+    if (Math.abs(tf - C.fuel) < 0.002) C.fuel = tf;
+    if (C.burst > 0) C.burst = Math.max(0, C.burst - dt * 1.15);
+  }
+
+  function cabinLoop(ts){
+    C.raf = requestAnimationFrame(cabinLoop);
+    if (!ts) ts = performance.now();
+    var dt = C.last ? Math.min(0.05, (ts - C.last) / 1000) : 0.016;
+    C.last = ts;
+    if (document.hidden) return;
+    if (ts - (C.checkAt || 0) > 600){
+      C.checkAt = ts;
+      var bw = Math.round($("cabin-stage").getBoundingClientRect().width);
+      var bh = Math.round($("cabin-stage").getBoundingClientRect().height);
+      if ((bw && bw !== C.sized.w) || (bh && bh !== C.sized.h)) cabinResize();
+    }
+    cabinUpdate(dt, ts / 1000);
+    drawCabin(ts / 1000);
+  }
+
+  function cabinStart(){
+    if (C.raf) return;
+    CCV = $("cabin");
+    if (!CCV) return;
+    CCX = CCV.getContext("2d");
+    CCX.imageSmoothingEnabled = false;
+    cabinResize();
+    C.last = 0;
+    C.raf = requestAnimationFrame(cabinLoop);
+  }
+
+  function cabinStop(){
+    if (C.raf){ cancelAnimationFrame(C.raf); C.raf = null; }
+  }
+
+  function cabinSync(){
+    if (!R.roomId) return;
+    api("api/room/move", {
+      method: "POST",
+      body: {
+        x: Math.round(C.me.x * 10) / 10,
+        y: Math.round(C.me.y * 10) / 10,
+        dir: C.me.dir,
+        moving: C.me.moving ? 1 : 0
+      }
+    }).then(function(res){
+      if (res && res.crew) applyCrewPositions(res.crew);
+    }).catch(function(){});
+  }
+
+  function applyCrewPositions(crew){
+    if (!crew) return;
+    var seen = {};
+    crew.forEach(function(c){
+      if (!c || c.id === R.meId) { if (c) seen[c.id] = true; return; }
+      seen[c.id] = true;
+      var o = C.others[c.id];
+      if (!o){
+        C.others[c.id] = {
+          x: c.x, y: c.y, tx: c.x, ty: c.y, dir: c.dir || "up",
+          moving: !!c.moving, walk: 0, nickname: c.nickname,
+          persona: c.persona || null,
+          palette: paletteFor(c.nickname)
+        };
+      } else {
+        o.tx = c.x;
+        o.ty = c.y;
+        o.dir = c.dir || o.dir;
+        o.nickname = c.nickname;
+        o.persona = c.persona || null;
+      }
+    });
+    Object.keys(C.others).forEach(function(id){
+      if (!seen[id]) delete C.others[id];
+    });
+  }
+
+  /* --------- 조이스틱 (선실) --------- */
+  function setupCabinJoystick(){
+    var box = $("joy2"), knob = $("joy-knob2");
+    if (!box || !knob) return;
+    function start(e){
+      if (joy2.active) return;
+      joy2.active = true;
+      joy2.id = e.pointerId;
+      box.classList.add("active");
+      move(e);
+      try { box.setPointerCapture(e.pointerId); } catch (err) {}
+      e.preventDefault();
+    }
+    function move(e){
+      if (!joy2.active || e.pointerId !== joy2.id) return;
+      var b = box.getBoundingClientRect();
+      var cx = b.left + b.width / 2, cy = b.top + b.height / 2;
+      var dx = e.clientX - cx, dy = e.clientY - cy;
+      var len = Math.sqrt(dx * dx + dy * dy);
+      if (len > joy2.R){ dx = dx / len * joy2.R; dy = dy / len * joy2.R; }
+      joy2.dx = dx / joy2.R;
+      joy2.dy = dy / joy2.R;
+      knob.style.transform = "translate(" + dx.toFixed(1) + "px," + dy.toFixed(1) + "px)";
+      e.preventDefault();
+    }
+    function end(e){
+      if (!joy2.active || (e && e.pointerId !== joy2.id)) return;
+      joy2.active = false;
+      joy2.id = null;
+      joy2.dx = 0; joy2.dy = 0;
+      knob.style.transform = "translate(0,0)";
+      box.classList.remove("active");
+      C.dirty = true;
+    }
+    box.addEventListener("pointerdown", start);
+    box.addEventListener("pointermove", move);
+    box.addEventListener("pointerup", end);
+    box.addEventListener("pointercancel", end);
+    box.addEventListener("pointerleave", function(e){ if (e.buttons === 0) end(e); });
+    window.addEventListener("blur", function(){ end(); });
+  }
+
+  /* --------- 화면 모드 --------- */
+  function showMode(mode){
+    var live = mode === "debating" || mode === "picking" || mode === "voting";
+    $("cabin-stage").classList.toggle("hidden", mode === "finished");
+    $("stage-panel").classList.toggle("hidden", !live);
+    $("wait-panel").classList.toggle("hidden", mode !== "waiting");
+    $("summary-main").classList.toggle("hidden", mode !== "finished");
+    $("spot-card").classList.toggle("hidden", mode !== "debating");
+    $("pick-card").classList.toggle("hidden", mode !== "picking");
+    $("vote-card").classList.toggle("hidden", mode !== "voting");
+    $("btn-claim").classList.toggle("hidden", mode !== "debating");
+    $("btn-timeline").classList.toggle("hidden", mode === "finished");
+    $("timer").classList.toggle("hidden", !live);
+    $("joy2").classList.toggle("hidden", mode === "waiting" || mode === "finished");
+    $("fuel-hud").classList.toggle("hidden", mode === "waiting" || mode === "finished");
+    var host = !!(R.room && R.room.room && R.room.room.is_host);
+    $("btn-end").classList.toggle("hidden", !live || !host);
+    if (mode !== "debating") $("spot-banner").classList.add("hidden");
+  }
+
+  function renderFuel(f){
+    if (!f) return;
+    var pct = Math.round(Math.max(0, Math.min(1, f.ratio || 0)) * 100);
+    var fill = $("fuel-fill");
+    if (fill) fill.style.width = Math.max(2, pct) + "%";
+    var fill2 = $("fuel-fill-2");
+    if (fill2) fill2.style.width = Math.max(2, pct) + "%";
+    $("fuel-pct").textContent = pct + "%";
+    $("fuel-pct-2").textContent = pct + "%";
+    $("fuel-hud").classList.toggle("full", pct >= 100);
+    $("fuel-hud-2").classList.toggle("full", pct >= 100);
+  }
+
+  function renderRoom(data){
+    var r = data && data.room;
+    if (!r) return;
+    if (R.roomId !== r.id){
+      C.others = {};
+      C.me.x = CAB.spawn.x;
+      C.me.y = CAB.spawn.y;
+      C.me.dir = "up";
+      C.me.target = null;
+      C.me.moving = false;
+      C.spotlight = null;
+      C.sized.w = 0;
+      R.lastSig = "";
+      R.replying = false;
+      C.inited = false;
+      R.lastTopicKey = "";
+      R.lastClaimId = null;
+      R.lastPhase = null;
+      pickUI.focused = false;
+      C.fuel = 0; C.fuelTarget = 0; C.burst = 0;
+    }
+    R.roomId = r.id;
+    R.room = data;
+    R.phase = r.status;
+    R.skew = (data.now || (Date.now() / 1000)) - (Date.now() / 1000);
+    R.remaining = Math.max(0, Number(r.remaining) || 0);
+    R.fuel = data.fuel || R.fuel;
+
+    if (data.me){
+      R.meId = data.me.id;
+      R.nick = data.me.nickname || R.nick;
+      C.me.nickname = R.nick;
+      C.me.palette = player.palette || paletteFor(R.nick || "guest");
+      if (!C.inited){
+        C.me.x = Number(data.me.x) || CAB.spawn.x;
+        C.me.y = Number(data.me.y) || CAB.spawn.y;
+        C.me.dir = data.me.dir || "up";
+        C.inited = true;
+        cabinCamera();
+      }
+    }
+    applyCrewPositions(data.crew);
+
+    var st = data.stage || { current: null, timeline: [] };
+    C.spotlight = st.current ? { user_id: st.current.user_id, nickname: st.current.nickname } : null;
+
+    var pending = r.status === "waiting";
+    var topicTitle = pending ? (r.name || "주제 미정") : r.topic.title;
+    var topicQ = pending
+      ? "출항하면 승무원이 돌아가며 이번 6분 라운드의 주제를 정합니다"
+      : (r.topic.question || "");
+    $("room-topic-title").textContent = topicTitle;
+    $("room-question").textContent = topicQ;
+    $("room-topic-title-2").textContent = topicTitle;
+    $("room-question-2").textContent = topicQ;
+    $("room-phase-2").textContent = (r.status === "voting" ? "찬반 투표"
+      : (r.status === "picking" ? "주제 선정 중" : (r.status === "waiting" ? "출항 대기" : "6분 이야기 중")));
+    $("room-round-2").textContent = r.round ? ("ROUND " + r.round) : "ROUND —";
+    $("room-code").textContent = "SHIP " + r.code + (r.round ? " · R" + r.round : "");
+    $("timer-text").textContent = fmtTime(R.remaining);
+    $("timer-label").textContent = r.status === "voting" ? "투표"
+      : (r.status === "picking" ? "주제 선정" : "라운드");
+    $("timer").classList.toggle("urgent", R.remaining <= 20 && R.remaining > 0);
+
+    C.fuelTarget = Math.max(0, Math.min(1, (R.fuel && R.fuel.ratio) || 0));
+    renderFuel(R.fuel);
+
+    var tkey = (r.status === "debating" || r.status === "voting")
+      ? (r.id + "#" + r.round + "#" + r.topic.title) : "";
+    var phaseChanged = R.lastPhase !== r.status;
+    var topicChanged = tkey !== R.lastTopicKey;
+    R.lastPhase = r.status;
+    R.lastTopicKey = tkey;
+    if (topicChanged && r.status === "debating"){
+      toast("🔥 R" + r.round + " · " + r.topic.title + " — 6분 이야기 시작");
+    } else if (phaseChanged && r.status === "voting"){
+      toast("⏱ 6분 종료 — 이 주제로 6분 더 이야기할까요?");
+    } else if (phaseChanged && r.status === "picking"){
+      toast("🔥 다음 승무원이 이번 라운드 주제를 고릅니다");
+    }
+
+    if (st.current && st.current.id !== R.lastClaimId){
+      C.burst = Math.min(1.2, C.burst + 1);
+    }
+    R.lastClaimId = st.current ? st.current.id : null;
+
+    if (r.status === "finished"){
+      showMode("finished");
+      renderSummary(data);
+      stopPoll();
+      stopTick();
+      cabinStop();
+      return;
+    }
+
+    showMode(r.status);
+    renderStage(st);
+    renderTyping(data.typing || []);
+    if (r.status === "waiting") renderWaiting(data);
+    if (r.status === "picking") renderPick(data.pick, r);
+    if (r.status === "voting") renderVote(data.vote, r);
+    startPoll();
+    startTick();
+    if (!C.raf) cabinStart();
+  }
+
+  function renderWaiting(data){
+    var r = data.room;
+    var host = !!r.is_host;
+    var title = $("waiting-title");
+    var copy = $("waiting-copy");
+    if (!host){
+      title.textContent = "방장의 출항을 기다리는 중";
+      copy.textContent = "승무원이 모이면 방장이 출항을 누릅니다. 출항하면 모닥불 곁에서 돌아가며 그날의 이야깃거리를 정합니다.";
+    } else if (r.human_count <= 1){
+      title.textContent = "혼자 탑승했습니다";
+      copy.textContent = "AI 승무원을 태워 바로 출항할 수 있어요. 출항하면 첫 주제는 당신이 직접 적습니다.";
+    } else {
+      title.textContent = "선실을 채우는 중";
+      copy.textContent = "승무원 " + r.human_count + "명 탑승 · 정원(" + r.capacity + "명)이 차면 자동으로 출항합니다.";
+    }
+    $("wait-actions").classList.toggle("hidden", !host);
+    var startBtn = $("btn-start");
+    startBtn.disabled = !r.can_start;
+    startBtn.textContent = r.can_start ? "출항" : "혼자서는 출항할 수 없어요";
+    $("claim-sub").textContent = "스포트라이트를 차지합니다";
+  }
+
+  var pickUI = { focused: false };
+  function renderPick(p, r){
+    if (!p) return;
+    $("pick-pos").textContent = "TURN " + (p.index + 1) + "/" + p.total + " · " + fmtTime(p.remaining);
+    $("pick-note").textContent = (r && r.pick_note) ? r.pick_note : "";
+    var form = $("pick-custom");
+    if (!p.is_me){
+      $("pick-title").textContent = p.nickname + " 님의 차례";
+      $("pick-copy").textContent = p.is_ai
+        ? "AI 승무원이 이번 라운드의 이야깃거리를 고르는 중… 잠시 뒤 6분 이야기가 시작됩니다."
+        : "이번 라운드의 주제를 고르는 중입니다.";
+      form.classList.add("hidden");
+      pickUI.focused = false;
+      return;
+    }
+    $("pick-title").textContent = "당신 차례예요 🔥";
+    $("pick-copy").textContent = "이번 6분 동안 이야기할 주제를 직접 적어 주세요. " + p.remaining +
+      "초 안에 정하지 않으면 AI 승무원이 대신 골라 드려요.";
+    form.classList.remove("hidden");
+  }
+
+  function renderVote(v, r){
+    if (!v) return;
+    $("vote-clock").textContent = fmtTime(v.remaining);
+    $("vote-yes-n").textContent = v.yes;
+    $("vote-no-n").textContent = v.no;
+    $("vote-topic").textContent = "“" + r.topic.title + "”";
+    $("btn-end2").classList.toggle("hidden", !(r && r.is_host));
+    $("vote-yes").classList.toggle("on", v.mine === "yes");
+    $("vote-no").classList.toggle("on", v.mine === "no");
+    var hint;
+    if (v.mine === "yes") hint = "🔥 6분 더에 투표했어요. 마음이 바뀌면 다시 누르세요.";
+    else if (v.mine === "no") hint = "➡ 다음 주제에 투표했어요. 마음이 바뀌면 다시 누르세요.";
+    else hint = "아직 투표하지 않았어요 · " + v.voted + "/" + v.crew + "명 투표 · " + (v.tie_rule || "");
+    $("vote-hint").textContent = hint;
+    var box = $("vote-list");
+    box.textContent = "";
+    (v.voters || []).forEach(function(x){
+      var line = el("div", "vote-line" + (x.choice === "no" ? " no" : ""));
+      line.appendChild(el("span", "vl-who", (x.is_ai ? "🤖 " : "") + x.nickname + (x.is_me ? " (나)" : "")));
+      var why = el("span", "vl-why");
+      why.textContent = (x.choice === "yes" ? "6분 더 · " : "다음 주제 · ") + x.reason;
+      line.appendChild(why);
+      box.appendChild(line);
+    });
+  }
+
+  function renderTyping(list){
+    var box = $("typing");
+    if (!list || !list.length){ box.classList.add("hidden"); return; }
+    var names = [];
+    list.forEach(function(x){
+      if (names.indexOf(x.nickname) < 0) names.push(x.nickname);
+    });
+    $("typing-text").textContent = names.join(", ") + " 이(가) 생각을 정리하는 중…";
+    box.classList.remove("hidden");
+  }
+
+  /* --------- 스포트라이트 무대 카드 --------- */
+  function renderStage(stage){
+    R.stage = stage || { current: null, timeline: [], count: 0 };
+    var cur = R.stage.current;
+    var tl = R.stage.timeline || [];
+    $("tl-count").textContent = String(tl.length);
+
+    var banner = $("spot-banner");
+    if (cur && R.phase === "debating"){
+      banner.classList.remove("hidden");
+      $("spot-who").textContent = cur.nickname + (cur.is_ai ? " · AI" : "");
+      $("spot-cnt").textContent = "👍 " + cur.agrees + " ⚡ " + cur.disagrees;
+    } else {
+      banner.classList.add("hidden");
+    }
+
+    var sig = !cur ? "none" : [
+      cur.id, cur.agrees, cur.disagrees,
+      (cur.replies || []).map(function(x){ return x.nickname + x.kind + x.body; }).join("/")
+    ].join("#");
+    if (sig === R.lastSig) return;
+    R.lastSig = sig;
+
+    var body = $("spot-body");
+    var box = $("spot-replies");
+    box.textContent = "";
+
+    if (!cur){
+      body.textContent = "아직 무대가 비어 있어요. ‘🎤 주장 올리기’로 첫 스포트라이트를 차지해 보세요.";
+      body.classList.add("empty");
+      $("spot-author").textContent = "";
+      $("spot-pos").textContent = "—";
+      $("cnt-agree").textContent = "0";
+      $("cnt-disagree").textContent = "0";
+      $("reply-cta").classList.add("hidden");
+      $("reply-bar").classList.add("hidden");
+      R.replying = false;
+      return;
+    }
+
+    body.classList.remove("empty");
+    body.textContent = cur.body;
+    $("spot-author").textContent = (cur.is_ai ? "🤖 " : "🎙 ") + cur.nickname + (cur.is_me ? " (나)" : "");
+    $("cnt-agree").textContent = String(cur.agrees);
+    $("cnt-disagree").textContent = String(cur.disagrees);
+    $("spot-pos").textContent = "SPOTLIGHT · " + (tl.length + 1) + "번째 주장";
+
+    (cur.replies || []).forEach(function(rp){
+      var item = el("div", "reply-item" + (rp.kind === "disagree" ? " dis" : ""));
+      item.appendChild(el("span", "kind", rp.kind === "agree" ? "👍" : "⚡"));
+      var copy = el("div", "reply-copy");
+      copy.appendChild(el("span", "who", rp.nickname + (rp.is_ai ? " (AI)" : "") + (rp.is_me ? " · 나" : "")));
+      copy.appendChild(el("p", null, rp.body));
+      item.appendChild(copy);
+      box.appendChild(item);
+    });
+    if (!(cur.replies || []).length){
+      box.appendChild(el("p", "fine", "아직 공감·반박이 없어요. 첫 한 줄을 남겨보세요."));
+    }
+
+    $("reply-cta").classList.toggle("hidden", R.replying);
+    $("reply-bar").classList.toggle("hidden", !R.replying);
+  }
+
+  function updateReplyKind(){
+    var a = $("kind-agree"), d = $("kind-disagree");
+    a.classList.toggle("on", R.replyKind === "agree");
+    d.classList.toggle("on", R.replyKind === "disagree");
+  }
+
+  function openReply(kind){
+    var cur = R.stage && R.stage.current;
+    if (!cur) return;
+    R.replying = true;
+    R.replyTargetId = cur.id;
+    R.replyKind = kind;
+    updateReplyKind();
+    $("reply-cta").classList.add("hidden");
+    $("reply-bar").classList.remove("hidden");
+    setTimeout(function(){ try { $("reply-input").focus(); } catch (e) {} }, 70);
+  }
+
+  function closeReply(){
+    R.replying = false;
+    $("reply-bar").classList.add("hidden");
+    $("reply-cta").classList.remove("hidden");
+    $("reply-input").value = "";
+  }
+
+  function sendReply(){
+    if (R.replyBusy) return;
+    var cur = R.stage && R.stage.current;
+    var targetId = R.replyTargetId || (cur && cur.id);
+    if (!cur || !targetId) return;
+    var text = ($("reply-input").value || "").trim();
+    if (!text){ toast("한 줄 의견을 적어 주세요."); return; }
+    var kind = R.replyKind;
+    R.replyBusy = true;
+    $("reply-send").disabled = true;
+    api("api/reply", { method: "POST", body: { claim_id: targetId, kind: kind, body: text } })
+      .then(function(data){
+        $("reply-input").value = "";
+        closeReply();
+        $("reply-bar").classList.add("hidden");
+        R.lastSig = "";
+        renderRoom(data);
+        toast(kind === "agree" ? "👍 공감을 달았어요" : "⚡ 반박을 달았어요");
+      })
+      .catch(function(e){
+        toast(e.message || "의견을 달지 못했어요.");
+      })
+      .then(function(){
+        R.replyBusy = false;
+        $("reply-send").disabled = false;
+      });
+  }
+
+  function sendClaim(){
+    if (R.claimBusy) return;
+    var text = ($("claim-input").value || "").trim();
+    var err = $("claim-err");
+    err.classList.add("hidden");
+    if (text.length < 2){
+      err.textContent = "주장을 두 글자 이상 적어 주세요.";
+      err.classList.remove("hidden");
+      return;
+    }
+    R.claimBusy = true;
+    var btn = $("claim-send");
+    btn.disabled = true;
+    btn.textContent = "올리는 중…";
+    api("api/claim", { method: "POST", body: { body: text } })
+      .then(function(data){
+        $("claim-input").value = "";
+        closeRoomSheets();
+        R.lastSig = "";
+        renderRoom(data);
+        C.me.target = { x: CAB.mark.x, y: CAB.mark.y };
+        C.dirty = true;
+        toast("🎤 스포트라이트를 차지했어요");
+        setTimeout(function(){
+          try { $("stage-panel").scrollTop = 0; } catch (e) {}
+        }, 120);
+      })
+      .catch(function(e){
+        err.textContent = e.message || "주장을 올리지 못했어요.";
+        err.classList.remove("hidden");
+      })
+      .then(function(){
+        R.claimBusy = false;
+        btn.disabled = false;
+        btn.textContent = "무대에 올리기";
+      });
+  }
+
+  /* --------- 지난 주장 · 요약 --------- */
+  function renderTimeline(){
+    var box = $("timeline-list");
+    box.textContent = "";
+    var tl = (R.stage && R.stage.timeline) || [];
+    if (!tl.length){
+      var empty = el("div", "empty-ships");
+      empty.appendChild(el("p", null, "아직 지난 주장이 없어요."));
+      empty.appendChild(el("p", null, "스포트라이트가 다음 사람에게 넘어가면 여기에 차곡차곡 쌓입니다."));
+      box.appendChild(empty);
+      return;
+    }
+    tl.forEach(function(c){
+      var item = el("div", "tl-item");
+      var top = el("div", "top");
+      top.appendChild(el("span", null, (c.is_ai ? "🤖 " : "🎙 ") + c.nickname));
+      top.appendChild(el("span", null, "👍 " + c.agrees + " · ⚡ " + c.disagrees));
+      item.appendChild(top);
+      item.appendChild(el("p", null, c.body));
+      box.appendChild(item);
+    });
+  }
+
+  function renderSummary(data){
+    var s = data.summary || { claims: 0, agrees: 0, disagrees: 0, top_agree: null, top_debate: null, crew_lines: [] };
+    $("stat-claims").textContent = s.claims || 0;
+    $("stat-rounds").textContent = s.round_count || (s.rounds ? s.rounds.length : 0);
+    $("stat-agree").textContent = s.agrees || 0;
+    $("stat-disagree").textContent = s.disagrees || 0;
+    $("summary-sub").textContent = (s.claims || 0) + "개의 주장과 " + (s.replies || 0) +
+      "개의 공감·반박, 모닥불에 쌓인 생각 연료 " + (s.fuel || 0) + "로 항해를 마쳤습니다.";
+
+    var top = $("summary-top");
+    if (s.top_agree){
+      top.classList.remove("hidden");
+      $("top-text").textContent = "“" + s.top_agree.body + "”";
+      $("top-by").textContent = "— " + s.top_agree.nickname +
+        (s.top_agree.is_ai ? " (AI)" : "") + " · 👍 " + s.top_agree.agrees;
+    } else {
+      top.classList.add("hidden");
+    }
+
+    var deb = $("summary-debate");
+    if (s.top_debate){
+      deb.classList.remove("hidden");
+      $("debate-text").textContent = "“" + s.top_debate.body + "”";
+      $("debate-by").textContent = "— " + s.top_debate.nickname +
+        (s.top_debate.is_ai ? " (AI)" : "") + " · 👍 " + s.top_debate.agrees +
+        " ⚡ " + s.top_debate.disagrees;
+    } else {
+      deb.classList.add("hidden");
+    }
+
+    var crewBox = $("summary-crew");
+    crewBox.textContent = "";
+    var max = 1;
+    (s.crew_lines || []).forEach(function(c){ if (c.count > max) max = c.count; });
+    (s.crew_lines || []).forEach(function(c){
+      var row = el("div", "crew-line");
+      row.appendChild(el("span", null, c.nickname));
+      var bar = el("span", "bar");
+      bar.style.width = Math.max(6, Math.round((c.count / max) * 90)) + "px";
+      row.appendChild(bar);
+      row.appendChild(el("span", "n", c.count + "회"));
+      crewBox.appendChild(row);
+    });
+
+    var roundsBox = $("summary-rounds");
+    roundsBox.textContent = "";
+    var rounds = s.rounds || [];
+    if (!rounds.length){
+      roundsBox.appendChild(el("p", "fine", "이번 항해에는 시작한 라운드가 없어요."));
+    }
+    rounds.forEach(function(rr){
+      var item = el("div", "tl-item");
+      var top3 = el("div", "top");
+      top3.appendChild(el("span", null, "R" + rr.no + (rr.picker ? " · " + rr.picker : "")));
+      top3.appendChild(el("span", null, "주장 " + (rr.claims || 0)));
+      item.appendChild(top3);
+      item.appendChild(el("p", null, rr.title || "—"));
+      roundsBox.appendChild(item);
+    });
+
+    var list = $("summary-claims");
+    list.textContent = "";
+    var timeline = s.timeline || [];
+    if (!timeline.length){
+      list.appendChild(el("p", "fine", "이번 항해에는 올라온 주장이 없어요."));
+    }
+    timeline.forEach(function(c){
+      var item = el("div", "tl-item");
+      var top2 = el("div", "top");
+      top2.appendChild(el("span", null, (c.is_ai ? "🤖 " : "🎙 ") + c.nickname));
+      top2.appendChild(el("span", null, "👍 " + c.agrees + " · ⚡ " + c.disagrees));
+      item.appendChild(top2);
+      item.appendChild(el("p", null, c.body));
+      list.appendChild(item);
+    });
+  }
+
+  /* --------- 폴링 --------- */
+  function startPoll(){
+    if (R.pollTimer) return;
+    R.pollTimer = setInterval(pollRoom, 1800);
+  }
+  function stopPoll(){
+    if (R.pollTimer){ clearInterval(R.pollTimer); R.pollTimer = null; }
+  }
+  function pollRoom(){
+    if (document.hidden) return;
+    api("api/room").then(function(data){
+      if (!data.room){
+        R.roomId = null;
+        stopPoll();
+        stopTick();
+        cabinStop();
+        backToStation(0);
+        return;
+      }
+      R.skew = (data.now || (Date.now() / 1000)) - (Date.now() / 1000);
+      renderRoom(data);
+    }).catch(function(){});
+  }
+  function startTick(){
+    if (R.tickTimer) return;
+    R.tickTimer = setInterval(function(){
+      if (!R.room || !R.room.room) return;
+      var st = R.room.room.status;
+      if (st !== "debating" && st !== "voting" && st !== "picking") return;
+      R.remaining = Math.max(0, R.remaining - 1);
+      $("timer-text").textContent = fmtTime(R.remaining);
+      $("timer").classList.toggle("urgent", R.remaining <= 20 && R.remaining > 0);
+      if (st === "voting") $("vote-clock").textContent = fmtTime(R.remaining);
+      if (R.remaining === 0){ stopTick(); pollRoom(); }
+    }, 1000);
+  }
+  function stopTick(){
+    if (R.tickTimer){ clearInterval(R.tickTimer); R.tickTimer = null; }
+  }
+
+  /* --------- 시트 --------- */
+  function openRoomSheet(id){
+    $("room-scrim").classList.remove("hidden");
+    $(id).classList.remove("hidden");
+  }
+  function closeRoomSheets(){
+    $("room-scrim").classList.add("hidden");
+    $("claim-sheet").classList.add("hidden");
+    $("timeline-sheet").classList.add("hidden");
+  }
+
+  /* --------- 이벤트 --------- */
+  /* --------- 주제 선정 · 찬반 투표 · 항해 마치기 --------- */
+  var pickBusy = false, voteBusy = false, endArmAt = 0;
+
+  function sendPickCustom(){
+    var t = ($("pick-title-input").value || "").trim();
+    if (t.length < 2){ toast("주제를 두 글자 이상 적어 주세요."); return; }
+    if (pickBusy) return;
+    pickBusy = true;
+    api("api/pick", {
+      method: "POST",
+      body: { title: t, question: ($("pick-q-input").value || "").trim() }
+    }).then(function(data){
+      $("pick-title-input").value = "";
+      $("pick-q-input").value = "";
+      R.lastSig = "";
+      renderRoom(data);
+    }).catch(function(e){
+      toast(e.message || "주제를 고르지 못했어요.");
+    }).then(function(){ pickBusy = false; });
+  }
+
+  function sendVote(choice){
+    if (voteBusy) return;
+    voteBusy = true;
+    api("api/vote", { method: "POST", body: { choice: choice } })
+      .then(function(data){ R.lastSig = ""; renderRoom(data); })
+      .catch(function(e){ toast(e.message || "투표하지 못했어요."); })
+      .then(function(){ voteBusy = false; });
+  }
+
+  function requestEnd(btn){
+    if (performance.now() < endArmAt){ doEndVoyage(); return; }
+    endArmAt = performance.now() + 3200;
+    toast("🏁 3초 안에 한 번 더 누르면 항해를 마칩니다");
+    if (btn){
+      btn.classList.add("armed");
+      setTimeout(function(){ btn.classList.remove("armed"); }, 3200);
+    }
+  }
+
+  function doEndVoyage(){
+    api("api/end", { method: "POST", body: {} })
+      .then(function(data){
+        R.lastSig = "";
+        renderRoom(data);
+        toast("항해를 마쳤어요 — 요약을 확인하세요");
+      })
+      .catch(function(e){ toast(e.message || "항해를 마치지 못했어요."); });
+  }
+
+  function bindRoom(){
+    setupCabinJoystick();
+
+    $("btn-claim").addEventListener("click", function(){
+      $("claim-err").classList.add("hidden");
+      openRoomSheet("claim-sheet");
+      setTimeout(function(){ try { $("claim-input").focus(); } catch (e) {} }, 80);
+    });
+    $("claim-send").addEventListener("click", sendClaim);
+    $("claim-input").addEventListener("keydown", function(e){
+      if (e.key === "Enter" && (e.metaKey || e.ctrlKey)){ e.preventDefault(); sendClaim(); }
+    });
+    $("btn-timeline").addEventListener("click", function(){
+      renderTimeline();
+      openRoomSheet("timeline-sheet");
+    });
+    $("room-scrim").addEventListener("click", closeRoomSheets);
+    Array.prototype.forEach.call(document.querySelectorAll("[data-room-close]"), function(b){
+      b.addEventListener("click", closeRoomSheets);
+    });
+
+    $("cta-agree").addEventListener("click", function(){ openReply("agree"); });
+    $("cta-disagree").addEventListener("click", function(){ openReply("disagree"); });
+    $("kind-agree").addEventListener("click", function(){ R.replyKind = "agree"; updateReplyKind(); });
+    $("kind-disagree").addEventListener("click", function(){ R.replyKind = "disagree"; updateReplyKind(); });
+    $("reply-send").addEventListener("click", sendReply);
+    $("reply-input").addEventListener("keydown", function(e){
+      if (e.key === "Enter"){ e.preventDefault(); sendReply(); }
+    });
+
+    $("btn-start").addEventListener("click", function(){
+      api("api/start", { method: "POST", body: { with_ai: false } })
+        .then(function(data){ R.lastSig = ""; renderRoom(data); })
+        .catch(function(e){ toast(e.message); });
+    });
+    $("btn-start-ai").addEventListener("click", function(){
+      api("api/start", { method: "POST", body: { with_ai: true } })
+        .then(function(data){ R.lastSig = ""; renderRoom(data); })
+        .catch(function(e){ toast(e.message); });
+    });
+
+    $("btn-end").addEventListener("click", function(){ requestEnd($("btn-end")); });
+    $("btn-end2").addEventListener("click", function(){ requestEnd($("btn-end2")); });
+    $("vote-yes").addEventListener("click", function(){ sendVote("yes"); });
+    $("vote-no").addEventListener("click", function(){ sendVote("no"); });
+    $("pick-send").addEventListener("click", sendPickCustom);
+    $("pick-title-input").addEventListener("keydown", function(e){
+      if (e.key === "Enter"){ e.preventDefault(); sendPickCustom(); }
+    });
+    $("pick-q-input").addEventListener("keydown", function(e){
+      if (e.key === "Enter" && (e.metaKey || e.ctrlKey)){ e.preventDefault(); sendPickCustom(); }
+    });
+
+    $("btn-leave").addEventListener("click", leaveToStation);
+    $("btn-back").addEventListener("click", leaveToStation);
+    $("btn-station").addEventListener("click", leaveToStation);
+
+    $("btn-same").addEventListener("click", function(){
+      var cap = R.room && R.room.room ? R.room.room.capacity : 4;
+      var dock = (R.room && R.room.room && R.room.room.dock) || 0;
+      var d = DOCKS[dock] || DOCKS[0];
+      api("api/leave", { method: "POST", body: { x: d.board.x, y: d.board.y + 40 } })
+        .then(function(){
+          return api("api/ships", { method: "POST", body: { capacity: cap, nickname: player.nick } });
+        })
+        .then(function(res){
+          if (!res.ship) throw new Error("우주선을 띄우지 못했어요.");
+          return api("api/board", { method: "POST", body: { room_id: res.ship.id, nickname: player.nick } });
+        })
+        .then(function(data){
+          R.roomId = null;
+          R.lastSig = "";
+          C.inited = false;
+          renderRoom(data);
+        })
+        .catch(function(e){ toast(e.message || "새 우주선을 띄우지 못했어요."); });
+    });
+
+    document.addEventListener("visibilitychange", function(){
+      if (!document.hidden && R.room && R.room.room && R.room.room.status !== "finished"){
+        C.last = 0;
+        pollRoom();
+      }
+    });
+  }
+
+  function leaveToStation(){
+    var dock = (R.room && R.room.room && R.room.room.dock) || 0;
+    var d = DOCKS[dock] || DOCKS[0];
+    api("api/leave", { method: "POST", body: { x: d.board.x, y: d.board.y + 40 } })
+      .then(function(){
+        R.room = null;
+        R.roomId = null;
+        R.stage = null;
+        R.lastSig = "";
+        C.inited = false;
+        closeRoomSheets();
+        cabinStop();
+        backToStation(dock);
+      })
+      .catch(function(e){ toast(e.message || "내리지 못했어요."); });
+  }
+
+  /* =====================================================================
+     입장
+     ===================================================================== */
+  function bindGate(){
+    var input = $("gate-nick");
+    var saved = "";
+    try { saved = localStorage.getItem("agora.nick") || ""; } catch (e) {}
+    input.value = saved;
+
+    function go(){
+      var nick = (input.value || "").trim() || "익명 승무원";
+      try { localStorage.setItem("agora.nick", nick); } catch (e) {}
+      input.value = nick;
+      enterStation(nick, { x: STATION.spawn.x, y: STATION.spawn.y });
+    }
+    $("gate-enter").addEventListener("click", go);
+    input.addEventListener("keydown", function(e){
+      if (e.key === "Enter"){ e.preventDefault(); go(); }
+    });
+  }
+
+  /* =====================================================================
+     시작
+     ===================================================================== */
+  function boot(){
+    bindGate();
+    setupJoystick();
+    bindRoom();
+    resize();
+    // 저장된 값으로 닉네임 라벨 미리보기
+    player.palette = paletteFor(player.nick);
+    // 이미 탑승 중인 방이 있는지 미리 확인 (없으면 그냥 넘어간다)
+    document.addEventListener("visibilitychange", function(){
+      if (document.hidden) state.paused = true;
+      else { state.paused = false; lastTs = 0; }
+    });
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
+  else boot();
+})();
+</script>
+</body>
+</html>

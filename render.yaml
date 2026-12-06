@@ -1,0 +1,16 @@
+services:
+  - type: web
+    name: space-agora
+    runtime: python
+    plan: free
+    region: singapore
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app --bind 0.0.0.0:$PORT --workers 1 --threads 4
+    healthCheckPath: /api/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12"
+      # SQLite 파일 위치. Render 무료 티어는 앱 디렉터리가 읽기 전용이라 /tmp를 쓴다.
+      # (재배포·재시작 때 비워지므로 항해 기록은 임시로만 남는다.)
+      - key: DATA_DIR
+        value: /tmp/space-agora-data
