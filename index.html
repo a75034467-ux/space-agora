@@ -2123,51 +2123,59 @@
     return out;
   }
 
-  function buildSprite(pal, opts, dir, frame){
-    var table = ZEP_ART[dir] || ZEP_ART.down;
-    var frames = table[frame] || table.i;
-    var variant = opts.beard ? "beard" : (opts.mustache ? "mustache" : "plain");
-    var rows = frames[variant] || frames.plain;
-    var col = spriteColors(pal);
-    var cv = document.createElement("canvas");
-    cv.width = SPR_W * SPR_S;
-    cv.height = SPR_H * SPR_S;
-    var c = cv.getContext("2d");
-    c.imageSmoothingEnabled = false;
-    for (var y = 0; y < rows.length; y++){
-      var line = rows[y];
-      for (var x = 0; x < line.length; x++){
-        var ch = line.charAt(x);
-        if (ch === ".") continue;
-        var cl = col[ch];
-        if (!cl) continue;
-        c.fillStyle = cl;
-        c.fillRect(x * SPR_S, y * SPR_S, SPR_S, SPR_S);
-      }
-    }
-    return cv;
+  /* 스프라이트는 오프스크린 캔버스에 구워 drawImage 로 붙이지 않고,
+     같은 색 칸을 한 번의 fill 로 묶어 본 캔버스에 직접 찍는다.
+     (안드로이드 크롬 일부 기기에서 보조 캔버스 생성/drawImage 가 실패하면
+      캐릭터가 통째로 사라지던 문제를 없애기 위한 경로다.) */
+  var DRAW_ERR_LOGGED = 0;
+  function reportDrawError(err){
+    if (DRAW_ERR_LOGGED++) return;
+    try { if (window.console && console.warn) console.warn("[agora] character draw error:", err); } catch (e) {}
   }
 
-  function getSprite(pal, opts, dir, frame){
+  function spriteCells(pal, opts, dir, frame){
     var mirror = (dir === "left");
     var base = mirror ? "right" : dir;
     var key = [pal.hair, pal.hairDark, pal.skin, opts.beard ? 1 : 0,
                opts.mustache ? 1 : 0, base, frame, mirror ? 1 : 0].join("|");
     if (SPR_CACHE[key]) return SPR_CACHE[key];
-    var src = buildSprite(pal, opts, base, frame);
-    var out = src;
-    if (mirror){
-      out = document.createElement("canvas");
-      out.width = src.width;
-      out.height = src.height;
-      var c = out.getContext("2d");
-      c.imageSmoothingEnabled = false;
-      c.translate(src.width, 0);
-      c.scale(-1, 1);
-      c.drawImage(src, 0, 0);
+
+    var table = ZEP_ART[base] || ZEP_ART.down;
+    var frames = table[frame] || table.i;
+    var variant = opts.beard ? "beard" : (opts.mustache ? "mustache" : "plain");
+    var rows = frames[variant] || frames.plain;
+    var col = spriteColors(pal);
+
+    var buckets = [], byColor = {};
+    for (var y = 0; y < rows.length; y++){
+      var line = rows[y] || "";
+      for (var x = 0; x < line.length; x++){
+        var ch = line.charAt(x);
+        if (ch === ".") continue;
+        var cl = col[ch];
+        if (!cl) continue;
+        var bucket = byColor[cl];
+        if (!bucket){ bucket = byColor[cl] = { color: cl, cells: [] }; buckets.push(bucket); }
+        bucket.cells.push(mirror ? (SPR_W - 1 - x) : x, y);
+      }
     }
+    var out = { buckets: buckets };
     SPR_CACHE[key] = out;
     return out;
+  }
+
+  /* dx,dy = 스프라이트 좌상단(CSS px), cw,ch = 표시 크기(CSS px) */
+  function drawSpriteCells(g, spec, dx, dy, cw, ch){
+    var sx = cw / SPR_W, sy = ch / SPR_H;
+    for (var b = 0; b < spec.buckets.length; b++){
+      var bucket = spec.buckets[b];
+      g.fillStyle = bucket.color;
+      g.beginPath();
+      for (var i = 0; i < bucket.cells.length; i += 2){
+        g.rect(dx + bucket.cells[i] * sx, dy + bucket.cells[i + 1] * sy, sx, sy);
+      }
+      g.fill();
+    }
   }
 
   function drawPixelOrb(x, y, now, s){
@@ -2212,7 +2220,7 @@
     var walking = !!p.moving;
     var step = walking ? (Math.floor(p.walk || 0) % 2 === 0 ? "l" : "r") : "i";
     var pal = p.palette || paletteFor(p.nickname || p.name || "guest");
-    var img = getSprite(pal, opts, dir, step);
+    var spec = spriteCells(pal, opts, dir, step);
     var m = SM;
     var bob = (walking && step === "r") ? -m.dd / m.dpr : 0;
 
@@ -2224,7 +2232,7 @@
     g.imageSmoothingEnabled = false;
     var dx = Math.round(p.x * m.dpr - m.w / 2) / m.dpr;
     var dy = Math.round(p.y * m.dpr - m.h) / m.dpr + bob;
-    g.drawImage(img, dx, dy, m.cw, m.ch);
+    drawSpriteCells(g, spec, dx, dy, m.cw, m.ch);
 
     if (opts.prop === "orb") drawPixelOrb(p.x + 21, p.y - 25, now, m.k);
     if (opts.prop === "hammer") drawPixelHammer(p.x + 19, p.y - 21, now, m.k);
@@ -2256,6 +2264,34 @@
     g.fillText(label, x, y - h/2 + 0.5);
   }
 
+  /* 내 캐릭터 표시 — 발밑 링 + 머리 위 "나" 화살표.
+     어떤 화면에서도 내 캐릭터를 한 눈에 찾을 수 있게 한다. */
+  function drawMeMarker(x, y, now){
+    var g = PCTX;
+    var pulse = 0.5 + 0.5 * Math.sin(now * 3.1);
+    g.save();
+    g.strokeStyle = "rgba(127,215,255," + (0.34 + 0.34 * pulse).toFixed(2) + ")";
+    g.lineWidth = 2;
+    g.beginPath();
+    g.ellipse(x, y + 1, 19 + pulse * 4, 6.5 + pulse * 1.4, 0, 0, TAU);
+    g.stroke();
+    g.restore();
+
+    var ay = y - SM.ch - 34 + Math.sin(now * 3.1) * 1.6;
+    g.save();
+    g.fillStyle = "rgba(127,215,255,.95)";
+    g.strokeStyle = "rgba(8,20,44,.85)";
+    g.lineWidth = 1.2;
+    g.beginPath();
+    g.moveTo(x - 6, ay - 7);
+    g.lineTo(x + 6, ay - 7);
+    g.lineTo(x, ay + 1);
+    g.closePath();
+    g.fill();
+    g.stroke();
+    g.restore();
+  }
+
   function drawEntities(now){
     var list = [];
     for (var id in others){
@@ -2268,25 +2304,32 @@
 
     for (var k = 0; k < list.length; k++){
       var it = list[k];
-      if (it.kind === "npc"){
-        drawPerson(it.o, now, { beard: it.o.beard, mustache: it.o.mustache, prop: it.o.prop });
-      } else {
-        drawPerson(it.o, now, {});
-      }
+      /* 한 캐릭터가 실패해도 나머지 캐릭터·이름표·프레임은 살린다 */
+      try {
+        if (it.kind === "npc"){
+          drawPerson(it.o, now, { beard: it.o.beard, mustache: it.o.mustache, prop: it.o.prop });
+        } else {
+          drawPerson(it.o, now, {});
+        }
+      } catch (err) { reportDrawError(err); }
     }
+
+    try { drawMeMarker(player.x, player.y, now); } catch (err) { reportDrawError(err); }
 
     /* 이름표 */
     for (var j = 0; j < list.length; j++){
       var e = list[j];
       var o = e.o;
       var top = o.y - SM.ch - 12;
-      if (e.kind === "me"){
-        drawTag(o.nick, o.x, top, "#c9f2ff", "rgba(8,20,44,.9)", "rgba(127,215,255,.75)", 150);
-      } else if (e.kind === "npc"){
-        drawTag(o.name, o.x, top, "#e6dcff", "rgba(18,12,38,.86)", "rgba(201,167,255,.5)", 150);
-      } else {
-        drawTag(o.nickname, o.x, top, "#e8f1ff", "rgba(6,11,24,.8)", null, 140);
-      }
+      try {
+        if (e.kind === "me"){
+          drawTag(o.nick, o.x, top, "#c9f2ff", "rgba(8,20,44,.9)", "rgba(127,215,255,.75)", 150);
+        } else if (e.kind === "npc"){
+          drawTag(o.name, o.x, top, "#e6dcff", "rgba(18,12,38,.86)", "rgba(201,167,255,.5)", 150);
+        } else {
+          drawTag(o.nickname, o.x, top, "#e8f1ff", "rgba(6,11,24,.8)", null, 140);
+        }
+      } catch (err) { reportDrawError(err); }
     }
   }
 
@@ -3178,6 +3221,32 @@
     drawPerson(p, now, look || {});
   }
 
+  /* 선실 배경을 보조 캔버스로 구을 수 없을 때의 대체 배경 (밋밋하지만 항상 그려진다) */
+  function drawCabinBgSimple(){
+    var w = CAB.w, h = CAB.h;
+    CCX.fillStyle = "#080c18";
+    CCX.fillRect(0, 0, w, h);
+    /* 벽 */
+    CCX.fillStyle = "#0b1224";
+    CCX.fillRect(0, 0, w, 236);
+    /* 바닥 */
+    CCX.fillStyle = "#0c1526";
+    CCX.fillRect(0, 236, w, h - 236);
+    CCX.strokeStyle = "rgba(120,165,255,.10)";
+    CCX.lineWidth = 1;
+    for (var x = 0; x <= w; x += 48){
+      CCX.beginPath(); CCX.moveTo(x, 236); CCX.lineTo(x, h); CCX.stroke();
+    }
+    for (var y = 240; y <= h; y += 48){
+      CCX.beginPath(); CCX.moveTo(0, y); CCX.lineTo(w, y); CCX.stroke();
+    }
+    /* 앞쪽 콘솔 */
+    CCX.fillStyle = "#141c36";
+    CCX.fillRect(0, 226, w, 10);
+    CCX.fillStyle = "rgba(127,215,255,.22)";
+    CCX.fillRect(0, 226, w, 2);
+  }
+
   function drawCabin(now){
     CCX.setTransform(C.dpr, 0, 0, C.dpr, 0, 0);
     CCX.clearRect(0, 0, C.w, C.h);
@@ -3190,8 +3259,14 @@
     CCX.save();
     CCX.translate(-Math.round(C.cam.x), -Math.round(C.cam.y));
 
-    if (!C.bg) C.bg = buildCabinBG();
-    CCX.drawImage(C.bg, 0, 0);
+    if (!C.bg){
+      try { C.bg = buildCabinBG(); } catch (err) { reportDrawError(err); C.bg = null; }
+    }
+    if (C.bg){
+      try { CCX.drawImage(C.bg, 0, 0); }
+      catch (err) { reportDrawError(err); C.bg = null; }
+    }
+    if (!C.bg) drawCabinBgSimple();
     drawCabinWindow(now);
     drawPodiumGlow(now);
 
@@ -3211,25 +3286,41 @@
     list.sort(function(a, b){ return a.y - b.y; });
 
     for (var i = 0; i < list.length; i++){
-      if (list[i].kind === "me") drawPerson(C.me, now, {});
-      else drawCrew(list[i].o, now);
+      /* 모닥불보다 뒤에 선 승무원은 불꽃에 가려지고, 앞에 선 승무원은 불꽃보다 위에 그려진다 */
+      if (list[i].o.y > CAB.fire.y + 6) continue;
+      try {
+        if (list[i].kind === "me") drawPerson(C.me, now, {});
+        else drawCrew(list[i].o, now);
+      } catch (err) { reportDrawError(err); }
     }
+
+    try { drawFlame(now); } catch (err) { reportDrawError(err); }
+
+    for (var i2 = 0; i2 < list.length; i2++){
+      if (list[i2].o.y <= CAB.fire.y + 6) continue;
+      try {
+        if (list[i2].kind === "me") drawPerson(C.me, now, {});
+        else drawCrew(list[i2].o, now);
+      } catch (err) { reportDrawError(err); }
+    }
+
+    try { drawMeMarker(C.me.x, C.me.y, now); } catch (err) { reportDrawError(err); }
 
     for (var j = 0; j < list.length; j++){
       var it = list[j], o = it.o;
       var top = o.y - SM.ch - 12;
-      if (it.kind === "me"){
-        drawTag(R.nick || "나", o.x, top, "#c9f2ff", "rgba(8,20,44,.92)",
-                "rgba(127,215,255,.78)", 140);
-      } else {
-        drawTag(o.nickname, o.x, top,
-                o.persona ? "#e6dcff" : "#e8f1ff",
-                o.persona ? "rgba(18,12,38,.88)" : "rgba(6,11,24,.82)",
-                o.persona ? "rgba(201,167,255,.5)" : null, 130);
-      }
+      try {
+        if (it.kind === "me"){
+          drawTag(R.nick || "나", o.x, top, "#c9f2ff", "rgba(8,20,44,.92)",
+                  "rgba(127,215,255,.78)", 140);
+        } else {
+          drawTag(o.nickname, o.x, top,
+                  o.persona ? "#e6dcff" : "#e8f1ff",
+                  o.persona ? "rgba(18,12,38,.88)" : "rgba(6,11,24,.82)",
+                  o.persona ? "rgba(201,167,255,.5)" : null, 130);
+        }
+      } catch (err) { reportDrawError(err); }
     }
-
-    drawFlame(now);
 
     /* 머리 위로 떠오르는 이모지 리액션 */
     var nowMs = now * 1000;
