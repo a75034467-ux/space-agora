@@ -536,6 +536,64 @@
 
   #typing{flex:0 0 auto}
 
+  /* ===== 초대 · 첫 방문 가이드 · 리액션 · 승무원 목록 ===== */
+  .gate-invite{margin:0;padding:10px 13px;border-radius:13px;border:1px solid rgba(127,215,255,.42);
+    background:rgba(20,40,80,.6);font-size:12px;color:#d9ecff;line-height:1.55}
+  .gate-invite b{color:#fff;font-family:'Galmuri11',monospace;letter-spacing:.06em}
+  .guide{position:absolute;z-index:7;left:50%;top:calc(96px + env(safe-area-inset-top));transform:translateX(-50%);
+    width:calc(100% - 24px);max-width:470px;padding:12px 14px;border-radius:16px;
+    background:rgba(10,18,40,.95);border:1px solid rgba(127,215,255,.42);
+    box-shadow:0 14px 40px rgba(0,0,0,.5);display:flex;flex-direction:column;gap:9px;animation:pop .3s ease both}
+  .guide .guide-txt{font-size:12px;line-height:1.6;color:#d9e8ff;word-break:keep-all;padding-right:14px}
+  .guide .guide-txt b{color:#ffe0a8}
+  .guide-actions{display:flex;gap:6px}
+  .guide-actions button{flex:1 1 auto;border:1px solid var(--line-strong);background:rgba(20,32,64,.85);
+    color:#dbe8ff;border-radius:10px;padding:8px 8px;font-size:11.5px;font-weight:700;cursor:pointer}
+  .guide-actions #guide-try{background:linear-gradient(135deg,#ff7a28,#ff5078);border-color:rgba(255,190,140,.55);color:#fff}
+  .guide .guide-x{position:absolute;right:7px;top:6px;border:none;background:transparent;color:#8fa0c8;
+    font-size:13px;cursor:pointer;padding:2px 5px}
+  #btn-quick{background:linear-gradient(135deg,rgba(255,122,40,.96),rgba(255,80,120,.96));
+    border-color:rgba(255,190,140,.55);color:#fff}
+  .hud-right{flex-wrap:wrap;justify-content:flex-end}
+  .q-short{display:none}
+  @media (max-width:560px){
+    .q-long{display:none}
+    .q-short{display:inline}
+  }
+  @media (max-width:380px){
+    .station-name{font-size:10px;letter-spacing:.12em}
+    .hud-top{padding-left:9px;padding-right:9px}
+    .hud-btn{padding:6px 8px;font-size:10.5px}
+    .rbar{gap:6px}
+    #btn-invite{padding:6px 7px;font-size:10.5px}
+    .timer{padding:4px 8px}
+  }
+
+  .emote-bar{position:absolute;z-index:4;right:8px;top:76px;display:flex;gap:3px;padding:4px 5px;
+    border-radius:999px;background:rgba(8,13,28,.84);border:1px solid rgba(127,215,255,.28);
+    backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);box-shadow:0 8px 22px rgba(0,0,0,.35)}
+  .emote-bar button{width:31px;height:31px;border-radius:50%;border:1px solid transparent;background:transparent;
+    font-size:17px;line-height:1;cursor:pointer;padding:0;transition:transform .12s ease,background .12s ease}
+  .emote-bar button:hover{background:rgba(127,215,255,.13)}
+  .emote-bar button:active{transform:scale(1.25)}
+  @media (min-width:768px){ .emote-bar{top:56px;right:12px} }
+
+  #btn-invite{font-size:11.5px;padding:6px 9px}
+  #crew-count{color:#ffd9a8}
+  .crew-list{display:flex;flex-direction:column;gap:7px}
+  .crew-item{display:flex;align-items:center;gap:9px;border:1px solid var(--line);border-radius:13px;
+    padding:9px 11px;background:rgba(12,19,40,.7)}
+  .crew-item .avatar-dot{width:27px;height:27px;border-radius:50%;display:grid;place-items:center;
+    font-size:14px;background:rgba(127,215,255,.12);border:1px solid rgba(127,215,255,.28);flex:0 0 auto}
+  .crew-item .who{flex:1 1 auto;min-width:0;font-size:13px;color:#e6efff;
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .crew-item .who small{display:block;font-size:10px;color:var(--dim);font-weight:400}
+  .crew-item .badge{font-family:'Galmuri11',monospace;font-size:9px;letter-spacing:.06em;color:#ffe0a8;
+    border:1px solid rgba(255,184,107,.45);border-radius:999px;padding:1px 6px;flex:0 0 auto}
+  .crew-item .kick{border:1px solid rgba(255,143,163,.5);background:rgba(255,143,163,.12);color:#ffd3da;
+    border-radius:9px;padding:6px 9px;font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap;flex:0 0 auto}
+  .crew-item .kick.armed{background:rgba(255,143,163,.32);border-color:rgba(255,143,163,.8)}
+
   /* ===== 반응형 기본: 모바일 세로 = 상단 선실 캔버스 + 하단 조작·토론 패널 ===== */
   #room{height:100vh;height:100dvh}
   .cabin-stage{min-height:170px}
@@ -612,6 +670,7 @@
     <div class="gate-badge"><i></i> ORBITAL SEMINAR · DECK 01</div>
     <h1>우주 정거장<br>아고라</h1>
     <p class="lede">주제 없이 우주선에 오릅니다. 승무원이 모이면 출항하고, 선실 한가운데 모닥불 곁에서 <b>6분마다 돌아가며</b> 그날의 이야깃거리를 정합니다. 일상 고민부터 인간관계, 가치관, 심오한 질문까지 무엇이든 좋아요. 주장과 공감·반박이 쌓일수록 생각이 연료가 되어 불이 타오르고, 6분이 지나면 ‘한 번 더 이야기할까’ 찬반 투표가 열립니다.</p>
+    <p id="gate-invite" class="gate-invite hidden"></p>
     <div class="gate-visual" aria-hidden="true">
       <svg viewBox="0 0 400 150" preserveAspectRatio="xMidYMid slice">
         <defs>
@@ -672,6 +731,7 @@
       <span class="station-sub"><i></i><span id="online">정거장 · 1명</span></span>
     </div>
     <div class="hud-right">
+      <button id="btn-quick" class="hud-btn" type="button"><span class="q-long">⚡ AI랑 바로 체험</span><span class="q-short">⚡ 체험</span></button>
       <button id="btn-ships" class="hud-btn" type="button">🛰 우주선</button>
       <button id="btn-create" class="hud-btn primary" type="button">＋ 우주선</button>
     </div>
@@ -684,6 +744,15 @@
   </div>
 
   <div id="hint" class="hint">👆 조이스틱을 밀거나 WASD 로 걸어보세요</div>
+
+  <div id="guide" class="guide hidden" role="status">
+    <button class="guide-x" id="guide-x" type="button" aria-label="닫기">✕</button>
+    <div class="guide-txt">🚀 도킹 베이로 걸어가거나 상단 <b>🛰 우주선</b>을 눌러 탑승하세요! 처음이라면 <b>⚡ AI랑 바로 체험</b> 한 번이면 바로 시작해요.</div>
+    <div class="guide-actions">
+      <button id="guide-try" type="button">⚡ AI랑 바로 체험</button>
+      <button id="guide-ok" type="button">알겠어요 · 다시 보지 않기</button>
+    </div>
+  </div>
 
   <div id="joy" class="joy">
     <div class="joy-base"></div>
@@ -741,6 +810,7 @@
       <span class="ti" id="room-topic-title">—</span>
       <span class="q" id="room-question">—</span>
     </div>
+    <button id="btn-invite" class="hud-btn" type="button" title="초대 링크 복사">🔗 초대 링크</button>
     <div id="timer" class="timer hidden">
       <span id="timer-text">06:00</span>
       <span class="timer-label" id="timer-label">라운드</span>
@@ -758,6 +828,7 @@
           <span class="cnt" id="spot-cnt"></span>
         </div>
         <div class="cabin-top-right">
+          <button id="btn-crew" class="hud-btn" type="button" title="승무원 목록">👥 <b id="crew-count">1</b></button>
           <button id="btn-timeline" class="hud-btn" type="button">🗂 지난 주장 <b id="tl-count">0</b></button>
           <button id="btn-end" class="hud-btn" type="button" title="항해 마치기">🏁</button>
         </div>
@@ -768,6 +839,14 @@
         <span class="fl">생각 연료</span>
         <span class="fbar"><i id="fuel-fill"></i></span>
         <span class="fp" id="fuel-pct">0%</span>
+      </div>
+
+      <div id="emote-bar" class="emote-bar hidden" aria-label="이모지 리액션">
+        <button type="button" data-emoji="👏" aria-label="박수">👏</button>
+        <button type="button" data-emoji="🔥" aria-label="불타오름">🔥</button>
+        <button type="button" data-emoji="🤯" aria-label="놀람">🤯</button>
+        <button type="button" data-emoji="😂" aria-label="웃음">😂</button>
+        <button type="button" data-emoji="🤔" aria-label="생각 중">🤔</button>
       </div>
 
       <div id="joy2" class="joy small">
@@ -791,6 +870,7 @@
           <button id="btn-start-ai" class="btn ghost" type="button">🤖 AI 승무원 태우고 출항</button>
         </div>
         <button id="btn-leave" class="btn ghost small" type="button">정거장으로 내리기</button>
+        <button id="btn-invite2" class="btn ghost small" type="button">🔗 초대 링크 복사</button>
       </div>
     </div>
 
@@ -905,6 +985,8 @@
         <p class="transcript-title">라운드별 주제</p>
         <div id="summary-rounds" class="ship-list"></div>
         <div class="summary-actions">
+          <button id="btn-copy" class="btn ghost" type="button">📋 요약 복사</button>
+          <button id="btn-card" class="btn ghost" type="button">🖼 결과 카드 저장</button>
           <button id="btn-station" class="btn primary" type="button">🛸 정거장으로 돌아가기</button>
           <button id="btn-same" class="btn ghost" type="button">🛠 새 우주선 띄우기</button>
         </div>
@@ -936,6 +1018,17 @@
     </div>
     <div class="sheet-body">
       <div id="timeline-list" class="ship-list"></div>
+    </div>
+  </div>
+
+  <div id="crew-sheet" class="sheet hidden">
+    <div class="sheet-head">
+      <h3>👥 승무원</h3>
+      <button class="sheet-close" data-room-close type="button" aria-label="닫기">✕</button>
+    </div>
+    <div class="sheet-body">
+      <p class="fine">방장은 다른 승무원을 내보낼 수 있어요. 내보낸 승무원은 정거장으로 돌아갑니다.</p>
+      <div id="crew-list" class="crew-list"></div>
     </div>
   </div>
 </section>
@@ -1059,10 +1152,44 @@
           var msg = (data && data.error) ? data.error : ("요청을 처리하지 못했어요 (" + res.status + ")");
           var err = new Error(msg);
           err.payload = data;
+          err.status = res.status;
           throw err;
         }
         return data || {};
       });
+    });
+  }
+
+  /* 초대 링크 ?room=코드 */
+  function roomParam(){
+    try {
+      var m = /[?&]room=([^&#]+)/.exec(location.search || "");
+      if (m) return decodeURIComponent(m[1]).replace(/[^0-9A-Za-z]/g, "").toUpperCase().slice(0, 12);
+    } catch (e) {}
+    return "";
+  }
+
+  function copyText(text){
+    return new Promise(function(resolve, reject){
+      function fallback(){
+        try {
+          var ta = document.createElement("textarea");
+          ta.value = text;
+          ta.setAttribute("readonly", "");
+          ta.style.position = "fixed";
+          ta.style.top = "-1200px";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.select();
+          ta.setSelectionRange(0, ta.value.length);
+          var ok = document.execCommand("copy");
+          document.body.removeChild(ta);
+          if (ok) resolve(); else reject(new Error("copy failed"));
+        } catch (e) { reject(e); }
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(text).then(resolve, fallback);
+      } else fallback();
     });
   }
 
@@ -2299,6 +2426,50 @@
     }).then(function(res){ applyLobby(res, false); }).catch(function(){ /* 조용히 */ });
   }
 
+  /* --------- 첫 방문 가이드 --------- */
+  var GUIDE_KEY = "agora.guide_seen";
+  var guideTimer = null;
+  function guideSeen(){
+    try { return localStorage.getItem(GUIDE_KEY) === "1"; } catch (e) { return true; }
+  }
+  function markGuideSeen(){
+    try { localStorage.setItem(GUIDE_KEY, "1"); } catch (e) {}
+  }
+  function hideGuide(){
+    clearTimeout(guideTimer);
+    var box = $("guide");
+    if (box) box.classList.add("hidden");
+  }
+  function showGuide(){
+    if (guideSeen()) return;
+    var box = $("guide");
+    if (!box) return;
+    box.classList.remove("hidden");
+    clearTimeout(guideTimer);
+    guideTimer = setTimeout(hideGuide, 10000);
+  }
+
+  var quickBusy = false;
+  function quickTry(){
+    if (quickBusy) return;
+    quickBusy = true;
+    var nick = player.nick || "익명 승무원";
+    if (!state.online && !$("gate").classList.contains("hidden")){
+      nick = ($("gate-nick").value || "").trim() || "익명 승무원";
+      player.nick = nick;
+      player.palette = paletteFor(nick);
+      try { localStorage.setItem("agora.nick", nick); } catch (e) {}
+    }
+    toast("⚡ AI 승무원과 항해를 준비하는 중…");
+    api("api/quick", { method: "POST", body: { nickname: nick } })
+      .then(function(data){
+        if (data && data.room) enterRoom(data);
+        else toast("체험 항해를 열지 못했어요.");
+      })
+      .catch(function(e){ toast(e.message || "체험 항해를 열지 못했어요."); })
+      .then(function(){ quickBusy = false; });
+  }
+
   function enterStation(nick, spawn){
     player.nick = nick;
     player.palette = paletteFor(nick);
@@ -2310,6 +2481,7 @@
     centerCamera(true);
     startLoop();
     state.hintTimer = setTimeout(hideHint, 7000);
+    showGuide();
 
     api("api/lobby/enter", {
       method: "POST",
@@ -2333,6 +2505,7 @@
      ===================================================================== */
   function enterRoom(data){
     leaveStationUI();
+    $("gate").classList.add("hidden");
     api("api/lobby/leave", { method: "POST", body: {} }).catch(function(){});
     $("room").classList.remove("hidden");
     C.inited = false;
@@ -2395,7 +2568,12 @@
     if (!ships.length){
       var e = el("div", "empty-ships");
       e.appendChild(el("p", null, "아직 도킹된 우주선이 없어요."));
-      e.appendChild(el("p", null, "＋ 우주선으로 첫 번째 토론선을 띄워보세요."));
+      e.appendChild(el("p", null, "＋ 우주선으로 첫 번째 토론선을 띄우거나, AI 승무원과 바로 체험해 보세요."));
+      var qb = el("button", "btn primary", "⚡ AI랑 바로 체험");
+      qb.type = "button";
+      qb.style.marginTop = "12px";
+      qb.addEventListener("click", function(){ closeSheets(); quickTry(); });
+      e.appendChild(qb);
       box.appendChild(e);
       return;
     }
@@ -2586,7 +2764,8 @@
     me: { x: 320, y: 446, dir: "up", moving: false, walk: 0, target: null },
     others: {}, raf: null, last: 0, lastSync: 0, dirty: false,
     spotlight: null, bg: null, inited: false, sized: { w: 0, h: 0 },
-    fuel: 0, fuelTarget: 0, burst: 0
+    fuel: 0, fuelTarget: 0, burst: 0,
+    emotes: {}, seenEmotes: {}
   };
 
   var R = {
@@ -2594,7 +2773,8 @@
     pollTimer: null, tickTimer: null, stage: null, lastSig: "",
     replying: false, replyKind: "agree", replyTargetId: null,
     claimBusy: false, replyBusy: false,
-    phase: null, fuel: null, lastTopicKey: "", lastClaimId: null, lastPhase: null
+    phase: null, fuel: null, lastTopicKey: "", lastClaimId: null, lastPhase: null,
+    summaryData: null, lastNoticeRoom: null, lastNoticeAt: 0
   };
 
   var joy2 = { active: false, id: null, dx: 0, dy: 0, R: 32 };
@@ -2945,6 +3125,21 @@
     CCX.restore();
   }
 
+  function drawFloatingEmote(x, y, emoji, p){
+    var rise = Math.sin(Math.min(1, p) * Math.PI * 0.85) * 16 + p * 22;
+    var alpha = p < 0.68 ? 1 : Math.max(0, 1 - (p - 0.68) / 0.32);
+    var pop = 1 + Math.sin(Math.min(1, p * 2.4) * Math.PI) * 0.22;
+    CCX.save();
+    CCX.globalAlpha = alpha;
+    CCX.translate(x, y - rise);
+    CCX.scale(pop, pop);
+    CCX.font = "24px 'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif";
+    CCX.textAlign = "center";
+    CCX.textBaseline = "middle";
+    CCX.fillText(emoji, 0, 0);
+    CCX.restore();
+  }
+
   function drawMicBubble(x, y, now){
     var by = y - SM.ch - 40 + Math.sin(now * 3) * 2;
     var w = 58, h = 20;
@@ -3010,9 +3205,9 @@
     var list = [];
     for (var id in C.others){
       if (!Object.prototype.hasOwnProperty.call(C.others, id)) continue;
-      list.push({ y: C.others[id].y, o: C.others[id], kind: "crew" });
+      list.push({ y: C.others[id].y, o: C.others[id], kind: "crew", id: id });
     }
-    list.push({ y: C.me.y, o: C.me, kind: "me" });
+    list.push({ y: C.me.y, o: C.me, kind: "me", id: R.meId });
     list.sort(function(a, b){ return a.y - b.y; });
 
     for (var i = 0; i < list.length; i++){
@@ -3035,6 +3230,17 @@
     }
 
     drawFlame(now);
+
+    /* 머리 위로 떠오르는 이모지 리액션 */
+    var nowMs = now * 1000;
+    for (var e = 0; e < list.length; e++){
+      var ei = list[e];
+      var em = C.emotes[ei.id];
+      if (!em) continue;
+      var ep = (nowMs - em.start) / 2500;
+      if (ep < 0 || ep > 1){ delete C.emotes[ei.id]; continue; }
+      drawFloatingEmote(ei.o.x, ei.o.y - SM.ch - 10, em.emoji, ep);
+    }
 
     if (target) drawMicBubble(target.x, target.y, now);
     CCX.restore();
@@ -3258,6 +3464,9 @@
     $("timer").classList.toggle("hidden", !live);
     $("joy2").classList.toggle("hidden", mode === "waiting" || mode === "finished");
     $("fuel-hud").classList.toggle("hidden", mode === "waiting" || mode === "finished");
+    $("emote-bar").classList.toggle("hidden", !live);
+    $("btn-crew").classList.toggle("hidden", mode === "finished");
+    $("btn-invite").classList.toggle("hidden", mode === "finished");
     var host = !!(R.room && R.room.room && R.room.room.is_host);
     $("btn-end").classList.toggle("hidden", !live || !host);
     if (mode !== "debating") $("spot-banner").classList.add("hidden");
@@ -3274,6 +3483,117 @@
     $("fuel-pct-2").textContent = pct + "%";
     $("fuel-hud").classList.toggle("full", pct >= 100);
     $("fuel-hud-2").classList.toggle("full", pct >= 100);
+  }
+
+  /* --------- 이모지 리액션 --------- */
+  function floatEmote(userId, emoji){
+    if (!userId) return;
+    var now = performance.now();
+    C.emotes[userId] = { emoji: emoji, start: now, until: now + 2500 };
+  }
+
+  function applyEmotes(list){
+    (list || []).forEach(function(e){
+      if (!e || !e.user_id || !e.emoji) return;
+      if (e.id != null){
+        var key = "e" + e.id;
+        if (C.seenEmotes[key]) return;
+        C.seenEmotes[key] = 1;
+        if (Object.keys(C.seenEmotes).length > 400) C.seenEmotes = {};
+      }
+      floatEmote(e.user_id, e.emoji);
+    });
+  }
+
+  var emoteArm = 0;
+  function sendEmote(emoji){
+    if (!R.roomId) return;
+    var now = performance.now();
+    if (now < emoteArm) return;   /* 연타 방지 — 서버도 1.5초 쿨타임 */
+    emoteArm = now + 380;
+    floatEmote(R.meId, emoji);
+    C.dirty = true;
+    api("api/emote", { method: "POST", body: { emoji: emoji } })
+      .then(function(res){
+        if (res && res.emote && res.emote.id != null) C.seenEmotes["e" + res.emote.id] = 1;
+      })
+      .catch(function(e){
+        if (e && e.payload && e.payload.error) toast(e.payload.error);
+      });
+  }
+
+  /* --------- 초대 링크 --------- */
+  function inviteUrl(){
+    return location.origin + "/?room=" + encodeURIComponent(R.roomId || "");
+  }
+  function copyInvite(){
+    if (!R.roomId){ toast("아직 우주선에 탑승하지 않았어요."); return; }
+    var url = inviteUrl();
+    copyText(url).then(function(){
+      toast("🔗 초대 링크를 복사했어요 — " + url);
+    }).catch(function(){
+      window.prompt("이 링크를 복사해 보내세요", url);
+    });
+  }
+
+  /* --------- 승무원 목록 · 방장 내보내기 --------- */
+  function kickCrew(userId, nick){
+    api("api/kick", { method: "POST", body: { user_id: userId } })
+      .then(function(data){
+        R.lastSig = "";
+        renderRoom(data);
+        if (!$("crew-sheet").classList.contains("hidden")) renderCrewList();
+        toast("👋 " + nick + " 님을 내보냈어요");
+      })
+      .catch(function(e){ toast(e.message || "내보내지 못했어요."); });
+  }
+
+  function renderCrewList(){
+    var box = $("crew-list");
+    if (!box) return;
+    box.textContent = "";
+    var data = R.room || {};
+    var crew = data.crew || [];
+    var room = data.room || {};
+    var host = room.host;
+    var amHost = !!room.is_host;
+    $("crew-count").textContent = String(crew.length);
+    if (!crew.length){
+      box.appendChild(el("p", "fine", "아직 선실에 승무원이 없어요."));
+      return;
+    }
+    crew.forEach(function(c){
+      var item = el("div", "crew-item");
+      item.appendChild(el("span", "avatar-dot", c.is_ai ? (c.emoji || "🤖") : "🧑"));
+      var who = el("span", "who", (c.nickname || "승무원") + (c.is_me ? " (나)" : ""));
+      who.appendChild(el("small", null, c.is_ai ? (c.role || "AI 승무원") : (c.id === host ? "방장" : "승무원")));
+      item.appendChild(who);
+      if (c.id === host && !c.is_ai) item.appendChild(el("span", "badge", "HOST"));
+      if (amHost && !c.is_me && !c.is_ai){
+        var kb = el("button", "kick", "내보내기");
+        kb.type = "button";
+        var armedUntil = 0;
+        kb.addEventListener("click", function(){
+          if (performance.now() < armedUntil){ kickCrew(c.id, c.nickname); return; }
+          armedUntil = performance.now() + 3000;
+          kb.classList.add("armed");
+          kb.textContent = "정말 내보낼까요?";
+          setTimeout(function(){
+            if (performance.now() >= armedUntil){
+              kb.classList.remove("armed");
+              kb.textContent = "내보내기";
+            }
+          }, 3100);
+        });
+        item.appendChild(kb);
+      }
+      box.appendChild(item);
+    });
+  }
+
+  function openCrewSheet(){
+    renderCrewList();
+    openRoomSheet("crew-sheet");
   }
 
   function renderRoom(data){
@@ -3296,6 +3616,8 @@
       R.lastPhase = null;
       pickUI.focused = false;
       C.fuel = 0; C.fuelTarget = 0; C.burst = 0;
+      C.emotes = {}; C.seenEmotes = {};
+      R.lastNoticeRoom = null; R.lastNoticeAt = 0;
     }
     R.roomId = r.id;
     R.room = data;
@@ -3318,6 +3640,18 @@
       }
     }
     applyCrewPositions(data.crew);
+    applyEmotes(data.emotes || []);
+    $("crew-count").textContent = String((data.crew || []).length);
+    if (!$("crew-sheet").classList.contains("hidden")) renderCrewList();
+
+    var notice = r.notice || { text: "", at: 0 };
+    if (R.lastNoticeRoom !== r.id){
+      R.lastNoticeRoom = r.id;
+      R.lastNoticeAt = notice.at || 0;
+    } else if (notice.at && notice.at > (R.lastNoticeAt || 0)){
+      R.lastNoticeAt = notice.at;
+      if (notice.text) toast("👋 " + notice.text);
+    }
 
     var st = data.stage || { current: null, timeline: [] };
     C.spotlight = st.current ? { user_id: st.current.user_id, nickname: st.current.nickname } : null;
@@ -3640,7 +3974,304 @@
     });
   }
 
+  /* --------- 항해 요약: 텍스트 복사 · 결과 카드 PNG --------- */
+  function summaryText(){
+    var data = R.summaryData || {};
+    var s = data.summary || {};
+    var r = data.room || {};
+    var lines = [];
+    lines.push("🛸 우주 정거장 아고라 — 오늘의 항해 요약");
+    if (r.name) lines.push("🚀 " + r.name + (r.code ? " (" + r.code + ")" : ""));
+    if (r.topic && r.topic.title) lines.push("🔥 주제: " + r.topic.title);
+    if (r.topic && r.topic.question) lines.push("   " + r.topic.question);
+    var crew = (data.crew || []).map(function(c){
+      return c.nickname + (c.is_ai ? "(AI)" : "");
+    });
+    if (crew.length) lines.push("👥 승무원: " + crew.join(", "));
+    lines.push("📊 주장 " + (s.claims || 0) + " · 공감 " + (s.agrees || 0) +
+      " · 반박 " + (s.disagrees || 0) + " · 6분 라운드 " + (s.round_count || 0) +
+      " · 생각 연료 " + (s.fuel || 0));
+    if (s.top_agree){
+      lines.push("👍 가장 많은 공감: “" + s.top_agree.body + "” — " +
+        s.top_agree.nickname + (s.top_agree.is_ai ? "(AI)" : ""));
+    }
+    if (s.top_debate){
+      lines.push("⚡ 가장 뜨거운 논쟁: “" + s.top_debate.body + "” — " +
+        s.top_debate.nickname + (s.top_debate.is_ai ? "(AI)" : ""));
+    }
+    var rounds = s.rounds || [];
+    if (rounds.length){
+      lines.push("🗂 라운드: " + rounds.map(function(x){
+        return "R" + x.no + " " + (x.title || "—");
+      }).join(" / "));
+    }
+    lines.push("→ " + location.origin + "/");
+    return lines.join("\n");
+  }
+
+  function copySummary(){
+    copyText(summaryText()).then(function(){
+      toast("📋 항해 요약을 복사했어요");
+    }).catch(function(){
+      window.prompt("이 요약을 복사해 주세요", summaryText());
+    });
+  }
+
+  function wrapCanvas(g, text, maxW, maxLines){
+    var chars = String(text == null ? "" : text).split("");
+    var lines = [], line = "", truncated = false;
+    for (var i = 0; i < chars.length; i++){
+      var ch = chars[i];
+      if (ch === "\n"){
+        lines.push(line); line = "";
+        if (lines.length >= maxLines){ truncated = i < chars.length - 1; break; }
+        continue;
+      }
+      var test = line + ch;
+      if (g.measureText(test).width > maxW && line){
+        lines.push(line);
+        line = ch;
+        if (lines.length >= maxLines){ truncated = i < chars.length - 1; break; }
+      } else {
+        line = test;
+      }
+    }
+    if (line && lines.length < maxLines) lines.push(line);
+    if (truncated && lines.length){
+      lines[lines.length - 1] = lines[lines.length - 1].replace(/.$/, "…");
+    }
+    return lines;
+  }
+
+  function buildSummaryCard(data){
+    var s = data.summary || {};
+    var r = data.room || {};
+    var W = 1080, H = 1350;
+    var cv = document.createElement("canvas");
+    cv.width = W; cv.height = H;
+    var g = cv.getContext("2d");
+
+    var bg = g.createLinearGradient(0, 0, W * 0.4, H);
+    bg.addColorStop(0, "#0b1436");
+    bg.addColorStop(0.5, "#080c1e");
+    bg.addColorStop(1, "#04060f");
+    g.fillStyle = bg;
+    g.fillRect(0, 0, W, H);
+
+    var seed = 9317;
+    function rnd(){ seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed / 0x7fffffff; }
+    for (var i = 0; i < 170; i++){
+      var sx = rnd() * W, sy = rnd() * H * 0.8, sr = rnd() * 1.9 + 0.4;
+      g.fillStyle = "rgba(205,228,255," + (0.12 + rnd() * 0.62).toFixed(2) + ")";
+      g.beginPath(); g.arc(sx, sy, sr, 0, Math.PI * 2); g.fill();
+    }
+
+    var glow = g.createRadialGradient(W * 0.5, H * 0.6, 20, W * 0.5, H * 0.6, 560);
+    glow.addColorStop(0, "rgba(255,138,52,.30)");
+    glow.addColorStop(0.5, "rgba(255,110,60,.09)");
+    glow.addColorStop(1, "rgba(255,110,60,0)");
+    g.fillStyle = glow;
+    g.fillRect(0, 0, W, H);
+
+    g.strokeStyle = "rgba(127,215,255,.28)";
+    g.lineWidth = 3;
+    rr(g, 40, 40, W - 80, H - 80, 36);
+    g.stroke();
+
+    g.textAlign = "left";
+    g.textBaseline = "alphabetic";
+    g.fillStyle = "#7fd7ff";
+    g.font = "600 24px 'Galmuri11','JetBrains Mono',monospace";
+    g.fillText("VOYAGE LOG · ORBITAL SEMINAR", 80, 128);
+    g.fillStyle = "#ffffff";
+    g.font = "700 58px 'Hahmlet','Noto Serif KR',serif";
+    g.fillText("우주 정거장 아고라", 80, 200);
+    g.fillStyle = "#9fb0d4";
+    g.font = "400 26px 'Pretendard',sans-serif";
+    var when = new Date();
+    var dateStr = when.getFullYear() + ". " + (when.getMonth() + 1) + ". " + when.getDate();
+    g.fillText((r.name || "항해 요약") + " · " + dateStr, 80, 246);
+
+    g.fillStyle = "#ffb86b";
+    g.font = "600 25px 'Pretendard',sans-serif";
+    g.fillText("🔥 오늘의 주제", 80, 330);
+    g.fillStyle = "#fff6e8";
+    g.font = "700 46px 'Hahmlet','Noto Serif KR',serif";
+    var ty = 392;
+    wrapCanvas(g, (r.topic && r.topic.title) || "—", W - 160, 2).forEach(function(line){
+      g.fillText(line, 80, ty);
+      ty += 58;
+    });
+    if (r.topic && r.topic.question){
+      g.fillStyle = "#b9c8e8";
+      g.font = "400 25px 'Pretendard',sans-serif";
+      wrapCanvas(g, r.topic.question, W - 160, 2).forEach(function(line){
+        g.fillText(line, 80, ty + 6);
+        ty += 36;
+      });
+    }
+
+    /* 모닥불 */
+    var fx = W / 2, fy = 630;
+    var fg = g.createRadialGradient(fx, fy - 20, 8, fx, fy - 10, 150);
+    fg.addColorStop(0, "rgba(255,238,180,.85)");
+    fg.addColorStop(0.4, "rgba(255,170,70,.45)");
+    fg.addColorStop(1, "rgba(255,120,40,0)");
+    g.fillStyle = fg;
+    g.beginPath(); g.arc(fx, fy - 10, 150, 0, Math.PI * 2); g.fill();
+    g.fillStyle = "#4a3324";
+    rr(g, fx - 104, fy + 36, 208, 20, 10); g.fill();
+    g.fillStyle = "#6a4a30";
+    rr(g, fx - 84, fy + 52, 168, 14, 7); g.fill();
+    function flame(h, w, color){
+      g.beginPath();
+      g.moveTo(fx, fy - h);
+      g.quadraticCurveTo(fx + w, fy - h * 0.34, fx + w * 0.54, fy + 18);
+      g.quadraticCurveTo(fx, fy + 32, fx - w * 0.54, fy + 18);
+      g.quadraticCurveTo(fx - w, fy - h * 0.34, fx, fy - h);
+      g.closePath();
+      g.fillStyle = color;
+      g.fill();
+    }
+    flame(128, 78, "rgba(255,110,40,.88)");
+    flame(92, 55, "rgba(255,168,70,.95)");
+    flame(56, 33, "rgba(255,238,190,.97)");
+    for (var sp = 0; sp < 16; sp++){
+      var a = rnd() * Math.PI * 2, rad = 60 + rnd() * 92;
+      g.fillStyle = "rgba(255,200,120," + (0.2 + rnd() * 0.55).toFixed(2) + ")";
+      g.beginPath();
+      g.arc(fx + Math.cos(a) * rad, fy - 40 - Math.abs(Math.sin(a)) * rad * 0.7, 2 + rnd() * 2.4, 0, Math.PI * 2);
+      g.fill();
+    }
+
+    /* 숫자 */
+    var stats = [["올라온 주장", s.claims || 0], ["공감", s.agrees || 0],
+                 ["반박", s.disagrees || 0], ["생각 연료", s.fuel || 0]];
+    var gap = 16, bw = (W - 160 - gap * 3) / 4, by = 790;
+    stats.forEach(function(st, idx){
+      var bx = 80 + idx * (bw + gap);
+      g.fillStyle = "rgba(16,26,54,.86)";
+      rr(g, bx, by, bw, 100, 18); g.fill();
+      g.strokeStyle = "rgba(126,160,255,.26)";
+      g.lineWidth = 2;
+      rr(g, bx, by, bw, 100, 18); g.stroke();
+      g.textAlign = "center";
+      g.fillStyle = "#dff0ff";
+      g.font = "700 42px 'JetBrains Mono',monospace";
+      g.fillText(String(st[1]), bx + bw / 2, by + 54);
+      g.fillStyle = "#8fa4cc";
+      g.font = "400 20px 'Pretendard',sans-serif";
+      g.fillText(st[0], bx + bw / 2, by + 82);
+      g.textAlign = "left";
+    });
+
+    /* 대표 주장 */
+    g.fillStyle = "rgba(255,184,107,.10)";
+    rr(g, 80, 920, W - 160, s.top_agree ? 200 : 120, 20); g.fill();
+    g.strokeStyle = "rgba(255,184,107,.4)";
+    g.lineWidth = 2;
+    rr(g, 80, 920, W - 160, s.top_agree ? 200 : 120, 20); g.stroke();
+    g.fillStyle = "#ffd9a8";
+    g.font = "600 23px 'Pretendard',sans-serif";
+    g.fillText("👍 가장 많은 공감을 받은 주장", 108, 962);
+    if (s.top_agree){
+      g.fillStyle = "#fff6e8";
+      g.font = "500 30px 'Hahmlet','Noto Serif KR',serif";
+      var qy = 1012;
+      wrapCanvas(g, "“" + s.top_agree.body + "”", W - 216, 2).forEach(function(line){
+        g.fillText(line, 108, qy);
+        qy += 40;
+      });
+      g.fillStyle = "#c9b6a4";
+      g.font = "400 22px 'Pretendard',sans-serif";
+      g.fillText("— " + s.top_agree.nickname + (s.top_agree.is_ai ? " (AI)" : "") +
+                 " · 👍 " + s.top_agree.agrees, 108, 1094);
+    } else {
+      g.fillStyle = "#9fb0d4";
+      g.font = "400 24px 'Pretendard',sans-serif";
+      g.fillText("이번 항해에는 아직 무대에 오른 주장이 없어요.", 108, 1006);
+    }
+
+    /* 승무원 */
+    var names = (data.crew || []).map(function(c){
+      return c.nickname + (c.is_ai ? " (AI)" : "");
+    }).join(" · ") || "—";
+    g.fillStyle = "#8fa4cc";
+    g.font = "400 22px 'Pretendard',sans-serif";
+    g.fillText("함께한 승무원", 80, 1166);
+    g.fillStyle = "#e6efff";
+    g.font = "500 26px 'Pretendard',sans-serif";
+    wrapCanvas(g, names, W - 160, 2).forEach(function(line, li){
+      g.fillText(line, 80, 1204 + li * 32);
+    });
+
+    g.strokeStyle = "rgba(126,160,255,.18)";
+    g.lineWidth = 2;
+    g.beginPath(); g.moveTo(80, 1262); g.lineTo(W - 80, 1262); g.stroke();
+    g.fillStyle = "#7fd7ff";
+    g.font = "600 24px 'Galmuri11','JetBrains Mono',monospace";
+    g.fillText("space-agora.onrender.com", 80, 1300);
+    g.textAlign = "right";
+    g.fillStyle = "#6f7da6";
+    g.font = "400 20px 'Pretendard',sans-serif";
+    g.fillText("6분마다 돌아가는 자유 토론", W - 80, 1300);
+    g.textAlign = "left";
+    return cv;
+  }
+
+  function saveSummaryCard(){
+    if (!R.summaryData || !R.summaryData.summary){
+      toast("요약이 아직 준비되지 않았어요.");
+      return;
+    }
+    var btn = $("btn-card");
+    if (btn){ btn.disabled = true; btn.textContent = "🖼 카드 만드는 중…"; }
+    setTimeout(function(){
+      var cv;
+      try { cv = buildSummaryCard(R.summaryData); }
+      catch (e) { toast("카드를 만들지 못했어요."); if (btn){ btn.disabled = false; btn.textContent = "🖼 결과 카드 저장"; } return; }
+      var code = (R.summaryData.room && R.summaryData.room.code) || "voyage";
+      var name = "space-agora-" + code + ".png";
+      function reset(){ if (btn){ btn.disabled = false; btn.textContent = "🖼 결과 카드 저장"; } }
+      function download(blob){
+        var a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = name;
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(function(){ URL.revokeObjectURL(a.href); if (a.parentNode) a.parentNode.removeChild(a); }, 1500);
+        toast("🖼 결과 카드를 저장했어요");
+      }
+      if (cv.toBlob){
+        cv.toBlob(function(blob){
+          if (!blob){ toast("카드를 만들지 못했어요."); reset(); return; }
+          var file = null;
+          try { file = new File([blob], name, { type: "image/png" }); } catch (e) {}
+          if (file && navigator.canShare && navigator.share && navigator.canShare({ files: [file] })){
+            navigator.share({ files: [file], title: "오늘의 항해 요약", text: "우주 정거장 아고라" })
+              .then(reset)
+              .catch(function(){ download(blob); reset(); });
+          } else {
+            download(blob);
+            reset();
+          }
+        }, "image/png");
+      } else {
+        try {
+          var a = document.createElement("a");
+          a.href = cv.toDataURL("image/png");
+          a.download = name;
+          document.body.appendChild(a); a.click();
+          setTimeout(function(){ if (a.parentNode) a.parentNode.removeChild(a); }, 1200);
+          toast("🖼 결과 카드를 저장했어요");
+        } catch (e) { toast("카드를 만들지 못했어요."); }
+        reset();
+      }
+    }, 40);
+  }
+
   function renderSummary(data){
+    R.summaryData = data;
     var s = data.summary || { claims: 0, agrees: 0, disagrees: 0, top_agree: null, top_debate: null, crew_lines: [] };
     $("stat-claims").textContent = s.claims || 0;
     $("stat-rounds").textContent = s.round_count || (s.rounds ? s.rounds.length : 0);
@@ -3730,10 +4361,13 @@
     api("api/room").then(function(data){
       if (!data.room){
         R.roomId = null;
+        R.room = null;
+        R.stage = null;
         stopPoll();
         stopTick();
         cabinStop();
-        backToStation(0);
+        backToStation(data.dock || 0);
+        if (data.kicked) toast(data.kicked_message || "방장이 선실에서 내보냈어요.");
         return;
       }
       R.skew = (data.now || (Date.now() / 1000)) - (Date.now() / 1000);
@@ -3766,6 +4400,7 @@
     $("room-scrim").classList.add("hidden");
     $("claim-sheet").classList.add("hidden");
     $("timeline-sheet").classList.add("hidden");
+    $("crew-sheet").classList.add("hidden");
   }
 
   /* --------- 이벤트 --------- */
@@ -3875,6 +4510,14 @@
     $("btn-leave").addEventListener("click", leaveToStation);
     $("btn-back").addEventListener("click", leaveToStation);
     $("btn-station").addEventListener("click", leaveToStation);
+    $("btn-invite").addEventListener("click", copyInvite);
+    $("btn-invite2").addEventListener("click", copyInvite);
+    $("btn-crew").addEventListener("click", openCrewSheet);
+    Array.prototype.forEach.call(document.querySelectorAll("#emote-bar button"), function(b){
+      b.addEventListener("click", function(){ sendEmote(b.getAttribute("data-emoji")); });
+    });
+    $("btn-copy").addEventListener("click", copySummary);
+    $("btn-card").addEventListener("click", saveSummaryCard);
 
     $("btn-same").addEventListener("click", function(){
       var cap = R.room && R.room.room ? R.room.room.capacity : 4;
@@ -3931,10 +4574,45 @@
     try { saved = localStorage.getItem("agora.nick") || ""; } catch (e) {}
     input.value = saved;
 
+    var invited = roomParam();
+    if (invited){
+      var note = $("gate-invite");
+      note.textContent = "";
+      note.appendChild(document.createTextNode("🔗 초대받은 우주선 "));
+      var code = document.createElement("b");
+      code.textContent = invited;
+      note.appendChild(code);
+      note.appendChild(document.createTextNode(" — 이름을 정하면 정거장을 거치지 않고 바로 탑승합니다."));
+      note.classList.remove("hidden");
+      $("gate-enter").textContent = "초대받은 우주선 탑승";
+    }
+
     function go(){
       var nick = (input.value || "").trim() || "익명 승무원";
       try { localStorage.setItem("agora.nick", nick); } catch (e) {}
       input.value = nick;
+      if (invited){
+        // 초대 링크 — 닉네임 입장 직후 정거장을 거치지 않고 바로 탑승 시도
+        player.nick = nick;
+        player.palette = paletteFor(nick);
+        var btn = $("gate-enter");
+        btn.disabled = true;
+        btn.textContent = "탑승 중…";
+        api("api/board", { method: "POST", body: { room_id: invited, nickname: nick } })
+          .then(function(data){
+            enterRoom(data);
+            toast("🔗 초대받은 우주선에 탑승했어요");
+          })
+          .catch(function(e){
+            enterStation(nick, { x: STATION.spawn.x, y: STATION.spawn.y });
+            toast((e.message || "초대한 우주선에 탑승하지 못했어요") + " — 정거장으로 이동합니다");
+          })
+          .then(function(){
+            btn.disabled = false;
+            btn.textContent = "초대받은 우주선 탑승";
+          });
+        return;
+      }
       enterStation(nick, { x: STATION.spawn.x, y: STATION.spawn.y });
     }
     $("gate-enter").addEventListener("click", go);
@@ -3951,6 +4629,10 @@
     setupJoystick();
     bindRoom();
     resize();
+    $("btn-quick").addEventListener("click", quickTry);
+    $("guide-try").addEventListener("click", function(){ markGuideSeen(); hideGuide(); quickTry(); });
+    $("guide-ok").addEventListener("click", function(){ markGuideSeen(); hideGuide(); });
+    $("guide-x").addEventListener("click", function(){ markGuideSeen(); hideGuide(); });
     // 저장된 값으로 닉네임 라벨 미리보기
     player.palette = paletteFor(player.nick);
     // 이미 탑승 중인 방이 있는지 미리 확인 (없으면 그냥 넘어간다)

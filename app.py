@@ -13,6 +13,7 @@
 주제는 일상 고민 · 인간관계 · 가치관 · 심오한 질문까지 자유롭다.
 Flask + SQLite. 외부 API 없이 내장 로직으로 AI 승무원이 이야기에 참여한다.
 """
+import math
 import os
 import random
 import re
@@ -56,6 +57,27 @@ REPLY_LIMIT = 180
 CLAIM_PER_ROUND = 4      # 한 라운드에서 한 사람이 올릴 수 있는 주장 수
 SPOTLIGHT_IDLE = 46      # 이만큼 무대가 비면 AI 승무원이 스스로 주장을 올린다
 FUEL_MAX = 100           # 생각 연료 게이지 만땅
+
+# 공개 웹 안전장치
+CLAIM_COOLDOWN = 3.0     # 같은 승무원의 연속 주장 간격(초)
+REPLY_COOLDOWN = 3.0     # 같은 승무원의 연속 공감/반박 간격(초)
+EMOTE_COOLDOWN = 1.5     # 같은 승무원의 연속 이모지 리액션 간격(초)
+EMOTE_WINDOW = 6.0       # 다른 승무원 화면에 내려보내는 최근 리액션 구간(초)
+EMOTE_TTL = 90           # DB에 남겨 두는 리액션 수명(초)
+QUICK_AI = ("socrates", "plato")  # ‘AI랑 바로 체험’에 태우는 AI 승무원 2명
+EMOJIS = ("👏", "🔥", "🤯", "😂", "🤔")  # 선실 원탭 리액션
+
+# 기본 비속어 목록 — 공개 웹에 그대로 노출되지 않도록 가운데를 가린다.
+PROFANITY_KO = (
+    "씨발", "시발", "씨바", "씨빨", "ㅅㅂ", "병신", "ㅂㅅ", "지랄", "좆", "존나",
+    "개새끼", "개자식", "미친놈", "미친년", "닥쳐", "걸레", "창녀", "엿먹",
+)
+PROFANITY_EN = (
+    "fuck", "fucking", "shit", "bullshit", "bitch", "bastard", "asshole",
+    "cunt", "dickhead", "motherfucker",
+)
+PROFANITY_KO_RE = re.compile("|".join(PROFANITY_KO))
+PROFANITY_EN_RE = re.compile(r"\b(" + "|".join(PROFANITY_EN) + r")\b", re.IGNORECASE)
 
 # 우주선 선실 (2D 픽셀 맵)
 CABIN = {
@@ -1463,11 +1485,27 @@ CREATE TABLE IF NOT EXISTS room_rounds (
     started_at REAL,
     PRIMARY KEY (room_id, round_no)
 );
+CREATE TABLE IF NOT EXISTS emotes (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    room_id TEXT NOT NULL,
+    user_id TEXT NOT NULL,
+    nickname TEXT NOT NULL,
+    emoji TEXT NOT NULL,
+    created_at REAL NOT NULL
+);
+CREATE TABLE IF NOT EXISTS kicked (
+    room_id TEXT NOT NULL,
+    user_id TEXT NOT NULL,
+    at REAL NOT NULL,
+    dock INTEGER,
+    PRIMARY KEY (room_id, user_id)
+);
 CREATE INDEX IF NOT EXISTS idx_crew_room ON crew(room_id);
 CREATE INDEX IF NOT EXISTS idx_msg_room ON messages(room_id, visible_at);
 CREATE INDEX IF NOT EXISTS idx_react_msg ON reactions(message_id);
 CREATE INDEX IF NOT EXISTS idx_claim_room ON claims(room_id, visible_at);
 CREATE INDEX IF NOT EXISTS idx_creply_claim ON claim_replies(claim_id, visible_at);
+CREATE INDEX IF NOT EXISTS idx_emote_room ON emotes(room_id, created_at);
 """
 
 
@@ -1496,6 +1534,8 @@ ROOM_EXTRA_COLUMNS = (
     ("used_topics", "TEXT"),
     ("pick_note", "TEXT"),
     ("last_tick", "REAL"),
+    ("notice", "TEXT"),
+    ("notice_at", "REAL"),
 )
 
 CREW_EXTRA_COLUMNS = (
@@ -1579,6 +1619,33 @@ def clean_text(raw, limit, fallback=""):
     if not t:
         return fallback
     return t[:limit]
+
+
+def _mask_word(match):
+    word = match.group(0)
+    return word[0] + "*" * max(1, len(word) - 1)
+
+
+def mask_profanity(text):
+    """심한 비속어의 가운데를 *로 가린다. (차단 대신 마스킹 — 대화 흐름 유지)"""
+    if not text:
+        return text
+    out = PROFANITY_KO_RE.sub(_mask_word, text)
+    out = PROFANITY_EN_RE.sub(_mask_word, out)
+    return out
+
+
+def cooldown_left(conn, table, room_id, uid, now, seconds):
+    """마지막 전송 시각 기준으로 남은 쿨타임(초). 없으면 0."""
+    row = conn.execute(
+        "SELECT MAX(created_at) AS t FROM %s WHERE room_id=? AND user_id=?" % table,
+        (room_id, uid),
+    ).fetchone()
+    last = (row["t"] if row else 0) or 0
+    left = seconds - (now - last)
+    if left <= 0:
+        return 0
+    return max(1, int(math.ceil(left)))
 
 
 def topic_of(room):
@@ -1774,8 +1841,8 @@ def choose_topic(conn, room, now, topic_id=None, title=None, question=None,
         if topic_id not in used:
             used.append(topic_id)
     else:
-        ttl = (title or "").strip()[:TITLE_LIMIT]
-        quest = (question or "").strip()[:QUESTION_LIMIT]
+        ttl = mask_profanity((title or "").strip())[:TITLE_LIMIT]
+        quest = mask_profanity((question or "").strip())[:QUESTION_LIMIT]
         if len(ttl) < 2:
             return None
         tid = "custom"
@@ -2048,8 +2115,12 @@ def prune_rooms(conn, now):
         conn.execute("DELETE FROM claims WHERE room_id=?", (s["id"],))
         conn.execute("DELETE FROM votes WHERE room_id=?", (s["id"],))
         conn.execute("DELETE FROM room_rounds WHERE room_id=?", (s["id"],))
+        conn.execute("DELETE FROM emotes WHERE room_id=?", (s["id"],))
+        conn.execute("DELETE FROM kicked WHERE room_id=?", (s["id"],))
         conn.execute("DELETE FROM crew WHERE room_id=?", (s["id"],))
         conn.execute("DELETE FROM rooms WHERE id=?", (s["id"],))
+    conn.execute("DELETE FROM emotes WHERE created_at < ?", (now - EMOTE_TTL,))
+    conn.execute("DELETE FROM kicked WHERE at < ?", (now - ROOM_TTL,))
     conn.execute("DELETE FROM lobby_players WHERE updated_at < ?", (now - LOBBY_TTL * 4,))
 
 
@@ -2159,6 +2230,20 @@ def crew_positions(conn, room_id):
     return [
         {"id": r["user_id"], "nickname": r["nickname"],
          "x": r["x"], "y": r["y"], "dir": r["dir"], "moving": bool(r["moving"])}
+        for r in rows
+    ]
+
+
+def emote_payload(conn, room_id, now):
+    """최근 몇 초 사이의 이모지 리액션 — 다른 승무원 화면에 머리 위로 띄운다."""
+    rows = conn.execute(
+        """SELECT id, user_id, nickname, emoji, created_at FROM emotes
+           WHERE room_id=? AND created_at>=? ORDER BY id""",
+        (room_id, now - EMOTE_WINDOW),
+    ).fetchall()
+    return [
+        {"id": r["id"], "user_id": r["user_id"], "nickname": r["nickname"],
+         "emoji": r["emoji"], "created_at": r["created_at"]}
         for r in rows
     ]
 
@@ -2421,6 +2506,7 @@ def room_payload(conn, room, uid, now=None):
             "pick_note": room["pick_note"] or "",
             "dock": room["dock"] if room["dock"] is not None else 0,
             "spotlight_since": room["spotlight_at"],
+            "notice": {"text": room["notice"] or "", "at": room["notice_at"] or 0},
         },
         "crew": crew,
         "me": me,
@@ -2428,6 +2514,7 @@ def room_payload(conn, room, uid, now=None):
         "fuel": fuel,
         "pick": pick,
         "vote": votes,
+        "emotes": emote_payload(conn, room["id"], now),
         "turn_order": [
             {"id": r["user_id"], "nickname": r["nickname"], "is_ai": bool(r["is_ai"]),
              "persona": r["persona"]}
@@ -2901,6 +2988,61 @@ def create_ship():
         return jsonify(ok=True, dock_count=DOCK_COUNT, ship=ship, ships=ships_now)
 
 
+@app.post("/api/quick")
+def quick_try():
+    """‘AI랑 바로 체험’ — 방 생성 + AI 승무원 2명과 함께 바로 주제 선정(picking)으로 출항."""
+    uid = user_id()
+    data = request.get_json(silent=True) or {}
+    now = time.time()
+    with tx() as conn:
+        prune_rooms(conn, now)
+        running = active_room(conn, uid)
+        if running:
+            # 이미 탑승 중이면 그 배로 들어간다 (중복 생성 금지)
+            return jsonify(ok=True, **room_payload(conn, fetch_room(conn, running["id"]), uid, now))
+        row = conn.execute("SELECT * FROM lobby_players WHERE user_id=?", (uid,)).fetchone()
+        nick = clean_nick(data.get("nickname") or (row["nickname"] if row else ""), uid)
+        finished = current_room(conn, uid)
+        if finished:
+            conn.execute("DELETE FROM crew WHERE room_id=? AND user_id=?", (finished["id"], uid))
+        dock = free_dock(conn)
+        if dock is None:
+            return json_error("도킹 베이가 가득 찼어요. 잠시 뒤 다시 시도해 주세요.", 409)
+        rid = uuid.uuid4().hex[:5].upper()
+        while conn.execute("SELECT 1 FROM rooms WHERE id=?", (rid,)).fetchone():
+            rid = uuid.uuid4().hex[:5].upper()
+        capacity = 2 + len(QUICK_AI)  # AI 둘 + 사람 자리 하나 (친구를 초대할 수 있게)
+        conn.execute(
+            """INSERT INTO rooms
+               (id, topic_id, capacity, status, host, created_at, started_at, ended_at,
+                title, question, custom, accent, dock, ship_name, round_no, pick_turn,
+                last_tick, used_topics)
+               VALUES (?,?,?,'picking',?,?,NULL,NULL,NULL,NULL,0,NULL,?,?,0,1,?,'[]')""",
+            (rid, "pending", capacity, uid, now, dock, "아고라 체험호", now),
+        )
+        conn.execute(
+            """INSERT INTO crew (room_id, user_id, nickname, is_ai, persona, joined_at, x, y, dir, moving)
+               VALUES (?,?,?,0,NULL,?,?,?,'up',0)""",
+            (rid, uid, nick, now, CABIN["spawn"]["x"], CABIN["spawn"]["y"]),
+        )
+        for i, persona in enumerate(QUICK_AI):
+            x, y = seat_slot(conn, rid)
+            conn.execute(
+                """INSERT INTO crew (room_id, user_id, nickname, is_ai, persona, joined_at, x, y, dir, moving)
+                   VALUES (?,?,?,1,?,?,?,?,'up',0)""",
+                (rid, bot_user(persona), PERSONAS[persona]["name"], persona,
+                 now + 0.001 * (i + 1), x, y),
+            )
+        # 첫 주제는 AI가 바로 꺼내 6분 이야기가 시작된다 (주제는 pick_turn=1)
+        conn.execute(
+            "UPDATE rooms SET pick_turn=1, pick_deadline=?, pick_note=? WHERE id=?",
+            (now + PICK_SECONDS, "출항 — AI 승무원이 첫 이야깃거리를 꺼냅니다", rid),
+        )
+        conn.execute("DELETE FROM lobby_players WHERE user_id=?", (uid,))
+        room = fetch_room(conn, rid)
+        return jsonify(ok=True, quick=True, **room_payload(conn, room, uid, now))
+
+
 @app.post("/api/board")
 def board():
     uid = user_id()
@@ -2915,6 +3057,10 @@ def board():
             return json_error("이미 떠났거나 사라진 우주선이에요.", 404)
         if room["status"] == "finished":
             return json_error("이미 항해가 끝난 우주선이에요.", 409)
+        if conn.execute(
+            "SELECT 1 FROM kicked WHERE room_id=? AND user_id=?", (rid, uid)
+        ).fetchone():
+            return json_error("방장이 이 우주선에서 내보낸 승무원이에요. 다른 우주선을 이용해 주세요.", 403)
 
         seated = conn.execute(
             "SELECT 1 FROM crew WHERE room_id=? AND user_id=?", (rid, uid)
@@ -3006,6 +3152,14 @@ def room_state():
     with tx() as conn:
         room = current_room(conn, uid)
         if not room:
+            kicked = conn.execute(
+                "SELECT * FROM kicked WHERE user_id=? AND at>=? ORDER BY at DESC LIMIT 1",
+                (uid, now - 3600),
+            ).fetchone()
+            if kicked:
+                return jsonify(ok=True, room=None, kicked=True,
+                               kicked_message="방장이 선실에서 내보냈어요. 정거장으로 돌아갑니다.",
+                               dock=kicked["dock"] if kicked["dock"] is not None else 0)
             return jsonify(ok=True, room=None)
         room = tick_room(conn, room, now)
         if room["status"] == "debating":
@@ -3017,7 +3171,7 @@ def room_state():
 def message():
     uid = user_id()
     data = request.get_json(silent=True) or {}
-    body = str(data.get("body") or "").strip()
+    body = mask_profanity(str(data.get("body") or "").strip())
     tag = data.get("tag") if data.get("tag") in TAGS else "사유"
     if not body:
         return json_error("메시지가 비어 있어요.", 400)
@@ -3118,12 +3272,90 @@ def room_move():
         return jsonify(ok=True, crew=crew_positions(conn, room["id"]))
 
 
+@app.post("/api/emote")
+def emote():
+    """선실 원탭 리액션 — 다른 승무원 화면에도 머리 위로 잠깐 띄운다."""
+    uid = user_id()
+    data = request.get_json(silent=True) or {}
+    emoji = str(data.get("emoji") or "").strip()
+    if emoji not in EMOJIS:
+        return json_error("쓸 수 있는 리액션이 아니에요.", 400)
+    now = time.time()
+    with tx() as conn:
+        room = active_room(conn, uid)
+        if not room:
+            return json_error("탑승 중인 우주선이 없어요.", 404)
+        me = conn.execute(
+            "SELECT * FROM crew WHERE room_id=? AND user_id=?", (room["id"], uid)
+        ).fetchone()
+        if not me:
+            return json_error("선실에 없습니다.", 403)
+        left = cooldown_left(conn, "emotes", room["id"], uid, now, EMOTE_COOLDOWN)
+        if left:
+            return json_error("리액션이 너무 빨라요 — 잠깐만 기다려 주세요.", 429)
+        conn.execute(
+            """INSERT INTO emotes (room_id, user_id, nickname, emoji, created_at)
+               VALUES (?,?,?,?,?)""",
+            (room["id"], uid, me["nickname"], emoji, now),
+        )
+        eid = conn.execute("SELECT last_insert_rowid() AS id").fetchone()["id"]
+        conn.execute("DELETE FROM emotes WHERE created_at < ?", (now - EMOTE_TTL,))
+        return jsonify(ok=True, emote={
+            "id": eid, "user_id": uid, "nickname": me["nickname"],
+            "emoji": emoji, "created_at": now,
+        })
+
+
+@app.post("/api/kick")
+def kick():
+    """방장이 다른 승무원을 선실에서 내보낸다."""
+    uid = user_id()
+    data = request.get_json(silent=True) or {}
+    target = str(data.get("user_id") or "").strip()
+    if not target:
+        return json_error("내보낼 승무원을 골라 주세요.", 400)
+    now = time.time()
+    with tx() as conn:
+        room = active_room(conn, uid)
+        if not room:
+            return json_error("탑승 중인 우주선이 없어요.", 404)
+        me = conn.execute(
+            "SELECT * FROM crew WHERE room_id=? AND user_id=?", (room["id"], uid)
+        ).fetchone()
+        if not me:
+            return json_error("선실에 없습니다.", 403)
+        if room["host"] != uid:
+            return json_error("방장만 승무원을 내보낼 수 있어요.", 403)
+        if target == uid:
+            return json_error("자신은 내보낼 수 없어요.", 400)
+        victim = conn.execute(
+            "SELECT * FROM crew WHERE room_id=? AND user_id=?", (room["id"], target)
+        ).fetchone()
+        if not victim:
+            return json_error("이미 나간 승무원이에요.", 404)
+        if victim["is_ai"]:
+            return json_error("AI 승무원은 내보낼 수 없어요.", 400)
+        conn.execute("DELETE FROM crew WHERE room_id=? AND user_id=?", (room["id"], target))
+        conn.execute(
+            "INSERT OR REPLACE INTO kicked (room_id, user_id, at, dock) VALUES (?,?,?,?)",
+            (room["id"], target, now, room["dock"]),
+        )
+        conn.execute("DELETE FROM lobby_players WHERE user_id=?", (target,))
+        note = victim["nickname"] + " 님을 방장이 선실에서 내보냈습니다"
+        conn.execute(
+            "UPDATE rooms SET notice=?, notice_at=?, last_tick=? WHERE id=?",
+            (note, now, now, room["id"]),
+        )
+        return jsonify(ok=True, kicked=target, message=note,
+                       **room_payload(conn, fetch_room(conn, room["id"]), uid, now))
+
+
 @app.post("/api/claim")
 def claim_new():
     """스포트라이트 차지 — 내 주장을 무대에 올린다."""
     uid = user_id()
     data = request.get_json(silent=True) or {}
-    body = clean_text(data.get("body"), CLAIM_LIMIT)
+    body = mask_profanity(clean_text(data.get("body"), CLAIM_LIMIT))
     if len(body) < 2:
         return json_error("주장을 두 글자 이상 적어 주세요.", 400)
     now = time.time()
@@ -3141,6 +3373,9 @@ def claim_new():
         ).fetchone()
         if not me:
             return json_error("선실에 없습니다.", 403)
+        left = cooldown_left(conn, "claims", room["id"], uid, now, CLAIM_COOLDOWN)
+        if left:
+            return json_error("주장을 너무 빨리 올렸어요 — %d초 뒤에 다시 올려 주세요." % left, 429)
         mine = conn.execute(
             "SELECT COUNT(*) FROM claims WHERE room_id=? AND user_id=? AND is_ai=0 AND round_no=?",
             (room["id"], uid, int(room["round_no"] or 0)),
@@ -3161,7 +3396,7 @@ def claim_reply_new():
     kind = data.get("kind")
     if kind not in ("agree", "disagree"):
         return json_error("공감 또는 반박만 달 수 있어요.", 400)
-    body = clean_text(data.get("body"), REPLY_LIMIT)
+    body = mask_profanity(clean_text(data.get("body"), REPLY_LIMIT))
     if len(body) < 1:
         return json_error("한 줄 의견을 적어 주세요.", 400)
     try:
@@ -3186,6 +3421,9 @@ def claim_reply_new():
         ).fetchone()
         if not target:
             return json_error("주장을 찾을 수 없어요.", 404)
+        left = cooldown_left(conn, "claim_replies", room["id"], uid, now, REPLY_COOLDOWN)
+        if left:
+            return json_error("공감·반박을 너무 빨리 올렸어요 — %d초 뒤에 다시 남겨 주세요." % left, 429)
         already = conn.execute(
             "SELECT COUNT(*) FROM claim_replies WHERE claim_id=? AND user_id=?",
             (claim_id, uid),
@@ -3316,6 +3554,8 @@ def leave():
             conn.execute("DELETE FROM claims WHERE room_id=?", (room["id"],))
             conn.execute("DELETE FROM votes WHERE room_id=?", (room["id"],))
             conn.execute("DELETE FROM room_rounds WHERE room_id=?", (room["id"],))
+            conn.execute("DELETE FROM emotes WHERE room_id=?", (room["id"],))
+            conn.execute("DELETE FROM kicked WHERE room_id=?", (room["id"],))
             conn.execute("DELETE FROM crew WHERE room_id=?", (room["id"],))
             conn.execute("DELETE FROM rooms WHERE id=?", (room["id"],))
         else:

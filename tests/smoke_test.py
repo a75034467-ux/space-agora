@@ -2,6 +2,8 @@
 
 실제 포트에 앱을 띄워 GET / · /api/health 와 두 승무원의 로비 입장 → 방 생성 →
 입장 → 주제 정하기 → 주장/반박 흐름을 HTTP로 확인하고 서버를 내린다.
+초대 링크 탑승, 이모지 리액션, 전송 쿨타임, 비속어 마스킹, 방장 강퇴,
+AI랑 바로 체험 흐름까지 함께 점검한다.
 
     python tests/smoke_test.py            # python app.py 로 기동
     SERVER=gunicorn python tests/smoke_test.py   # 배포와 같은 gunicorn으로 기동
@@ -89,7 +91,9 @@ try:
     print("  GET / -> %s, %d bytes" % (status, len(html)))
     if status != 200:
         failures.append("GET / status %s" % status)
-    for needle in ("<title>우주 정거장 아고라", 'property="og:title"', "agora_visitor_id", 'headers["X-User"]'):
+    for needle in ("<title>우주 정거장 아고라", 'property="og:title"', "agora_visitor_id", 'headers["X-User"]',
+                   'id="btn-invite"', 'id="emote-bar"', 'id="btn-quick"', 'id="guide"',
+                   "agora.guide_seen", "/?room=", "api/emote", "AI랑 바로 체험", "결과 카드 저장"):
         if needle not in html:
             failures.append("GET / 응답에 %r 없음" % needle)
     status, payload, _ = call("GET", "/api/health")
@@ -168,6 +172,87 @@ try:
             failures.append("반박 등록 실패: %s" % cid_room)
     else:
         failures.append("현재 주장 없음 — 반박 테스트 불가")
+
+    print("== 이모지 리액션 (다른 승무원 화면에 보이는지)")
+    _, pem, _ = call("POST", "/api/emote", ua, {"emoji": "👏"})
+    if not (pem or {}).get("emote"):
+        failures.append("이모지 등록 실패: %s" % pem)
+    time.sleep(0.2)
+    _, pa_em, _ = call("GET", "/api/room", ub)
+    seen = [e.get("emoji") for e in (pa_em or {}).get("emotes") or [] if e.get("user_id") == ua]
+    print("  B가 본 A의 리액션:", seen)
+    if "👏" not in seen:
+        failures.append("다른 승무원 화면에 이모지가 보이지 않음: %s" % pa_em)
+    call("POST", "/api/emote", ua, {"emoji": "🔥"}, expect=429)
+    call("POST", "/api/emote", ua, {"emoji": "💩"}, expect=400)
+
+    print("== 전송 쿨타임 (주장 3초)")
+    time.sleep(3.2)
+    _, pc1, _ = call("POST", "/api/claim", ua, {"body": "쿨타임 확인용 첫 주장입니다."})
+    if not (pc1 or {}).get("ok"):
+        failures.append("쿨타임 확인용 주장 실패: %s" % pc1)
+    call("POST", "/api/claim", ua, {"body": "바로 다시 올리는 주장은 막혀야 합니다."}, expect=429)
+
+    print("== 비속어 마스킹")
+    time.sleep(3.2)
+    _, pmask, _ = call("POST", "/api/claim", ua, {"body": "이건 씨발 테스트 문장이고 fuck 도 들어간다."})
+    masked_body = ""
+    if (pmask or {}).get("ok"):
+        masked_body = ((pmask or {}).get("stage", {}).get("current") or {}).get("body", "")
+    print("  마스킹 결과:", masked_body)
+    if "씨발" in masked_body or "fuck" in masked_body.lower():
+        failures.append("비속어가 마스킹되지 않음: %s" % masked_body)
+    if "*" not in masked_body:
+        failures.append("비속어 마스킹 흔적(*)이 없음: %s" % masked_body)
+
+    print("== 방장 강퇴")
+    call("POST", "/api/kick", ub, {"user_id": ua}, expect=403)  # 방장이 아닌 B
+    _, pkick, _ = call("POST", "/api/kick", ua, {"user_id": ub})
+    if not (pkick or {}).get("ok"):
+        failures.append("방장 강퇴 실패: %s" % pkick)
+    _, pb_after, _ = call("GET", "/api/room", ub)
+    if not (pb_after or {}).get("kicked"):
+        failures.append("강퇴된 승무원에게 kicked 안내가 없음: %s" % pb_after)
+    if ((pb_after or {}).get("room")) is not None:
+        failures.append("강퇴된 승무원에게 방이 남아 있음: %s" % pb_after)
+    call("POST", "/api/board", ub, {"room_id": rid, "nickname": "테스트B"}, expect=403)
+    remain = [c.get("nickname") for c in (pkick or {}).get("crew") or []]
+    if "테스트B" in remain:
+        failures.append("강퇴 후에도 승무원 목록에 남아 있음: %s" % remain)
+    if not ((pkick or {}).get("room", {}).get("notice", {}) or {}).get("text"):
+        failures.append("강퇴 안내(notice)가 없음: %s" % pkick)
+
+    print("== 초대 링크 흐름 (로비를 거치지 않고 방 코드로 바로 탑승)")
+    ud = "web_dddd-4444"
+    _, pboard_d, _ = call("POST", "/api/board", ud, {"room_id": rid, "nickname": "초대D"})
+    if not (pboard_d or {}).get("room"):
+        failures.append("초대 코드로 바로 탑승 실패: %s" % pboard_d)
+    else:
+        print("  초대 탑승:", pboard_d["room"].get("code"), "| 방장:", pboard_d["room"].get("is_host"))
+    call("POST", "/api/board", "web_eeee-5555", {"room_id": "NOPE0", "nickname": "없는방"}, expect=404)
+
+    print("== AI랑 바로 체험 (방 생성 + AI 2명 + picking)")
+    uq = "web_ffff-6666"
+    _, pq, _ = call("POST", "/api/quick", uq, {"nickname": "체험F"})
+    qroom = (pq or {}).get("room") or {}
+    qcrew = (pq or {}).get("crew") or []
+    print("  체험 방:", qroom.get("code"), "| 상태:", qroom.get("status"),
+          "| 승무원:", [(c.get("nickname"), c.get("is_ai")) for c in qcrew])
+    if qroom.get("status") != "picking":
+        failures.append("바로 체험 상태가 picking이 아님: %s" % pq)
+    if len([c for c in qcrew if c.get("is_ai")]) != 2:
+        failures.append("바로 체험 AI 승무원이 2명이 아님: %s" % qcrew)
+    if not ((pq or {}).get("pick") or {}).get("is_ai"):
+        failures.append("바로 체험의 첫 주제가 AI 차례가 아님: %s" % pq)
+    _, pq2, _ = call("POST", "/api/quick", uq, {"nickname": "체험F"})
+    if ((pq2 or {}).get("room") or {}).get("code") != qroom.get("code"):
+        failures.append("바로 체험을 두 번 눌러 방이 중복 생성됨: %s" % pq2)
+    time.sleep(2.8)
+    _, pq3, _ = call("GET", "/api/room", uq)
+    qstatus = ((pq3 or {}).get("room") or {}).get("status")
+    print("  2.8초 뒤 체험 방 상태:", qstatus, "| 주제:", ((pq3 or {}).get("room") or {}).get("topic", {}).get("title"))
+    if qstatus != "debating":
+        failures.append("AI가 주제를 골라 6분 이야기가 시작되지 않음: %s" % pq3)
 finally:
     proc.terminate()
     try:
