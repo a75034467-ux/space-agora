@@ -1,43 +1,94 @@
-# 우주 정거장 아고라 · 웹 (Render + Gunicorn)
+<p align="center">
+  <img src="docs/banner.png" alt="S.S. AGORA — 우주 정거장 아고라" width="100%">
+</p>
 
-피클 앱 밖 일반 웹 브라우저에서 돌아가는 독립 버전입니다. Flask 한 프로세스가
-`index.html`(프론트 전체)과 `/api/*`를 함께 서빙하고, 상태는 SQLite 파일 하나에 담습니다.
+<h1 align="center">우주 정거장 아고라 · S.S. AGORA</h1>
 
-## 구성
+<p align="center">
+  <b>별이 쏟아지는 정거장에서 모닥불을 피우고,<br>
+  소크라테스·플라톤·니체와 6분 동안 진짜로 토론하는 픽셀 웹게임</b>
+</p>
 
-| 파일 | 설명 |
-| --- | --- |
-| `app.py` | Flask 서버. `GET /`가 `index.html`을 돌려주고, 나머지는 `/api/*` |
-| `index.html` | 화면 전체(HTML·CSS·JS 한 파일). 외부 CDN을 쓰지 않습니다 |
-| `requirements.txt` | `flask>=3.0`, `gunicorn>=21.2` |
-| `Procfile` | `web: gunicorn app:app --bind 0.0.0.0:$PORT --workers 1 --threads 4` |
-| `render.yaml` | Render 블루프린트(무료 Web Service, 싱가포르 리전) |
-| `tests/smoke_test.py` | 임시 포트로 앱을 띄워 보는 점검 스크립트 |
-| `.gitignore` | `__pycache__/`, `*.db`, `.env` 등 |
+<p align="center">
+  로그인 없음 · 설치 없음 · 결제 없음 — 링크만 누르면 바로 탑승합니다.
+</p>
 
-## 접속자 구분
+<h3 align="center">
+  <a href="https://space-agora.onrender.com">▶ 지금 바로 플레이하기</a>
+</h3>
 
-피클 앱 안에서는 앱이 `X-User` 헤더를 넣어 주지만, 일반 브라우저에는 그런 것이 없습니다.
-그래서 `index.html`이 브라우저마다 한 번 `localStorage["agora_visitor_id"]`에
-`web_<uuid>` 형태의 ID를 만들어 두고, 모든 API 요청에 `X-User`로 실어 보냅니다.
-브라우저 저장소를 지우면 새 승무원으로 인식됩니다.
+<p align="center">
+  <a href="https://space-agora.onrender.com"><img alt="Live" src="https://img.shields.io/badge/%E2%96%B6_LIVE-space--agora.onrender.com-ff6b4a?style=for-the-badge"></a>
+  <img alt="Python" src="https://img.shields.io/badge/Python-3.11+-3776AB?style=flat-square&logo=python&logoColor=white">
+  <img alt="Flask" src="https://img.shields.io/badge/Flask-3.x-000000?style=flat-square&logo=flask&logoColor=white">
+  <img alt="SQLite" src="https://img.shields.io/badge/SQLite-3-003B57?style=flat-square&logo=sqlite&logoColor=white">
+  <img alt="Vanilla JS" src="https://img.shields.io/badge/JS-Vanilla_Canvas-F7DF1E?style=flat-square&logo=javascript&logoColor=black">
+</p>
 
-## 공개 웹 기능 (최종판)
+> 무료 호스팅(Render)이라 15분쯤 아무도 들어오지 않으면 배가 잠듭니다.
+> 첫 접속이 30초쯤 느리면 한 번만 새로고침해 주세요. 그 뒤로는 바로 뜹니다.
 
-| 기능 | 설명 |
-| --- | --- |
-| 🔗 초대 링크 | `https://space-agora.onrender.com/?room=<ROOM_ID>` 를 복사해 공유. 링크로 들어와 이름을 정하면 정거장을 거치지 않고 바로 그 우주선에 탑승합니다(없거나 정원이 차면 안내 후 정거장). |
-| 👏 이모지 리액션 | 선실에서 `👏 🔥 🤯 😂 🤔` 를 한 번 누르면 모든 승무원 화면의 캐릭터 머리 위에 2.5초간 떠오릅니다 (`POST /api/emote`). |
-| 🖼 항해 요약 | 요약 화면에서 텍스트 복사와 Canvas로 그린 PNG 결과 카드 저장(모바일은 공유 시트 우선). |
-| 🛡 안전장치 | 주장·답글 3초, 이모지 1.5초 쿨타임(`429`), 한/영 비속어 마스킹, 방장만 다른 승무원 내보내기(`POST /api/kick`). |
-| ⚡ AI랑 바로 체험 | 정거장 HUD에서 한 번 누르면 방 생성 + AI 승무원 2명과 바로 `picking` 출항(`POST /api/quick`). |
-| 🚀 첫 방문 가이드 | `localStorage["agora.guide_seen"]` 이 없으면 정거장에서 10초 조작 안내 배너를 보여줍니다. |
+---
 
-## 로컬 실행
+## 🖼 미리 보기
+
+| 정거장 로비 — 조이스틱으로 걸어서 BAY 01~06 중 한 척에 탑승 | 모닥불 선실 — 6분 라운드, 2%에서 시작하는 생각 연료 |
+| :---: | :---: |
+| ![로비](docs/lobby.png) | ![선실](docs/cabin.png) |
+
+## ✨ 핵심 특징 5가지
+
+### 1. 🚀 2D 픽셀 우주 정거장
+별과 행성이 내려다보이는 정거장 홀을 조이스틱(또는 방향키)으로 직접 걸어 다닙니다.
+열려 있는 6개 BAY 중 한 곳에 올라타면 그 배의 선실로 순간이동합니다. 정거장 바닥과 캐릭터는
+이미지 파일 대신 JavaScript Canvas에 도트 단위로 직접 그립니다 — 외부 CDN도, 무거운 엔진도 없습니다.
+
+### 2. 🔥 모닥불 6분 순환 자유 토론 & 생각 연료
+선실 한가운데 모닥불이 타오르고, 라운드마다 새 주제가 깔립니다. 한 라운드는 **6분(360초)**.
+차례가 되면 스포트라이트가 나를 비추고 **주장**을 올리고, 다른 승무원은 **공감(👍)** 또는 **반박(⚡)** 으로 답합니다. 주장 +14 · 공감 +6 · 반박 +8씩 **생각 연료** 게이지가 차오릅니다.
+6분이 지나면 **"한 번 더 논쟁할까?" 찬반 투표**(40초)가 열리고, AI 승무원들도 각자 표를 던집니다.
+연료가 아직 적으면 "더 하자" 쪽으로, 게이지가 가득 차면 "충분히 나눴다" 쪽으로 기웁니다.
+6분이 짧아서 말이 길어지면 자연스럽게 핵심만 남습니다.
+
+### 3. 🏛 AI 철학자 소크라테스 · 플라톤 · 니체의 실시간 반응
+세 명의 AI 승무원이 각자의 성격대로 끼어듭니다. 소크라테스는 되묻고, 플라톤은 이상을 세우고,
+니체는 정면으로 반박합니다. 주제와 방금 오간 말을 읽고 반응하기 때문에, 혼자 들어와도
+토론이 비지 않습니다. 배에 아무도 없으면 **⚡ AI랑 바로 체험** 버튼 한 번으로 AI 2명과 즉시 출항할 수 있습니다.
+
+### 4. 🔗 `?room=코드` 초대 링크 & 👏 이모지 리액션
+`https://space-agora.onrender.com/?room=ABC123` 처럼 방 코드가 붙은 링크를 그대로 공유하면,
+친구는 정거장을 거치지 않고 바로 그 우주선에 탑승합니다(정원이 찼거나 방이 사라졌으면 안내 후 정거장으로).
+선실에서는 👏 🔥 🤯 😂 🤔 중 하나를 누르면 모든 승무원 화면의 캐릭터 머리 위에 2.5초 동안 리액션이 떠오릅니다.
+
+### 5. 🖼 항해 요약 PNG 결과 카드
+항해가 끝나면 오늘 나눈 주장과 반박이 한 장의 **항해 요약**으로 정리됩니다. 텍스트로 복사하거나,
+Canvas로 그린 **PNG 결과 카드**로 저장해 자랑할 수 있습니다(모바일은 공유 시트 우선).
+6분 토론의 결과물이 손에 남습니다.
+
+<details>
+<summary><b>그 밖에 챙긴 것들</b></summary>
+
+- 🛡 **안전장치** — 주장·답글 3초 쿨타임, 이모지 1.5초 쿨타임(넘으면 `429`), 한/영 비속어 마스킹, 방장만 다른 승무원 내보내기
+- 🚀 **첫 방문 가이드** — 처음 온 사람에게 정거장에서 10초 조작 안내
+- 🎭 **이름마다 다른 픽셀 캐릭터** — 이름에서 뽑은 머리색·피부 조합으로 2등신 도트 승무원이 만들어집니다
+- 📱 **모바일 대응** — 세로 화면에서는 선실과 대화 패널이 위아래로 분리
+
+</details>
+
+## 🕹 이렇게 즐겨요
+
+1. **입장** — [space-agora.onrender.com](https://space-agora.onrender.com) 에 접속해 승무원 이름을 정합니다.
+2. **탑승** — 정거장에서 BAY 하나를 골라 올라타거나, **⚡ AI랑 바로 체험**으로 바로 출항합니다.
+3. **토론** — 모닥불 앞에서 주제가 나오면 스포트라이트 차례에 주장을 올리고, 남의 주장에는 공감이나 반박으로 답합니다. 6분이 지나면 "한 번 더 논쟁할까?" 투표.
+4. **기록** — 항해가 끝나면 결과 카드를 PNG로 저장해 공유합니다.
+
+## 🚀 실행 방법
 
 ```bash
-cd space-agora-web
-python -m venv .venv && source .venv/bin/activate
+git clone https://github.com/a75034467-ux/space-agora.git
+cd space-agora
+
+python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 
 # 개발용
@@ -47,43 +98,75 @@ PORT=5000 python app.py
 PORT=5000 gunicorn app:app --bind 0.0.0.0:$PORT --workers 1 --threads 4
 ```
 
-`http://localhost:5000/` 접속 → 닉네임 입력 → 정거장 입장.
+`http://localhost:5000/` → 닉네임 입력 → 정거장 입장. DB 파일은 첫 실행 때 자동으로 만들어집니다.
 
-## 점검 (로컬 테스트)
+### 점검 스크립트
 
 ```bash
-python tests/smoke_test.py                      # python app.py 로 기동해 점검
-SERVER=gunicorn python tests/smoke_test.py      # 배포와 같은 gunicorn 명령으로 점검
+python tests/smoke_test.py                        # 임시 포트에 앱을 띄워 전 흐름을 HTTP로 점검
+SERVER=gunicorn python tests/smoke_test.py        # 배포와 같은 gunicorn 명령으로 점검
 TEST_PORT=5090 DATA_DIR=/tmp/agora-test python tests/smoke_test.py
 ```
 
-임시 포트에 앱을 띄워 `GET /` · `GET /api/health` 와, 서로 다른 접속자 두 명의
-로비 입장 → 방 생성 → 입장 → 출항 → 주제 정하기 → 주장/반박 흐름을 HTTP로 확인하고
-서버를 내립니다. 초대 링크 탑승, 이모지 리액션, 주장 쿨타임, 비속어 마스킹,
-방장 강퇴, AI랑 바로 체험까지 함께 점검합니다. 테스트 DB는 `DATA_DIR`(기본 `/tmp`)에만 만들어집니다.
+두 명의 접속자가 로비 입장 → 방 생성 → 입장 → 출항 → 주제 정하기 → 주장/반박까지,
+초대 링크 탑승·이모지 리액션·쿨타임·비속어 마스킹·방장 강퇴·AI 바로 체험을 함께 확인하고 서버를 내립니다.
 
-## 환경변수
+## 🧱 기술 스택
+
+| 층 | 선택 | 이유 |
+| --- | --- | --- |
+| 서버 | **Python 3 + Flask** | `/`는 `index.html` 한 장, 나머지는 `/api/*` JSON. 파일 하나로 끝나는 단순함 |
+| 상태 | **SQLite** | 로비·방·주장·반응을 DB 파일 하나에. 무료 호스팅에서도 디스크 없이 동작 |
+| 화면 | **Vanilla JS + Canvas** | 정거장·선실 픽셀을 런타임에 직접 그림. 프레임워크 0, 외부 CDN 0 |
+| 서빙 | **Gunicorn** (workers 1 + threads 4) | SQLite 파일 잠금을 피하려고 워커는 하나, 스레드로 동시성 |
+| 배포 | **Render** 블루프린트(`render.yaml`) | 저장소 연결만으로 Web Service 생성 |
+
+## 📁 프로젝트 구조
+
+```
+space-agora/
+├── app.py              # Flask 서버 — /api/* 와 픽셀 캐릭터·장면 데이터
+├── index.html          # 화면 전체(HTML·CSS·JS 한 파일), Canvas 렌더링
+├── requirements.txt    # flask, gunicorn
+├── Procfile            # gunicorn 실행 명령
+├── render.yaml         # Render 블루프린트
+├── tests/smoke_test.py # 앱을 띄워 전 흐름을 HTTP로 점검
+└── docs/               # README용 배너·스크린샷
+```
+
+## 🔌 API 한눈에
+
+| 메서드 | 경로 | 하는 일 |
+| --- | --- | --- |
+| `GET` | `/api/health` | 상태 확인 (`{ok, now, rooms}`) |
+| `GET` | `/api/load` | 현재 정거장·내 방 상태 한 번에 받기 |
+| `POST` | `/api/lobby/enter` · `/api/lobby/move` | 정거장 입장 · 캐릭터 이동 |
+| `POST` | `/api/ships` · `/api/quick` | 방 만들기 · AI 2명과 바로 출항 |
+| `POST` | `/api/board` · `/api/start` | 탑승 · 항해 시작 |
+| `GET` | `/api/room` | 선실 상태 폴링 |
+| `POST` | `/api/claim` · `/api/reply` · `/api/react` | 주장 · 공감/반박 · 이모지 리액션 |
+| `POST` | `/api/emote` · `/api/kick` | 머리 위 리액션 · 방장 내보내기 |
+| `POST` | `/api/pick` · `/api/vote` · `/api/end` | 주제 정하기 · 투표 · 항해 종료(요약) |
+
+모든 요청은 `X-User` 헤더로 승무원을 구분합니다. 브라우저는 `localStorage`에 만든
+`web_<uuid>` ID를 자동으로 실어 보내므로, 같은 브라우저면 새로고침해도 같은 승무원입니다.
+
+## ⚙️ 환경변수
 
 | 이름 | 기본값 | 설명 |
 | --- | --- | --- |
 | `PORT` | `5000` | `python app.py`로 띄울 때의 포트 |
 | `DATA_DIR` | `/tmp/space-agora-data` | SQLite `agora.db`가 만들어질 폴더. 없으면 자동 생성 |
 
-## Render 배포
+> Render 무료 티어는 앱 디렉터리가 읽기 전용이라 `DATA_DIR=/tmp/space-agora-data`를 씁니다.
+> `/tmp`는 재배포·재시작 때 비워지므로 항해 기록은 임시로만 남습니다. 오래 보관하려면
+> Render 디스크(유료)를 붙이고 `DATA_DIR`을 그 마운트 경로로 바꾸세요.
 
-1. 이 폴더를 GitHub 저장소에 올립니다. (다른 저장소의 하위 폴더로 둘 때는 Render에서
-   **Root Directory** 를 `space-agora-web`으로 지정하고, `render.yaml`이 저장소 루트에서 보이도록
-   두거나 수동 Web Service로 만드세요.)
-2. Render 대시보드 → **New** → **Blueprint** 를 고르고 저장소를 연결하면 `render.yaml`대로
-   서비스가 만들어집니다. (수동으로 만들 때는 **New → Web Service**, Runtime `Python`,
-   Build `pip install -r requirements.txt`,
-   Start `gunicorn app:app --bind 0.0.0.0:$PORT --workers 1 --threads 4`.)
-3. 첫 배포가 끝나면 `https://<서비스이름>.onrender.com` 에서 열립니다.
+## ☕ 만든 사람
 
-### 알아 둘 점
+**대나무슬리퍼** ([@a75034467-ux](https://github.com/a75034467-ux)) 가 만들고 굴리는 사이드 프로젝트입니다.
+버그 제보나 아이디어는 [Issues](https://github.com/a75034467-ux/space-agora/issues)로 남겨 주세요.
 
-- **SQLite라서 workers 1 + threads 4**로 돌립니다. 여러 워커가 같은 파일에 쓰면 잠금 오류가 납니다.
-- Render 무료 티어는 앱 디렉터리가 읽기 전용이라 `DATA_DIR=/tmp/space-agora-data`를 씁니다.
-  `/tmp`는 재배포·재시작 때 비워지므로 항해 기록은 임시로만 남습니다. 오래 보관하려면
-  Render 디스크(유료)를 붙이고 `DATA_DIR`을 그 마운트 경로로 바꾸세요.
-- 무료 인스턴스는 15분간 요청이 없으면 잠들고, 다음 접속 때 다시 깨어납니다(첫 응답이 느립니다).
+<p align="center">
+  <a href="https://space-agora.onrender.com"><b>▶ 6분만 시간 내서, 별빛 아래서 토론하고 오세요</b></a>
+</p>
