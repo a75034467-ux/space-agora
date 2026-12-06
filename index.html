@@ -1235,9 +1235,10 @@
   var SKINS = ["#f6d3ae","#eec39a","#e9bc92","#f9dcbd","#e0ae86","#f3cba6"];
 
   function paletteFor(name, seed){
-    var h = (typeof seed === "number") ? seed : hash(name || "guest");
+    var h = ((typeof seed === "number") ? Math.floor(Math.abs(seed)) : hash(name || "guest")) >>> 0;
     var i = h % HAIRS.length;
-    return { hair: HAIRS[i], hairDark: HAIRD[i], skin: SKINS[(h >> 3) % SKINS.length] };
+    var j = (h >>> 3) % SKINS.length;
+    return { hair: HAIRS[i], hairDark: HAIRD[i], skin: SKINS[j] };
   }
 
   /* =====================================================================
@@ -2102,6 +2103,8 @@
   }
 
   function mixHex(a, b, f){
+    if (!a || typeof a !== "string" || a[0] !== "#") a = "#f6d3ae";
+    if (!b || typeof b !== "string" || b[0] !== "#") b = "#ffffff";
     var pa = parseInt(a.slice(1), 16), pb = parseInt(b.slice(1), 16);
     var r = Math.round(((pa >> 16) & 255) + (((pb >> 16) & 255) - ((pa >> 16) & 255)) * f);
     var g = Math.round(((pa >> 8) & 255) + (((pb >> 8) & 255) - ((pa >> 8) & 255)) * f);
