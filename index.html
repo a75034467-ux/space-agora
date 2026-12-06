@@ -2128,9 +2128,59 @@
      (안드로이드 크롬 일부 기기에서 보조 캔버스 생성/drawImage 가 실패하면
       캐릭터가 통째로 사라지던 문제를 없애기 위한 경로다.) */
   var DRAW_ERR_LOGGED = 0;
+  var LAST_DRAW_ERR = "";
   function reportDrawError(err){
+    try { LAST_DRAW_ERR = (err && (err.name + ": " + err.message)) || String(err); } catch (e) {}
     if (DRAW_ERR_LOGGED++) return;
     try { if (window.console && console.warn) console.warn("[agora] character draw error:", err); } catch (e) {}
+  }
+
+  /* ?diag=1 로 열면 화면 아래에 렌더 진단값이 나온다 (문제 재현용, 평소엔 꺼져 있음) */
+  var DIAG_ON = false;
+  var diagEl = null, diagProbe = "";
+  function diagCanvasProbe(){
+    try {
+      var a = document.createElement("canvas");
+      a.width = 8; a.height = 8;
+      var ca = a.getContext("2d");
+      if (!ca) return "getContext=null";
+      ca.fillStyle = "#fff"; ca.fillRect(0, 0, 8, 8);
+      var b = document.createElement("canvas");
+      b.width = 8; b.height = 8;
+      var cb = b.getContext("2d");
+      if (!cb) return "getContext2=null";
+      cb.drawImage(a, 0, 0);
+      var d = cb.getImageData(0, 0, 1, 1).data;
+      return d[3] > 0 ? "blit=ok" : "blit=EMPTY";
+    } catch (e) { return "blit=ERR " + (e && e.name); }
+  }
+  function diagStart(){
+    try {
+      diagProbe = diagCanvasProbe();
+      diagEl = document.createElement("div");
+      diagEl.style.cssText = "position:fixed;left:6px;bottom:6px;z-index:99;max-width:96vw;" +
+        "background:rgba(0,0,0,.82);color:#9ff;font:10px/1.35 monospace;padding:6px 8px;" +
+        "border-radius:8px;pointer-events:none;white-space:pre-wrap";
+      document.body.appendChild(diagEl);
+      setInterval(diagUpdate, 1000);
+      diagUpdate();
+    } catch (e) {}
+  }
+  function diagUpdate(){
+    if (!diagEl) return;
+    try {
+      var inRoom = !$("room").classList.contains("hidden");
+      diagEl.textContent = [
+        "dpr " + window.devicePixelRatio + " · view " + view.w + "x" + view.h,
+        "world " + CV.width + "x" + CV.height + " · room " + (inRoom ? "y" : "n"),
+        "player " + Math.round(player.x) + "," + Math.round(player.y) +
+          " · cam " + Math.round(cam.x) + "," + Math.round(cam.y),
+        "SM " + SM.w + "x" + SM.h + " cw" + SM.cw.toFixed(1) + " k" + SM.k.toFixed(2),
+        "cabin " + C.w + "x" + C.h + " · sprites " + Object.keys(SPR_CACHE).length,
+        diagProbe,
+        "err " + DRAW_ERR_LOGGED + " " + (LAST_DRAW_ERR || "-")
+      ].join("\n");
+    } catch (e) {}
   }
 
   function spriteCells(pal, opts, dir, frame){
@@ -4737,6 +4787,10 @@
     setupJoystick();
     bindRoom();
     resize();
+    try {
+      DIAG_ON = /(?:^|[?&])diag=1(?:&|$)/.test((window.location && window.location.search) || "");
+      if (DIAG_ON) diagStart();
+    } catch (e) {}
     $("btn-quick").addEventListener("click", quickTry);
     $("guide-try").addEventListener("click", function(){ markGuideSeen(); hideGuide(); quickTry(); });
     $("guide-ok").addEventListener("click", function(){ markGuideSeen(); hideGuide(); });
