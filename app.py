@@ -1949,7 +1949,7 @@ MOVE_SETS = {
 # --- 이어받기(직전 흐름) ---------------------------------------------------
 
 FLOW_HOOKS = (
-    ("neutral", "{pq}라고 {pn:이} 하셨지. 지금 {qq}와 부딪히는 지점은 {k}일세."),
+    ("neutral", "{pq}라고 {pn:이} 말했지. 지금 {qq}와 부딪히는 지점은 {k}일세."),
     ("neutral", "{pn:은} {pq}라고 했고 {n:은} {qq}라고 했네. 두 말 사이에 {k:이} 있네."),
     ("neutral", "아까 {pn:의} {pq:가} 아직 남아 있네. {qq}와 나란히 놓으니 {k:가} 보이네."),
 )
@@ -2057,19 +2057,23 @@ def _context_slots(ctx):
         slots["n"] = nick + ("님" if human else "")
     prev = ctx.get("prev") or []
     replies = ctx.get("replies") or []
+    me = (ctx.get("self") or "").strip()
     source = None
-    # 같은 사람이 앞서 한 말을 '다른 사람 말'처럼 인용하지 않는다
+    # 같은 사람(또는 나)이 앞서 한 말을 '다른 사람 말'처럼 인용하지 않는다
     for p in prev:
-        if (p.get("nick") or "").strip() != nick and (p.get("body") or "").strip():
+        pn_ = (p.get("nick") or "").strip()
+        if pn_ and pn_ != nick and pn_ != me and (p.get("body") or "").strip():
             source = p
             break
     for r in reversed(replies):
-        if (r.get("nick") or "").strip() != nick and (r.get("body") or "").strip():
+        rn_ = (r.get("nick") or "").strip()
+        if rn_ and rn_ != nick and rn_ != me and (r.get("body") or "").strip():
             source = r
             break
     if source and (source.get("body") or "").strip():
         pa = analyze_utterance(source["body"])
-        slots["p"] = (pa["quote"] or pa["core"] or "").replace("‘", "").replace("’", "")
+        slots["p"] = re.sub(r"(라니|라고|라도|라는|라서|라고요|라니깐)$", "",
+                            (pa["quote"] or pa["core"] or "").replace("‘", "").replace("’", ""))
         pn = (source.get("nick") or "").strip()
         if pn:
             slots["pn"] = pn + ("" if source.get("is_ai") else "님")
@@ -3881,10 +3885,11 @@ def schedule_claim_replies(conn, room, claim_id, claim_body, now,
     else:
         count = 1
     used = recent_ai_lines(conn, room["id"])
-    ctx = dialog_context(conn, room, claim_id, claim_body, target_nick,
-                         target_is_ai, now)
+    base_ctx = dialog_context(conn, room, claim_id, claim_body, target_nick,
+                              target_is_ai, now)
     delay = random.uniform(4.5, 8.0)
     for persona in personas[:count]:
+        ctx = dict(base_ctx, self=PERSONAS[persona]["name"])
         kind = forced_kind or ("agree" if random.random() < AGREE_BIAS.get(persona, 0.5) else "disagree")
         line = compose_claim_reply(room, persona, kind, claim_body, used, ctx)
         if not line:
@@ -3917,7 +3922,8 @@ def schedule_ai_claim(conn, room, now, delay=3.5, exclude=None):
         # 자유 주제(또는 재사용) — 이번 라운드 주제와 인물 성격으로 새로 짓는다.
         order = sorted(personas, key=lambda p: last_spoke_claim(conn, room["id"], p))
         for candidate in order[:2]:
-            body = compose_claim_line(room, candidate, spoken | recent, ctx)
+            body = compose_claim_line(room, candidate, spoken | recent,
+                                      dict(ctx, self=PERSONAS[candidate]["name"]))
             if body:
                 persona = candidate
                 break
