@@ -56,9 +56,11 @@
 6분이 짧아서 말이 길어지면 자연스럽게 핵심만 남습니다.
 
 ### 3. 🏛 AI 철학자 소크라테스 · 플라톤 · 니체의 실시간 반응
-세 명의 AI 승무원이 각자의 성격대로 끼어듭니다. 소크라테스는 되묻고, 플라톤은 이상을 세우고,
-니체는 정면으로 반박합니다. 주제와 방금 오간 말을 읽고 반응하기 때문에, 혼자 들어와도
-토론이 비지 않습니다. 배에 아무도 없으면 **⚡ AI랑 바로 체험** 버튼 한 번으로 AI 2명과 즉시 출항할 수 있습니다.
+세 명의 AI 승무원이 각자의 성격대로 끼어듭니다. 소크라테스는 전제를 되묻고, 플라톤은 개인사를 원칙으로
+끌어올리고, 니체는 누구의 기준인지·무엇을 포기하는지 정면으로 묻습니다. 방금 올라온 주장에서
+**핵심 구절과 근거를 그대로 인용**해(“‘감정이 없으니까’ — 그 근거에서 한 가지만 묻겠네”) 받아치고,
+아까 다른 승무원이 한 말과 부딪히는 지점까지 짚습니다. 같은 문장을 돌려쓰지 않고, 주제를 벗어난 말은
+주제로 되돌립니다. 배에 아무도 없으면 **⚡ AI랑 바로 체험** 버튼 한 번으로 AI 2명과 즉시 출항할 수 있습니다.
 
 ### 4. 🔗 `?room=코드` 초대 링크 & 👏 이모지 리액션
 `https://space-agora.onrender.com/?room=ABC123` 처럼 방 코드가 붙은 링크를 그대로 공유하면,
@@ -123,6 +125,8 @@ SERVER=gunicorn python tests/smoke_test.py        # 배포와 같은 gunicorn �
 TEST_PORT=5090 DATA_DIR=/tmp/agora-test python tests/smoke_test.py
 python tests/mobile_view_test.py                  # 390×844 화면에서 긴 주제 줄바꿈·주장/공감 반복 점검(Playwright)
 python tests/feedback2_test.py                    # 타이핑 중 새 주장·이동 롤백·항해 미션/등급·AI 정원 점검(Playwright)
+python tests/dialog_quality_test.py               # AI 응답 품질 — 사람 말 인용·근거 받아치기·인물별 차이·반복 없음
+python tests/live_dialog_probe.py                 # 실제 방에서 AI 응답을 눈으로 확인 (BASE_URL로 라이브도 가능)
 ```
 
 두 명의 접속자가 로비 입장 → 방 생성 → 입장 → 출항 → 주제 정하기 → 주장/반박까지,
@@ -150,6 +154,7 @@ space-agora/
 ├── Procfile            # gunicorn 실행 명령
 ├── render.yaml         # Render 블루프린트
 ├── tests/smoke_test.py # 앱을 띄워 전 흐름을 HTTP로 점검
+├── tests/dialog_quality_test.py # AI 맥락 대화 품질 점검(서버 없이)
 ├── tests/mobile_view_test.py # 390×844 모바일 화면 점검(Playwright)
 └── docs/               # README용 배너·스크린샷
 ```

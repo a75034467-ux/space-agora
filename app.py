@@ -1337,6 +1337,919 @@ def _one_sentence(text):
     return parts[0] if parts else (text or "")
 
 
+# ---------------------------------------------------------------------------
+# 맥락 대화 엔진
+#   사람 말을 뜯어(조사·어미 정리 → 핵심 구절·근거·입장 추출) 그 말에 실제로 답한다.
+#   소크라테스는 전제를, 플라톤은 원칙을, 니체는 이해관계와 선택을 묻는다.
+#   고정 문구를 붙이지 않고, 방금 누가 어떤 말을 했는지까지 이어받는다.
+# ---------------------------------------------------------------------------
+
+_SENT_END = ".?!。？！~…,"
+_CONNECT_TAIL = ("니까", "어서", "아서", "해서", "라서", "는데", "지만", "면서",
+                 "거든", "잖아", "며")
+_QUESTION_TAIL = ("까", "까요", "냐", "니", "나요", "가요", "죠", "을까", "ㄹ까",
+                  "인가", "인가요", "일까", "일까요")
+_PRONOUNS = ("나는", "내가", "저는", "제가", "우리는", "우리가", "나도", "저도",
+             "내 생각은", "내 생각엔")
+_JOSA_LONG = (
+    "에서는", "에게서", "한테서", "으로부터", "로부터", "이랑은", "이라는", "이라고",
+    "이라도", "이란", "이랑", "에게", "한테", "께서", "에서", "보다", "처럼", "만큼",
+    "마저", "조차", "밖에", "부터", "까지", "으로", "로서", "로써", "이나", "든지",
+    "이며", "이고", "이야", "이요", "은", "는", "이", "가", "을", "를", "의", "에",
+    "와", "과", "도", "만", "께", "서", "랑", "나", "로", "야", "요",
+)
+_JOSA_ONLY = ("은", "는", "이", "가", "을", "를", "의", "에", "와", "과", "도",
+              "만", "께", "서", "랑", "나", "로", "요", "부터", "까지", "에서")
+_DANGLING_TAIL = ("수", "것", "거", "줄", "때", "듯", "만큼", "정도", "거야",
+                  "거지", "거예요", "거임", "게", "지", "데")
+
+# 발언에서 뽑아낼 개념 — (표시 이름, 걸리는 낱말)
+CONCEPTS = (
+    ("감정", ("감정", "느낌", "마음", "감동", "슬픔", "기쁨", "화가", "분노", "외롭",
+             "설렘", "무섭", "두렵", "불안", "억울", "서운")),
+    ("돈", ("돈", "월급", "용돈", "부자", "가난", "수입", "소비", "저축", "값", "비싸",
+           "싸게", "벌어", "버는")),
+    ("선택", ("선택", "선택지", "하고 싶", "원하는", "자유", "묶", "구속", "해야만",
+             "어쩔 수 없")),
+    ("AI", ("ai", "인공지능", "기계", "로봇", "알고리즘", "챗봇", "자동")),
+    ("규칙", ("규칙", "법이", "법을", "법은", "법률", "제도", "원칙", "매너",
+             "관습", "사회", "시스템", "정해진")),
+    ("공정", ("공정", "공평", "불공평", "차별", "평등", "부당", "불리")),
+    ("노력", ("노력", "열심", "성실", "꾸준", "땀", "노가다", "악착", "최선")),
+    ("재능", ("재능", "타고난", "천재", "소질")),
+    ("의지", ("의지", "게으", "미루", "결심", "작심", "절제", "자제", "습관", "참을")),
+    ("관계", ("관계", "친구", "가족", "부모", "연애", "사랑", "동료", "사람들",
+             "우정", "연락", "답장", "다툰", "다투", "사과", "화해", "손절",
+             "자존심", "서운", "의리", "먼저 손")),
+    ("행복", ("행복", "즐겁", "만족", "좋은 삶", "웃", "기분")),
+    ("성공", ("성공", "출세", "유명", "1등", "최고", "이기", "승진", "인정")),
+    ("실패", ("실패", "망했", "망한", "망친", "떨어", "포기", "좌절", "틀렸")),
+    ("예술", ("예술", "그림", "작품", "창작", "노래", "소설", "음악", "만들", "그린")),
+    ("이해", ("이해", "안다", "깨닫", "의미", "설명", "아는 것")),
+    ("경험", ("경험", "해봤", "겪", "살아보니", "해보니", "당해")),
+    ("비교", ("비교", "남들", "인스타", "sns", "부러", "눈치", "남보다")),
+    ("몸", ("몸", "건강", "잠이", "잠을", "잠은", "수면", "피곤", "아프",
+            "운동", "아침", "알람", "일어나")),
+    ("공부", ("공부", "시험", "성적", "학교", "대학", "수능", "학원", "숙제")),
+    ("일", ("직장", "알바", "회사", "커리어", "진로", "꿈", "일이", "일은",
+            "일을", "일도")),
+    ("시간", ("시간", "바쁘", "여유", "하루", "밤", "새벽", "늦게")),
+)
+
+# 개념의 반대편/이웃 개념 — “감정이 없다는 것과 감동이 없다는 것은 같은가”에 쓴다.
+CONCEPT_PAIRS = {
+    "감정": ("감동", "표현", "판단", "경험"),
+    "돈": ("선택", "가치", "시간", "행복"),
+    "선택": ("책임", "관계", "돈"),
+    "AI": ("이해", "감정", "노동", "창작"),
+    "규칙": ("자유", "관계", "공정"),
+    "공정": ("결과", "과정", "규칙"),
+    "노력": ("재능", "환경", "운"),
+    "재능": ("노력", "환경", "의지"),
+    "의지": ("습관", "환경", "구조"),
+    "관계": ("의리", "거리", "기대"),
+    "행복": ("성취", "만족", "의미"),
+    "성공": ("행복", "인정", "과정"),
+    "실패": ("배움", "기회", "용기"),
+    "예술": ("감동", "기술", "표현"),
+    "이해": ("암기", "경험", "언어"),
+    "경험": ("기억", "감각", "일반화"),
+    "비교": ("기준", "자존", "욕망"),
+    "몸": ("리듬", "의지", "환경"),
+    "공부": ("성적", "배움", "흥미"),
+    "일": ("소명", "생계", "성취"),
+    "시간": ("돈", "관계", "집중"),
+}
+_GENERIC_OTHER = ("기준", "결과", "과정", "관계", "책임", "선택", "의미", "경험")
+_TINY_LEADS = {"agree": ("그렇군.", "좋네.", "알겠네."),
+               "disagree": ("잠깐.", "글쎄.", "그건 좀 다르네.")}
+_THEME_CONCEPT = {
+    "wake": "몸", "contact": "관계", "love": "관계", "friend": "관계", "family": "관계",
+    "exam": "공부", "art": "예술", "ai": "AI", "compare": "비교", "habit": "의지",
+    "money": "돈", "career": "일", "rest": "의지", "lonely": "관계",
+    "meaning": "행복", "identity": "이해", "courage": "실패",
+}
+
+
+def _norm_text(text):
+    t = (text or "").replace("\u200b", " ").replace("\xa0", " ")
+    t = t.replace("“", "‘").replace("”", "’")
+    return re.sub(r"\s+", " ", t).strip()
+
+
+def _clauses(text):
+    """어절·연결어미·문장부호 단위로 끊는다 — 22자 기계적 자르기의 원인이던 지점."""
+    t = _norm_text(text)
+    if not t:
+        return []
+    out, cur = [], []
+
+    def flush():
+        if cur:
+            s = " ".join(cur).strip(" ,")
+            if s:
+                out.append(s)
+            del cur[:]
+
+    for tok in t.split(" "):
+        if cur:
+            prev = cur[-1]
+            long_enough = len(" ".join(cur)) >= 12
+            if prev[-1:] in _SENT_END or (long_enough and prev.endswith(_CONNECT_TAIL)):
+                flush()
+        cur.append(tok)
+        if tok[-1:] in _SENT_END:
+            flush()
+    flush()
+    return [c for c in out if c.strip(_SENT_END + " ")]
+
+
+def _clause_kind(clause):
+    s = clause.strip()
+    naked = s.rstrip(_SENT_END + " ")
+    if s.endswith("?") or s.endswith("？"):
+        return "question"
+    if naked.endswith(("때문에", "니까", "어서", "아서", "해서", "라서", "거든", "잖아")):
+        return "reason"
+    if naked.endswith(("면", "다면", "라면")):
+        return "condition"
+    if naked.endswith(("지만", "는데", "반면")):
+        return "contrast"
+    if naked.endswith(_QUESTION_TAIL):
+        return "question"
+    return "assert"
+
+
+def _concept_hits(text):
+    low = (text or "").lower()
+    hits = []
+    for name, keys in CONCEPTS:
+        n = 0
+        for key in keys:
+            if key in low:
+                n += 1
+        if n:
+            hits.append((name, n))
+    return hits
+
+
+def _clip(text, limit=38):
+    """어절 경계에서만 자른다. 조사·의존명사만 남는 끊김은 떼어낸다."""
+    t = _norm_text(text).strip(" ,.;:!?~…‘’\"'")
+    if len(t) <= limit:
+        return t
+    words = t.split(" ")
+    out = []
+    for w in words:
+        if out and len(" ".join(out + [w])) > limit:
+            break
+        if not out and len(w) > limit:
+            out.append(w[:limit])      # 띄어쓰기 없는 긴 덩어리는 어절 경계가 없다
+            break
+        out.append(w)
+    while len(out) > 1 and (out[-1] in _JOSA_ONLY or out[-1] in _DANGLING_TAIL):
+        out.pop()
+    return " ".join(out).rstrip(" ,") + "…"
+
+
+def _full_clause(clause, limit=40):
+    s = clause.strip().rstrip(_SENT_END + " ")
+    return s if len(s) <= limit else _clip(s, limit)
+
+
+def _reason_phrase(clause):
+    toks = clause.split(" ")
+    if len(toks) >= 2 and toks[0] in _PRONOUNS and len(" ".join(toks[1:])) >= 6:
+        toks = toks[1:]
+    return _clip(" ".join(toks), 38)
+
+
+def analyze_utterance(text):
+    """사람 발언 → 핵심 구절·근거·입장·개념."""
+    raw = _norm_text(text)
+    clauses = _clauses(raw)
+    kinds = [_clause_kind(c) for c in clauses]
+    best, best_score = "", -99
+    core, reason, reason_clause = "", "", ""
+    for c, k in zip(clauses, kinds):
+        hits = _concept_hits(c)
+        n = len(c.rstrip(_SENT_END + " "))
+        score = 3 * len(hits) + (2 if k in ("assert", "question") else 0)
+        score += 3 if 10 <= n <= 42 else (-2 if n > 55 else (-1 if n < 6 else 0))
+        if k == "reason":
+            score += 1
+            if not reason:
+                reason = _reason_phrase(c)
+                reason_clause = c
+        if k in ("assert", "question", "contrast", "reason") and n >= 6 and score > best_score:
+            best, best_score = c, score
+        if k in ("assert", "question") and (not core or len(c) > len(core)):
+            core = c
+    if not best:
+        best = clauses[0] if clauses else raw
+    if core and len(core) > 46 and len(best) > 10:
+        core = best
+    quote = _full_clause(best, 40) if best else _clip(raw, 34)
+    if not quote:
+        quote = _clip(raw, 34)
+    # 개념 — 근거·핵심 구절에 걸린 것을 우선하고, 같은 점수면 뒤에 나온 낱말을 택한다.
+    low = raw.lower()
+    tally = {}
+    for c, k in zip(clauses, kinds):
+        if reason_clause and c == reason_clause:
+            weight = 4
+        elif c == best:
+            weight = 3
+        elif k == "reason":
+            weight = 2
+        else:
+            weight = 1
+        for name, _n in _concept_hits(c):
+            pos = low.rfind(name.lower())
+            prev = tally.get(name, [0, -1])
+            tally[name] = [prev[0] + weight, max(prev[1], pos)]
+    ranked = sorted(tally.items(), key=lambda kv: (-kv[1][0], -kv[1][1]))
+    negative = any(k in low for k in ("안 ", "못 ", "없", "아니", "않", "못하", "안 되", "싫", "별로", "글쎄", "아닌", "아녜", "아니라"))
+    first_person = bool(re.search(r"(나는|내가|저는|제가|우리|내 생각|나 같으면|나도)", raw))
+    experience = bool(re.search(r"(해봤|겪|살아보니|해보니|당해|경험|어릴 때|예전에|요즘)", raw))
+    conditional = any(k == "condition" for k in kinds)
+    question = raw.rstrip(_SENT_END + " ").endswith(("?", "？")) or (
+        bool(kinds) and kinds[-1] == "question")
+    disagree = any(k in low for k in ("아니", "아닌", "아니다", "싫", "반대", "틀렸",
+                                      "글쎄", "별로", "말이 안", "이해가 안"))
+    agree = any(k in low for k in ("맞아", "맞다", "인정", "동의", "그래", "옳",
+                                   "좋은 생각", "당연"))
+    if question:
+        stance = "question"
+    elif disagree:
+        stance = "disagree"
+    elif agree:
+        stance = "agree"
+    elif experience or first_person:
+        stance = "experience"
+    elif conditional:
+        stance = "conditional"
+    else:
+        stance = "opinion"
+    return {
+        "raw": raw,
+        "clauses": clauses,
+        "kinds": kinds,
+        "quote": quote,
+        "core": _full_clause(core, 40) if core else quote,
+        "reason": reason,
+        "concept": ranked[0][0] if ranked else "",
+        "concepts": [name for name, _ in ranked],
+        "stance": stance,
+        "negative": negative,
+        "first_person": first_person,
+        "experience": experience,
+        "conditional": conditional,
+        "question": question,
+        "length": len(raw),
+        "vague": len(raw) < 24 and not ranked and negative,
+        "thin": not ranked,
+    }
+
+
+# --- 조사 붙이기 -----------------------------------------------------------
+
+def _has_batchim(word):
+    w = (word or "").strip("‘’\"'()[]{} “”")
+    if not w:
+        return False
+    ch = w[-1]
+    if "가" <= ch <= "힣":
+        return (ord(ch) - 0xAC00) % 28 != 0
+    return False
+
+
+def _last_index(word):
+    w = (word or "").strip("‘’\"'()[]{} “”")
+    if not w:
+        return -1
+    ch = w[-1]
+    return (ord(ch) - 0xAC00) % 28 if "가" <= ch <= "힣" else 0
+
+
+def _attach(word, particle):
+    if not particle:
+        return word
+    w = word or ""
+    b = _has_batchim(w)
+    if particle in ("으로", "로"):
+        # ㄹ 받침은 '로'를 쓴다 (물로, 길로)
+        return w + ("로" if (not b or _last_index(w) == 8) else "으로")
+    pair = {
+        "이": "이" if b else "가",
+        "가": "이" if b else "가",
+        "을": "을" if b else "를",
+        "를": "을" if b else "를",
+        "은": "은" if b else "는",
+        "는": "은" if b else "는",
+        "과": "과" if b else "와",
+        "와": "과" if b else "와",
+        "이라는": "이라는" if b else "라는",
+        "라는": "이라는" if b else "라는",
+        "이란": "이란" if b else "란",
+        "란": "이란" if b else "란",
+        "이며": "이며" if b else "며",
+        "며": "이며" if b else "며",
+        "이든": "이든" if b else "든",
+        "든": "이든" if b else "든",
+        "이랑": "이랑" if b else "랑",
+        "랑": "이랑" if b else "랑",
+    }
+    return w + pair.get(particle, particle)
+
+
+_SLOT_RE = re.compile(r"\{([a-z]+?)(q?)(?::([가-힣]+))?\}")
+
+
+def _needs(tpl):
+    return {m.group(1) for m in _SLOT_RE.finditer(tpl)}
+
+
+def _fill(tpl, slots):
+    def rep(m):
+        name, quoted, particle = m.group(1), m.group(2), m.group(3)
+        val = slots.get(name) or ""
+        if quoted:
+            val = "‘" + val.strip("‘’ ") + "’"
+        return _attach(val, particle)
+    return _SLOT_RE.sub(rep, tpl)
+
+
+def _anchor(tpl):
+    """템플릿에서 가장 긴 고정 문구 — 이미 쓴 문장인지 가려내는 지문."""
+    parts = [p for p in _SLOT_RE.split(tpl) if p and len(p) >= 5 and "{" not in p]
+    return max(parts, key=len) if parts else ""
+
+
+def _seen_recently(tpl, bodies):
+    a = _anchor(tpl)
+    return bool(a) and any(a in b for b in bodies if b)
+
+
+def _usable(tpl, slots):
+    return all((slots.get(name) or "").strip() for name in _needs(tpl))
+
+
+def _pick_tt(pool, slots, bodies, tone=None, forbid=()):
+    """(tone, 템플릿)을 고른다 — 최근에 쓴 문장은 뒤로 미룬다."""
+    cands = [(t, tpl) for t, tpl in pool
+             if _usable(tpl, slots) and (tone is None or t in (tone, "neutral"))]
+    if forbid:
+        clean = [c for c in cands if not (set(forbid) & _needs(c[1]))]
+        if not clean:
+            return None
+        cands = clean
+    if not cands:
+        return None
+    if bodies:
+        fresh = [c for c in cands if not _seen_recently(c[1], bodies)]
+        cands = fresh or cands
+    return random.choice(cands)
+
+
+def _pick_template(pool, slots, bodies, tone=None, forbid=()):
+    picked = _pick_tt(pool, slots, bodies, tone=tone, forbid=forbid)
+    return picked[1] if picked else None
+
+
+# --- 말투 뼈대 -------------------------------------------------------------
+# tone: neutral / agree / disagree  (공감·반박 버튼과 말투가 어긋나지 않게)
+
+# 공감/반박 버튼과 말투가 어긋나지 않았는지 확인하는 표시 낱말
+STANCE_MARKS = {
+    "agree": ("동의", "맞네", "맞는", "좋네", "좋은 지적", "방향은", "인정",
+              "나도 같은", "그 말은 옳", "힘이 있네", "그렇군", "알겠네"),
+    "disagree": ("아니", "아닐", "반대", "그렇다고만은", "글쎄", "잠깐", "다만",
+                 "그런데", "아직 없네", "다른 길", "의심", "그림자", "않네",
+                 "단정", "다르네", "자장가"),
+}
+
+LEADS = {
+    "socrates": {
+        "agree": ("동의하네.", "그건 나도 인정하네.", "맞는 말일세."),
+        "disagree": ("잠깐.", "글쎄.", "나는 반대하네.", "그렇게 단정할 수 있나."),
+    },
+    "plato": {
+        "agree": ("방향은 맞네.", "나도 같은 빛을 보네.", "좋은 지적일세."),
+        "disagree": ("아니네.", "그건 그림자일세.", "아름답지만 참은 아닐 수 있네."),
+    },
+    "nietzsche": {
+        "agree": ("좋네.", "그 말은 힘이 있네.", "동의하네."),
+        "disagree": ("아니네.", "그건 자장가일세.", "나는 그렇게 보지 않네."),
+    },
+}
+
+HOOKS = {
+    "socrates": (
+        ("neutral", "그 말에서 {k:이} 먼저 들리네 — {qq}."),
+        ("neutral", "방금 {qq}. 나는 그 안의 {k:에} 걸리네."),
+        ("neutral", "{n:이} {qq}라고 하셨지. 나는 그 말의 전제부터 보겠네."),
+        ("neutral", "한 가지 묻겠네. {qq} — 그 말에서 {k:은} 무엇인가?"),
+        ("agree", "{qq} — 좋네. 그런데 그 문장에는 {o:이} 아직 없네."),
+        ("agree", "그 말은 나도 인정하네. {qq} — 다만 거기서 {o:을} 빼면 문장이 아직 서 있나."),
+        ("disagree", "잠깐. {qq}라니, 그 앞에서 멈추겠네. {k:이} 무엇인지부터 확인해야 하네."),
+        ("disagree", "그 말, 나는 조금 다르게 들었네. {qq}라고 했지? {k:을} 다시 말해보게."),
+        ("neutral", "{rq} — {n:이} 그걸 근거로 드셨으니, 거기서부터 물어보겠네."),
+        ("neutral", "{qq}라고 하셨네. 그 말은 그대로 받아 두겠네."),
+    ),
+    "plato": (
+        ("neutral", "{n:은} {k:을} 보고 있네. {qq} — 그 뒤의 {o:을} 보게."),
+        ("neutral", "그 말은 ‘{t}’의 한 장면일세. {qq} — 장면 뒤의 형상을 보게."),
+        ("neutral", "{n}의 {qq} — 방향은 맞네. 다만 그 끝에 {o:이} 아직 없네."),
+        ("neutral", "그 말은 {k}의 그림자를 붙잡았네. {qq} — 나쁘지 않네."),
+        ("disagree", "{qq}라니. 우리는 늘 {k:을} 원본으로 착각하네."),
+        ("disagree", "그건 {k}의 그림자일세. {qq} — 그림자를 원본으로 삼으면 길을 잃네."),
+        ("agree", "나도 같은 빛을 보네. {qq} — 이제 그 빛이 어디서 오는지 말해보게."),
+        ("neutral", "한 사람의 경험이 {k} 전체를 말할 수 있나. {qq} — 자네는 그 경계에 서 있네."),
+        ("neutral", "{rq}라고 했지. 그 근거는 개인의 사정일세. 그 위의 질서를 보게."),
+        ("neutral", "{qq}. 그 말은 ‘{t}’의 한 장면일세. 장면 뒤의 형상을 보게."),
+    ),
+    "nietzsche": (
+        ("neutral", "{n:이} {qq}라고 할 때, 누가 편해지나."),
+        ("neutral", "그 {k:이라는} 이름표는 누가 붙였나. {qq} — 나는 그것을 의심하네."),
+        ("neutral", "{qq}라고? 그 말이 위로인지 복종인지부터 갈라보게."),
+        ("neutral", "방금 {qq} — 좋네. 그 {k:이라는} 이름표가 어디서 왔는지 나는 묻겠네."),
+        ("neutral", "그 말의 값을 자네가 치를 수 있나. {qq} — 나쁘지 않네."),
+        ("neutral", "{rq} — 자네는 그걸 이유라고 불렀네. 나는 그것을 핑계라고 부르겠네."),
+        ("disagree", "{qq} — 그 말이 우리를 편하게 재우네. 잠든 사이에 무엇을 잃었는지 보게."),
+        ("agree", "{qq} — 좋네. 그렇게 말할 수 있다는 것 자체가 하나의 힘이네."),
+        ("disagree", "{qq} — 남들이 듣고 박수 칠 말일세. 그래서 나는 한 번 의심하네."),
+        ("disagree", "{qq}. 그 {k:이라는} 이름표는 누가 붙였나."),
+    ),
+}
+
+MOVES = {
+    "socrates": {
+        "gap": (
+            "{rq:를} 근거로 드셨는데, {k:이} 없다는 것과 {o:이} 없다는 것은 같은 말인가?",
+            "그 {rq:가} 참이라 해도, 거기서 {o:이} 사라진다는 결론까지 나오나?",
+            "{rq} — 그 근거가 결론을 정하는 유일한 근거인가? 다른 근거는 왜 빠졌나?",
+            "자네는 {rq:에서} 멈췄네. 그다음에 {o:을} 놓으면 결론이 달라지지 않나?",
+            "{rq}와 {qq} 사이에 한 칸이 비어 있네. 그 칸에는 무엇이 들어가나?",
+        ),
+        "premise": (
+            "그 말이 성립하려면 무엇을 먼저 인정해야 하나? 나는 {k:이} 무엇인지부터 확인하고 싶네.",
+            "그 결론을 말하기 전에, 우리가 {k:을} 같은 뜻으로 쓰고 있는지부터 확인해야 하네.",
+            "그 문장이 서려면 {o:은} 이미 정해져 있어야 하네. 그건 누가 정했나?",
+            "{qq} — 그 말의 전제를 한 겹만 벗겨보게. 그러고도 남는 것이 무엇인가?",
+        ),
+        "definition": (
+            "{k}와 {o:을} 가르는 선은 어디에 있나? 그 선을 자네가 그어본 적 있나?",
+            "우리가 {k}라고 부르는 것과 {o}라고 부르는 것, 둘을 같은 자리에 놓아도 되나?",
+            "{k:을} 한 문장으로 정의해 보게. 그 정의 안에 {o:이} 들어가나?",
+        ),
+        "reverse": (
+            "반대의 경우를 한 번 보게. {o:이} 오히려 {k:을} 만드는 일도 있지 않나?",
+            "만약 자네 말이 틀렸다면 세상은 어떻게 달라지나? 그 장면을 그려볼 수 있나?",
+            "그 주장의 반대편에 서서 한 번 말해보게. 그러면 어디가 약한지 보일 걸세.",
+        ),
+        "condition": (
+            "{rq:는} 조건이 붙은 말 아닌가. 그 조건이 빠진 경우에도 같은 결론이 서나?",
+            "자네가 말한 경우 말고, 조건이 다른 경우는 어떻게 되나? 그 경계는 누가 정하나?",
+        ),
+        "experience": (
+            "그 경험 하나로 {k} 전체를 말할 수 있나? 자네가 아직 겪지 않은 경우는 어디에 두나?",
+            "자네가 겪은 그 일은 {k}의 전부인가, 아니면 자네가 만난 한 조각인가?",
+        ),
+        "question": (
+            "그 질문에 답하기 전에 하나만 묻지. 자네는 그걸 느낌으로 아나, 판단으로 아나?",
+            "내 답은 ‘그렇다고만은 못 하네’일세. 그 이유를 자네가 먼저 말해보겠나?",
+            "좋은 질문이네. 그런데 ‘{k:이} 문제다’를 이미 깔고 묻는 건 아닌가?",
+            "그렇게 물을 때 자네가 이미 정해 둔 답은 무엇인가? 나는 그 답부터 듣고 싶네.",
+            "물음을 거꾸로 돌려보세. {k:이} 정말로 문제라면, 무엇이 달라져야 하나?",
+        ),
+        "deepen": (
+            "그렇다면 거기서 한 걸음 더 가서 {o:은} 어디서 오는지까지 가보세.",
+            "다만 그 결론을 모든 사람에게 똑같이 밀어도 되나?",
+            "그런데 {k:이} 사람마다 다르다면, 자네 결론도 사람마다 달라져야 하지 않나?",
+        ),
+        "pullback": (
+            "그 이야기를 ‘{t}’에 붙여 보세. {qq:가} 그 주제에서 무엇을 뜻하는지 말해보게.",
+            "잠깐, 우리는 {tq:를} 이야기하고 있네. {qq:를} 그 주제 안에 놓으면 어디에 닿나?",
+        ),
+        "vague": (
+            "{qq} — 그 ‘아니다’가 어디를 가리키는지 먼저 말해보게. 무엇이 아닌가?",
+            "{qq}라니. 그 말이 판단인가 느낌인가부터 갈라보게. 둘은 다른 길일세.",
+        ),
+        "thin": (
+            "{qq:를} ‘{t}’에 붙여 보게. 이 주제에서 그 말은 무엇을 뜻하나?",
+            "우리는 {tq:를} 이야기하고 있네. {qq:가} 어디서 그 주제와 만나는지 말해보게.",
+        ),
+    },
+    "plato": {
+        "gap": (
+            "{rq} — 그 근거는 결과일세. 결과를 낳은 형식이 무엇인지 보게.",
+            "{rq:에서} {o:으로} 바로 건너뛰었네. 그 사이에 있는 것이 이 문제의 핵심일세.",
+            "자네는 {k:을} 재고 있네. 그런데 그 자가 {o:을} 재지는 못하네.",
+        ),
+        "structure": (
+            "그건 개인의 문제가 아니라 구조의 문제일세. 우리가 {k:을} 어떻게 값 매기느냐가 먼저 정해져 있네.",
+            "{qq} — 한 사람의 선택처럼 보이지만, 그 아래에 {k:을} 요구하는 질서가 있네.",
+            "{o:은} 개인이 만드는 것이 아니라 관계가 만드는 것일세. 자네가 선 자리가 그 형식을 정하네.",
+        ),
+        "origin": (
+            "{o:은} 원본이고 {k:은} 그 그림자일세. 그림자를 원본으로 삼으면 아무리 정교해도 길을 잃네.",
+            "{qq} — 그 판단의 기준이 어디서 왔는지 보게. 기준이 없으면 결론도 그림자일 뿐일세.",
+        ),
+        "whole": (
+            "우리는 잘린 장면을 보고 전체를 말하네. {qq:도} 그 장면 하나에서 나온 결론 아닌가.",
+            "{k}와 {o:은} 대립이 아니라 한 형상의 앞뒤일 수 있네. 자네는 어느 쪽 빛을 보고 있나.",
+        ),
+        "long": (
+            "한 사람의 경험으로는 안 되네. {k}의 형상은 사람이 바뀌어도 남는 것일세.",
+            "{qq:는} 지금의 자네 눈에 비친 것일세. 조금 물러나서 그 전체를 보게.",
+        ),
+        "question": (
+            "그 질문은 답을 정하지 않고 묻고 있네. 좋은 출발일세. 다만 ‘무엇이 좋은 삶인가’로 돌아오면 {k:은} 어디에 서 있나.",
+            "{qq} — 그 물음은 결국 ‘무엇이 좋은 삶인가’의 다른 이름일세. 그 기준부터 세워보게.",
+            "묻는 방식이 이미 답의 절반을 정했네. {k:을} 문제라고 부르는 순간, 우리는 그 뒤의 형식을 놓치네.",
+        ),
+        "deepen": (
+            "다만 {qq:에서} 멈추면 원본에 닿지 못하네. 한 겹 더 들어가 {o:을} 보게.",
+            "그 말이 참이라면, 그것이 {k}의 본질이라는 것까지 나아가야 하네.",
+        ),
+        "pullback": (
+            "그 장면을 ‘{t}’의 형상 안에 놓고 보게. {qq:는} 그 안에서 무엇의 그림자인가.",
+            "우리가 {tq:를} 이야기하고 있네. {qq:가} 그 주제와 만나는 지점은 어디인가.",
+        ),
+        "vague": (
+            "{qq} — 그 말은 판단인가 느낌인가. 그 둘은 다른 길일세.",
+            "{qq}라니. 무엇이 아닌지 말하기 전에, 무엇이 참인지부터 세워보게.",
+        ),
+        "thin": (
+            "그 말을 ‘{t}’의 형상 안에 놓고 보게. {qq:는} 그 안에서 무엇의 그림자인가.",
+            "우리가 {tq:를} 이야기하고 있네. {qq:가} 그 주제와 이어지지 않는다면, 왜 이어지지 않는지 말해보게.",
+        ),
+    },
+    "nietzsche": {
+        "interest": (
+            "그 말로 누가 편해지나? {k:을} 그렇게 부르는 쪽이 얻는 게 무엇인지 보게.",
+            "{qq} — 그 결론이 유리한 사람은 누구인가. 손해 보는 쪽은 말할 자리가 있었나.",
+            "{k:을} 그렇게 부르는 순간 누가 이기나. 그 승리를 자네 몫으로 가져올 셈인가.",
+        ),
+        "rule": (
+            "{k:은} 누가 정한 기준인가. 그 기준을 의심하지 않는 것이 가장 조용한 복종일세.",
+            "{rq} — 그 규칙은 어디서 왔나. 하늘에서 떨어졌나, 아니면 누군가 필요해서 만들었나.",
+        ),
+        "cost": (
+            "그렇게 정하면 자네가 포기하는 것은 무엇인가. {o:을} 버리고 얻는 게 그만한가.",
+            "그 결론을 택하면 자네 하루에서 무엇이 사라지나. 그 값을 계산해 본 적 있나.",
+        ),
+        "choice": (
+            "좋네, 그건 자네 선택일세. 다만 그 선택의 값을 자네가 치를 각오인가?",
+            "{qq} — 남이 정해준 답을 고르는 것도 선택일세. 그 선택이 자네 것을 만들어 주나?",
+        ),
+        "herd": (
+            "남들이 {k}라고 부르니까 자네도 그렇게 부르는 건 아닌가. 한 번 반대로 말해보게.",
+            "{qq} — 그 말을 아무도 의심하지 않네. 의심하지 않는 자리에 진실이 숨는 법일세.",
+        ),
+        "strength": (
+            "그 말이 위로라면 아직 자네 것이 아니네. 자네 것이 되려면 먼저 무거워야 하네.",
+            "{qq} — 그 말을 자네 삶에서 견딜 수 있나. 말과 삶이 다르면 그건 취미일세.",
+        ),
+        "question": (
+            "그 질문에 남의 답을 빌려오지 말게. 자네가 감당할 수 있는 답을 고르게.",
+            "{qq} — 그 물음 앞에서 자네가 두려워하는 것부터 말해보게. 답은 그 뒤에 있네.",
+            "그렇게 묻는 자네는 이미 답을 하나 들고 있네. 그 답을 말할 용기가 있나?",
+        ),
+        "deepen": (
+            "그런데 그 결론을 자네 삶에 밀어 넣을 각오는 있나? 말만 앞서면 남의 것이네.",
+            "그렇다면 {o:도} 자네가 골라야 하네. 남이 준 목록에서 고르지 말고.",
+        ),
+        "pullback": (
+            "‘{t}’ 이야기를 하다가 옆길로 냈네. 그렇다면 {qq:가} {tq:와} 어디서 부딪히는지 말해보게.",
+            "우리는 {tq:를} 하고 있네. {qq:가} 그 주제에서 누구의 편에 서는지 말해보게.",
+        ),
+        "vague": (
+            "{qq} — 좋네, 그 거부감은 어디서 오나. 그게 자네 기준일세.",
+            "{qq}라니. 그 말이 어디서 왔는지 자네도 모르는 게 아닌가. 한 번 캐보게.",
+        ),
+        "thin": (
+            "우리는 {tq:를} 하고 있네. {qq:가} 그 주제에서 누구의 편에 서는지 말해보게.",
+            "{tq:를} 이야기하다 옆길로 냈네. 돌아오게. 아니면 그 옆길이 왜 끌리는지 말해보게.",
+        ),
+    },
+}
+
+MOVE_SETS = {
+    "socrates": ("gap", "premise", "definition", "reverse", "condition",
+                 "experience", "question", "deepen", "pullback", "vague"),
+    "plato": ("gap", "structure", "origin", "whole", "long", "question",
+              "deepen", "pullback", "vague"),
+    "nietzsche": ("interest", "rule", "cost", "choice", "herd", "strength",
+                  "question", "deepen", "pullback", "vague"),
+}
+
+# --- 이어받기(직전 흐름) ---------------------------------------------------
+
+FLOW_HOOKS = (
+    ("neutral", "{pq}라고 {pn:이} 하셨지. 지금 {qq}와 부딪히는 지점은 {k}일세."),
+    ("neutral", "{pn:은} {pq}라고 했고 {n:은} {qq}라고 했네. 두 말 사이에 {k:이} 있네."),
+    ("neutral", "아까 {pn:의} {pq:가} 아직 남아 있네. {qq}와 나란히 놓으니 {k:가} 보이네."),
+)
+
+FLOW_MOVES = {
+    "socrates": (
+        "두 사람이 같은 낱말 {k:을} 다르게 쓰고 있지는 않나? 하나씩 정의해 보게.",
+        "{pq}와 {qq} 중 하나가 틀렸다면, 어느 쪽이 어디서 어긋났나?",
+    ),
+    "plato": (
+        "{pq}와 {qq:는} 서로 다른 그림자를 가리키고 있네. 원본은 하나일세.",
+        "두 사람의 말이 갈리는 곳이 바로 이 문제의 형식일세. 그 형식을 보게.",
+    ),
+    "nietzsche": (
+        "{pq}를 말한 쪽과 {qq}를 말한 쪽, 어느 쪽이 편해지나. 그걸 보게.",
+        "두 사람이 싸우는 동안 누가 구경하고 있나. 그 구경꾼이 이 판의 주인일세.",
+    ),
+}
+
+REPLY_HOOKS = (
+    ("neutral", "{pq}라고 {pn:이} 답했네. 그 답에도 한 가지 걸리네."),
+    ("neutral", "방금 {pn:이} {pq}라고 했지. 나는 거기서 {o:에서} 멈추겠네."),
+)
+
+CLOSERS = {
+    "socrates": ("{pn:은} 이 말에 어떻게 답하겠나?",),
+    "plato": ("{pn:은} 어느 쪽 빛을 보고 있나?",),
+    "nietzsche": ("{pn:은} 그 값을 치를 셈인가?",),
+}
+
+# --- AI 승무원이 스스로 올리는 주장 ----------------------------------------
+
+CLAIM_HOOKS = {
+    "socrates": (
+        ("neutral", "‘{t}’ — 나는 {k}부터 묻겠네. 답보다 전제가 먼저일세."),
+        ("neutral", "‘{t}’. 다들 결론을 말할 때 나는 질문을 하나 더 얹겠네. {k:은} 무엇인가?"),
+        ("neutral", "‘{t}’ — 여기서 {o:과} {k} 중 어느 쪽이 먼저인지 묻고 싶네."),
+    ),
+    "plato": (
+        ("neutral", "‘{t}’ — 우리가 보고 있는 것은 사건이 아니라 그 그림자일세. {k:은} 그 뒤에 있네."),
+        ("neutral", "‘{t}’. 이 이야기의 겉면보다 {k:을} 낳은 형식을 보게."),
+        ("neutral", "‘{t}’ — 결국 ‘무엇이 좋은 삶인가’로 돌아오네. {k:은} 그 안에서 어디에 서 있나."),
+    ),
+    "nietzsche": (
+        ("neutral", "‘{t}’ — 이 이야기에서 나는 {k:을} 누구의 기준으로 재는지부터 보게."),
+        ("neutral", "‘{t}’ — 그렇게 말하는 순간, 우리는 이미 누군가의 규칙을 들고 있네."),
+        ("neutral", "‘{t}’. 남들이 뭐라 하든 이 문제는 자네가 스스로 정할 몫일세."),
+    ),
+}
+
+CLAIM_PICK_HOOKS = {
+    "socrates": (
+        ("neutral", "{qq}라고 {n:이} 하셨지. 그 말을 듣고 나는 {k:을} 묻겠네."),
+        ("neutral", "{n:의} {qq} — 좋네. 그런데 그 안의 {k:은} 어디서 왔나."),
+    ),
+    "plato": (
+        ("neutral", "{qq}라고 {n:이} 하셨네. 그 말은 {k}의 한 장면일세. 나는 그 뒤의 형상을 보네."),
+        ("neutral", "{qq} — {n:의} 말에서 {o:과} {k:가} 뒤섞여 있네. 나는 둘을 갈라 보겠네."),
+    ),
+    "nietzsche": (
+        ("neutral", "{qq}라고 {n:이} 하셨지. 나는 그 말이 누구를 편하게 하는지 보네."),
+        ("neutral", "{qq} — {n:은} 그렇게 말했네. 나는 그 {k:라는} 이름표를 의심하네."),
+    ),
+}
+
+CLAIM_MOVES = {
+    "socrates": (
+        "나는 {o:이} {k}보다 먼저라고 보네. 그 순서를 바꾸면 결론도 달라지네.",
+        "내 물음은 하나일세. {k:이} 없다는 것을 우리는 무엇으로 확인할 수 있나?",
+        "그 답을 모든 사람에게 똑같이 적용해도 되나? 나는 그 보편함이 궁금하네.",
+    ),
+    "plato": (
+        "나는 {o:을} 원본으로, {k:을} 그림자로 보네. 그림자만 세면 원본을 놓치네.",
+        "좋은 삶의 형식이 먼저 정해지지 않으면 {k:도} 흔들리네. 나는 그 형식부터 세우겠네.",
+        "{k:은} 개인의 문제가 아니라 우리가 함께 세운 질서의 문제일세.",
+    ),
+    "nietzsche": (
+        "나는 {k:라는} 말이 필요해서 만들어진 것이라 보네. 그 필요가 누구의 것인지가 문제일세.",
+        "{o:을} 얻으려면 {k:을} 버려야 할 수도 있네. 그 값을 치를 사람이 누구인가.",
+        "나는 위로가 아니라 힘을 말하네. {k:을} 견딜 사람만이 그것을 가질 수 있네.",
+    ),
+}
+
+
+# --- 조립 ------------------------------------------------------------------
+
+def _topic_slots(room, ctx=None):
+    focus = (ctx or {}).get("topic") or topic_focus(room)
+    title = focus.get("title") or "이 이야기"
+    t = title if len(title) <= 26 else phrase(title, 24)
+    low = (title + " " + (focus.get("question") or "")).lower()
+    topic_concepts = []
+    for name, keys in CONCEPTS:
+        if any(_has_key(low, k) for k in keys):
+            topic_concepts.append(name)
+    return focus, t, topic_concepts
+
+
+def _context_slots(ctx):
+    ctx = ctx or {}
+    nick = (ctx.get("nick") or "").strip()
+    human = bool(nick) and not ctx.get("nick_is_ai")
+    slots = {}
+    if nick:
+        slots["n"] = nick + ("님" if human else "")
+    prev = ctx.get("prev") or []
+    replies = ctx.get("replies") or []
+    source = None
+    # 같은 사람이 앞서 한 말을 '다른 사람 말'처럼 인용하지 않는다
+    for p in prev:
+        if (p.get("nick") or "").strip() != nick and (p.get("body") or "").strip():
+            source = p
+            break
+    for r in reversed(replies):
+        if (r.get("nick") or "").strip() != nick and (r.get("body") or "").strip():
+            source = r
+            break
+    if source and (source.get("body") or "").strip():
+        pa = analyze_utterance(source["body"])
+        slots["p"] = (pa["quote"] or pa["core"] or "").replace("‘", "").replace("’", "")
+        pn = (source.get("nick") or "").strip()
+        if pn:
+            slots["pn"] = pn + ("" if source.get("is_ai") else "님")
+    return slots
+
+
+def _move_types(persona, kind, analysis, off_topic):
+    """입장·근거·주제 이탈 여부에 따라 쓸 수 있는 논점을 고른다."""
+    order = []
+    if analysis.get("vague"):
+        order += ["vague"] * 6
+    elif analysis.get("thin"):
+        order += ["thin"] * 6
+    if off_topic:
+        order += ["pullback"] * 4
+    if analysis["stance"] == "question":
+        order += ["question"] * 3
+    if kind == "agree":
+        order += ["deepen"] * 4
+    else:
+        if analysis["reason"]:
+            order += ["gap"] * 3
+        if analysis["stance"] == "experience":
+            order += ["experience"] * 2
+        if analysis["conditional"]:
+            order += ["condition"] * 2
+        order += ["premise", "definition", "reverse", "interest", "cost",
+                  "rule", "structure", "origin", "herd", "choice", "strength",
+                  "whole", "long"]
+    order += ["premise", "gap", "deepen", "definition", "interest", "structure"]
+    have = set(MOVES[persona])
+    picked = []
+    for t in order:
+        if t in have and t not in picked:
+            picked.append(t)
+    return picked
+
+
+def build_reply(room, persona, kind, target, ctx=None, avoid=None):
+    """사람(또는 다른 승무원)의 말에 실제로 답하는 한 줄."""
+    avoid = set(avoid or ())
+    ctx = ctx if isinstance(ctx, dict) else {}
+    persona = persona if persona in MOVES else "socrates"
+    kind = "agree" if kind == "agree" else "disagree"
+    target = target or ""
+    a = analyze_utterance(target)
+    focus, t_slot, topic_concepts = _topic_slots(room, ctx)
+    concept = a["concept"] or (topic_concepts[0] if topic_concepts else "")
+    if not concept:
+        concept = _THEME_CONCEPT.get(detect_theme((t_slot, 4), (target, 3)), "")
+    pool = CONCEPT_PAIRS.get(concept) or _GENERIC_OTHER
+    others = [x for x in pool if x != concept] or list(_GENERIC_OTHER)
+    slots = {
+        "q": a["quote"] or _clip(target, 26),
+        "r": a["reason"],
+        "k": concept or "그 문제",
+        "o": random.choice(others),
+        "t": t_slot,
+    }
+    slots.update(_context_slots(ctx))
+    # 주제와 동떨어진 말이면 주제로 되돌린다
+    off_topic = bool(a["concepts"]) and bool(topic_concepts) and not (
+        set(a["concepts"]) & set(topic_concepts)) and a["length"] >= 8
+
+    bodies = [b for b in avoid if b]
+    lead = _pick_template([(kind, x) for x in LEADS[persona][kind]], slots, ())
+    thin = bool(a.get("vague") or a.get("thin"))
+    hook_sel = None
+    if not thin:
+        # 직전에 누가 한 말이 있으면 그 말부터 받는다 (같은 말 반복은 피한다)
+        if slots.get("p") and slots.get("pn"):
+            if ctx.get("replies") and random.random() < 0.6:
+                hook_sel = _pick_tt(REPLY_HOOKS, slots, bodies)
+            elif random.random() < 0.7:
+                hook_sel = _pick_tt(FLOW_HOOKS, slots, bodies)
+        if hook_sel is None:
+            hook_sel = _pick_tt(HOOKS[persona], slots, bodies, tone=kind)
+    hook_tone, hook = hook_sel if hook_sel else ("neutral", None)
+    move_types = _move_types(persona, kind, a, off_topic)
+    used_by_hook = _needs(hook) if hook else set()
+    forbid_slots = (used_by_hook & {"q", "r"})
+    if slots.get("q") and slots.get("q") == slots.get("r"):
+        # 인용 구절과 근거 구절이 같으면 한 문장에서 두 번 인용하지 않는다
+        forbid_slots = {"q", "r"} if forbid_slots else set()
+    move, fallback = None, None
+    for mtype in move_types[:5]:
+        pool = [("neutral", x) for x in MOVES[persona][mtype]]
+        if "k" not in used_by_hook:
+            # 훅이 개념을 말하지 않았으면 논점이 개념을 붙잡게 한다
+            with_k = [t for t in pool if "k" in _needs(t[1])]
+            pool = with_k or pool
+        cand = _pick_template(pool, slots, bodies, forbid=forbid_slots)
+        if not cand:
+            continue
+        if fallback is None:
+            fallback = cand
+        if "k" in used_by_hook or "k" in _needs(cand):
+            move = cand
+            break
+    move = move or fallback
+    if not move:
+        for mtype in move_types[:3]:
+            move = _pick_template([("neutral", x) for x in MOVES[persona][mtype]],
+                                  slots, bodies)
+            if move:
+                break
+    if not move:
+        return ""
+    parts = []
+    hook_txt = _fill(hook, slots).strip() if hook else ""
+    move_txt = _fill(move, slots).strip()
+    body = (hook_txt + " " + move_txt).strip()
+    # 공감/반박 버튼과 말투가 어긋나지 않게 — 입장 표시가 없으면 한 마디만 앞에 붙인다
+    marks = STANCE_MARKS
+    lead_txt = ""
+    thin = bool(a.get("vague") or a.get("thin"))
+    if thin:
+        lead_txt = random.choice(_TINY_LEADS[kind])
+    if not thin:
+        has_mark = any(m in body for m in marks[kind])
+        if not has_mark:
+            lead_txt = _fill(lead, slots).strip() if lead else ""
+        elif lead and random.random() < 0.6:
+            cand = _fill(lead, slots).strip()
+            head = cand.split(" ")[0].strip(".")
+            if head not in body:
+                lead_txt = cand
+    line = " ".join(p for p in (lead_txt, body) if p)
+    if lead_txt and line.count(lead_txt.strip()) > 1:
+        line = line.replace(lead_txt + " ", "", 1)
+    if len(line) > 250:
+        # 너무 길면 앞말 → 인용 → 논점 순으로 줄인다
+        line = " ".join(x for x in (hook_txt, move_txt) if x).strip() or line
+    if len(line) > 250 and hook_txt:
+        line = " ".join(x for x in (_one_sentence(hook_txt), move_txt) if x).strip()
+    if len(line) > 260:
+        line = " ".join(x for x in (hook_txt, _one_sentence(move_txt)) if x).strip()
+    # 마지막으로 다른 승무원에게 말을 건네 티키타카를 잇는다
+    if (slots.get("pn") and "?" not in line and random.random() < 0.28):
+        closer = _pick_template([("neutral", x) for x in CLOSERS[persona]],
+                                slots, bodies)
+        if closer:
+            line = line + " " + _fill(closer, slots).strip()
+    return line
+
+
+def build_claim(room, persona, ctx=None, avoid=None):
+    """AI 승무원이 스스로 올리는 주장 — 이번 주제와 방의 흐름을 붙잡고."""
+    avoid = set(avoid or ())
+    ctx = ctx if isinstance(ctx, dict) else {}
+    persona = persona if persona in CLAIM_HOOKS else "socrates"
+    focus, t_slot, topic_concepts = _topic_slots(room, ctx)
+    concept = topic_concepts[0] if topic_concepts else ""
+    if not concept:
+        concept = _THEME_CONCEPT.get(detect_theme((t_slot, 4)), "") or "그 문제"
+    others = [x for x in (CONCEPT_PAIRS.get(concept) or _GENERIC_OTHER) if x != concept]
+    slots = {"t": t_slot, "k": concept, "o": random.choice(others or list(_GENERIC_OTHER))}
+    slots.update(_context_slots(ctx))
+    bodies = [b for b in avoid if b]
+    human = None
+    for p in (ctx.get("prev") or []):
+        if not p.get("is_ai") and (p.get("body") or "").strip():
+            human = p
+            break
+    hook = None
+    if human and (human.get("nick") or "").strip():
+        ha = analyze_utterance(human["body"])
+        slots["q"] = (ha["quote"] or ha["core"]).replace("‘", "").replace("’", "")
+        slots["n"] = (human["nick"] if human.get("is_ai")
+                      else human["nick"] + "님")
+        hook = _pick_template(CLAIM_PICK_HOOKS[persona], slots, bodies)
+    if not hook:
+        hook = _pick_template(CLAIM_HOOKS[persona], slots, bodies)
+    if not hook:
+        return ""
+    move = _pick_template([("neutral", x) for x in CLAIM_MOVES[persona]], slots, bodies)
+    line = " ".join(x for x in (_fill(hook, slots).strip(),
+                                _fill(move, slots).strip() if move else "") if x)
+    return line
+
+
 def _pick_head(heads, avoid):
     """오프너도 돌려 쓴다 — 같은 사람이 같은 문장으로 계속 시작하지 않게."""
     fresh = [h for h in heads if not any(h in a for a in avoid if a)]
@@ -1360,9 +2273,13 @@ def _compose(prefixes, pools, avoid):
     return (head.rstrip() + " " + tail.strip()).strip() if head and tail else None
 
 
-def compose_claim_line(room, persona, avoid=None):
-    """AI 승무원이 스스로 올리는 주장 — 주제 제목·질문을 붙잡고 인물의 목소리로."""
+def compose_claim_line(room, persona, avoid=None, ctx=None):
+    """AI 승무원이 스스로 올리는 주장 — 주제와 방의 흐름을 붙잡고 인물의 목소리로."""
     avoid = avoid or set()
+    line = build_claim(room, persona, ctx, avoid)
+    if line:
+        return line
+    # 안전망 — 엔진이 문장을 만들지 못했을 때만 예전 자료를 쓴다.
     persona = persona if persona in CLAIM_OPEN else "socrates"
     focus = topic_focus(room)
     theme = detect_theme((focus["title"], 4), (focus["question"], 2))
@@ -1372,11 +2289,15 @@ def compose_claim_line(room, persona, avoid=None):
     return _compose(opens, pools, avoid)
 
 
-def compose_reply_line(room, persona, kind, claim_body, avoid=None):
-    """올라온 주장에 다는 공감/반박 — 상대 말을 인용하고 주제 안에서 답한다."""
+def compose_reply_line(room, persona, kind, claim_body, avoid=None, ctx=None):
+    """올라온 주장에 다는 공감/반박 — 상대가 실제로 한 말을 뜯어 답한다."""
     avoid = avoid or set()
-    persona = persona if persona in REPLY_FRAMES else "socrates"
     kind = "agree" if kind == "agree" else "disagree"
+    line = build_reply(room, persona, kind, claim_body, ctx, avoid)
+    if line:
+        return line
+    # 안전망 — 엔진이 문장을 만들지 못했을 때만 예전 자료를 쓴다.
+    persona = persona if persona in REPLY_FRAMES else "socrates"
     focus = topic_focus(room)
     claim_body = claim_body or ""
     theme = detect_theme((focus["title"], 4), (claim_body, 3), (focus["question"], 2))
@@ -1384,22 +2305,20 @@ def compose_reply_line(room, persona, kind, claim_body, avoid=None):
     frames = [f.replace("{c}", echo).replace("{t}", focus["t"])
               for f in REPLY_FRAMES[persona][kind]]
     pools = stance_pools(room, persona, theme, claim_body + " " + focus["title"])
-    line = _compose(frames, pools, avoid)
-    if line and len(line) > 205:
+    fallback = _compose(frames, pools, avoid)
+    if fallback and len(fallback) > 205:
         short = [[_one_sentence(s) for s in pool] for pool in pools]
-        line = _compose(frames, short, avoid) or line
-    if line and persona == "socrates" and kind == "disagree" and "?" not in line:
-        line += " 그렇게 보는 근거는 무엇인가?"
-    return line
+        fallback = _compose(frames, short, avoid) or fallback
+    return fallback
 
 
-def compose_line(room, persona, body, used):
+def compose_line(room, persona, body, used, ctx=None):
     """(레거시 채팅) 사용자 발언에 AI 승무원이 주제에 맞춰 한 줄 반응한다."""
     kind = "agree" if random.random() < (AGREE_BIAS.get(persona, 0.5)) else "disagree"
-    line = compose_reply_line(room, persona, kind, body, used)
+    line = compose_reply_line(room, persona, kind, body, used, ctx)
     if line:
         return line
-    return compose_claim_line(room, persona, used)
+    return compose_claim_line(room, persona, used, ctx)
 
 
 # ---------------------------------------------------------------------------
@@ -2793,7 +3712,8 @@ def schedule_openings(conn, room, personas, now):
             line = TOPIC_AI[room["topic_id"]]["open"].get(persona)
         if not line:
             # 자유 주제 — 이 주제의 제목·질문을 붙잡고 인물 목소리로 연다.
-            line = compose_claim_line(room, persona, used)
+            line = compose_claim_line(room, persona, used,
+                                      {"topic": topic_focus(room)})
         if not line:
             continue
         add_message(conn, room, bot_user(persona), p["name"], "사유", line,
@@ -2814,7 +3734,8 @@ def schedule_replies(conn, room, personas, user_msg, now):
     delay = random.uniform(4.0, 7.5)
     for persona in picked:
         p = PERSONAS[persona]
-        line = compose_line(room, persona, user_msg["body"], used)
+        line = compose_line(room, persona, user_msg["body"], used, {
+            "topic": topic_focus(room), "nick": user_msg["nickname"]})
         if not line:
             continue
         tag = "반론" if any(k in line for k in ("아닐세", "아니네", "아닌가", "그러나", "반대하네", "틀렸")) else "사유"
@@ -2880,9 +3801,47 @@ def last_spoke_claim(conn, room_id, persona):
     return row[0] or 0
 
 
-def compose_claim_reply(room, persona, kind, claim_body, used):
-    """주제 + 상대 주장 + 인물 성격을 함께 반영한 공감/반박 한 줄."""
-    line = compose_reply_line(room, persona, kind, claim_body, used)
+def dialog_context(conn, room, claim_id=None, target_body="", target_nick="",
+                  target_is_ai=False, now=None):
+    """이 방에서 방금 누가 무슨 말을 했는지 — 엔진이 이어받을 흐름.
+
+    prev   : 이 주장 앞에 올라온 주장들 (최근 것부터, 사람 발언 포함)
+    replies: 이 주장에 이미 공개된 답글들 (지금 답할 대상은 뺀다)
+    """
+    now = now or time.time()
+    rno = int(room["round_no"] or 0)
+    prev, replies = [], []
+    if claim_id:
+        for r in conn.execute(
+            """SELECT nickname, body, is_ai FROM claims
+               WHERE room_id=? AND round_no=? AND id<? AND visible_at<=?
+               ORDER BY id DESC LIMIT 4""",
+            (room["id"], rno, claim_id, now),
+        ).fetchall():
+            prev.append({"nick": r["nickname"], "body": r["body"],
+                         "is_ai": bool(r["is_ai"])})
+        for r in conn.execute(
+            """SELECT nickname, body, is_ai, kind FROM claim_replies
+               WHERE claim_id=? AND visible_at<=? ORDER BY id DESC LIMIT 4""",
+            (claim_id, now),
+        ).fetchall():
+            if target_body and r["body"].strip() == target_body.strip():
+                continue          # 지금 답할 그 답글은 흐름에서 뺀다
+            replies.append({"nick": r["nickname"], "body": r["body"],
+                            "is_ai": bool(r["is_ai"]), "kind": r["kind"]})
+    return {
+        "nick": target_nick or "",
+        "nick_is_ai": bool(target_is_ai),
+        "prev": prev,
+        "replies": replies,
+        "topic": topic_focus(room),
+        "round": rno,
+    }
+
+
+def compose_claim_reply(room, persona, kind, claim_body, used, ctx=None):
+    """주제 + 상대 주장 + 방의 흐름을 함께 반영한 공감/반박 한 줄."""
+    line = compose_reply_line(room, persona, kind, claim_body, used, ctx)
     if line:
         return line
     # 마지막 안전망 — 그래도 주제는 잃지 않게
@@ -2903,7 +3862,8 @@ def bot_personas(conn, room_id):
 
 
 def schedule_claim_replies(conn, room, claim_id, claim_body, now,
-                           exclude_persona=None, forced_kind=None, force=False):
+                           exclude_persona=None, forced_kind=None, force=False,
+                           target_nick="", target_is_ai=False):
     """올라온 주장에 AI 승무원 1~2명이 공감/반박 한 줄을 단다 (지연 공개)."""
     personas = [p for p in bot_personas(conn, room["id"]) if p != exclude_persona]
     if not personas:
@@ -2918,10 +3878,12 @@ def schedule_claim_replies(conn, room, claim_id, claim_body, now,
     else:
         count = 1
     used = recent_ai_lines(conn, room["id"])
+    ctx = dialog_context(conn, room, claim_id, claim_body, target_nick,
+                         target_is_ai, now)
     delay = random.uniform(4.5, 8.0)
     for persona in personas[:count]:
         kind = forced_kind or ("agree" if random.random() < AGREE_BIAS.get(persona, 0.5) else "disagree")
-        line = compose_claim_reply(room, persona, kind, claim_body, used)
+        line = compose_claim_reply(room, persona, kind, claim_body, used, ctx)
         if not line:
             continue
         add_claim_reply(conn, claim_id, room, bot_user(persona), PERSONAS[persona]["name"],
@@ -2938,6 +3900,7 @@ def schedule_ai_claim(conn, room, now, delay=3.5, exclude=None):
         return None
     recent = recent_claim_bodies(conn, room["id"])
     spoken = recent_ai_lines(conn, room["id"])
+    ctx = dialog_context(conn, room, now=now)
     # 6개 철학 주제는 이미 주제에 맞는 주장이 준비돼 있다 — 아직 안 쓴 것부터.
     bank = []
     if room["topic_id"] in AI_CLAIMS:
@@ -2951,7 +3914,7 @@ def schedule_ai_claim(conn, room, now, delay=3.5, exclude=None):
         # 자유 주제(또는 재사용) — 이번 라운드 주제와 인물 성격으로 새로 짓는다.
         order = sorted(personas, key=lambda p: last_spoke_claim(conn, room["id"], p))
         for candidate in order[:2]:
-            body = compose_claim_line(room, candidate, spoken | recent)
+            body = compose_claim_line(room, candidate, spoken | recent, ctx)
             if body:
                 persona = candidate
                 break
@@ -2966,7 +3929,8 @@ def schedule_ai_claim(conn, room, now, delay=3.5, exclude=None):
     )
     # 자기가 올린 주장에도 다른 승무원이 한 줄 답한다
     schedule_claim_replies(conn, room, cid, body, now + delay,
-                           exclude_persona=persona, force=True)
+                           exclude_persona=persona, force=True,
+                           target_nick=PERSONAS[persona]["name"], target_is_ai=True)
     return cid
 
 
@@ -3580,7 +4544,8 @@ def claim_new():
         if left:
             return json_error("주장을 너무 빨리 올렸어요 — %d초 뒤에 다시 올려 주세요." % left, 429)
         cid = add_claim(conn, room, uid, me["nickname"], body, now)
-        schedule_claim_replies(conn, room, cid, body, now)
+        schedule_claim_replies(conn, room, cid, body, now,
+                               target_nick=me["nickname"])
         return jsonify(ok=True, claim_id=cid,
                        **room_payload(conn, fetch_room(conn, room["id"]), uid, now))
 
@@ -3626,7 +4591,7 @@ def claim_reply_new():
         if random.random() < 0.5:
             schedule_claim_replies(conn, room, claim_id, body, now,
                                    forced_kind=("disagree" if kind == "agree" else "agree"),
-                                   force=True)
+                                   force=True, target_nick=me["nickname"])
         return jsonify(ok=True, reply_id=rid, claim_id=claim_id,
                        **room_payload(conn, fetch_room(conn, room["id"]), uid, now))
 

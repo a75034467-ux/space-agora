@@ -13,6 +13,7 @@ AI랑 바로 체험 흐름까지 함께 점검한다. 주장·공감·반박에 
 """
 import json
 import os
+import re
 import subprocess
 import sys
 import time
@@ -25,6 +26,9 @@ DATA_DIR = os.environ.get("DATA_DIR")  # None이면 앱 기본값(/tmp/space-ago
 BASE = "http://127.0.0.1:%d" % PORT
 
 failures = []
+# 말줄임표로 끝난 인용이 조사·의존명사만 남기고 끊기지 않았는지 보는 목록
+EMPTY_TAILS = ("은", "는", "이", "가", "을", "를", "의", "에", "와", "과", "도",
+               "만", "서", "로", "수", "것", "거", "줄", "때", "듯", "게", "지")
 
 
 def call(method, path, user=None, body=None, expect=200):
@@ -176,6 +180,45 @@ try:
     mine_a = [c.get("mine") is not None for c in [a_claims.get("current") or {}]]
     if not any(c.get("is_me") for c in [a_claims.get("current") or {}, *(a_claims.get("timeline") or [])]):
         failures.append("A의 주장이 is_me로 표시되지 않음")
+
+    print("== AI 맥락 응답 — 사람 말을 실제로 인용하는가")
+    time.sleep(3.2)          # 주장 쿨타임
+    ai_body = "AI는 감정이 없으니까 사람이 그린 그림이랑 같다고 볼 수 없어. 결국 감동은 사람이 만든 거 아닐까?"
+    _, pclaim, _ = call("POST", "/api/claim", ua, {"body": ai_body})
+    ai_cid = (((pclaim or {}).get("stage") or {}).get("current") or {}).get("id")
+    if not ai_cid:
+        failures.append("맥락 응답용 주장 등록 실패: %s" % pclaim)
+    ai_replies = []
+    deadline = time.time() + 26
+    while time.time() < deadline:
+        _, pr, _ = call("GET", "/api/room", ua)
+        cur_now = ((pr or {}).get("stage") or {}).get("current") or {}
+        if cur_now.get("id") == ai_cid:
+            ai_replies = [r for r in (cur_now.get("replies") or []) if r.get("is_ai")]
+        if ai_replies:
+            break
+        time.sleep(1.0)
+    print("  AI 답글 %d개: %s" % (len(ai_replies), [r.get("nickname") for r in ai_replies]))
+    for r in ai_replies:
+        print("   -", r.get("persona"), "/", r.get("kind"), ":", r.get("body"))
+    if not ai_replies:
+        failures.append("AI 승무원이 주장에 공감/반박을 달지 않음")
+    else:
+        quoted = False
+        for r in ai_replies:
+            for frag in re.findall(r"‘([^’]{2,})’", r.get("body") or ""):
+                if frag.replace("…", "") and frag.replace("…", "") in ai_body:
+                    quoted = True
+        if not quoted:
+            failures.append("AI 답글이 사람 발언을 인용하지 않음: %s" %
+                            [r.get("body") for r in ai_replies])
+        if len({r.get("body") for r in ai_replies}) != len(ai_replies):
+            failures.append("같은 주장에 같은 AI 문장이 중복: %s" %
+                            [r.get("body") for r in ai_replies])
+        for r in ai_replies:
+            for frag in re.findall(r"‘([^’]+)…’", r.get("body") or ""):
+                if frag.split(" ")[-1] in EMPTY_TAILS:
+                    failures.append("말줄임표가 어절 중간에서 끊김: %r" % frag)
 
     print("== X-User 분리 확인")
     _, pc, _ = call("GET", "/api/room", "web_cccc-3333")
