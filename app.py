@@ -4762,7 +4762,9 @@ def leave():
 def health():
     with tx() as conn:
         rooms = conn.execute("SELECT COUNT(*) FROM rooms").fetchone()[0]
-    return jsonify(ok=True, rooms=rooms, now=time.time())
+    # 어느 커밋이 배포됐는지 — Render가 넣어주는 환경변수 (로컬은 빈 값)
+    build = (os.environ.get("RENDER_GIT_COMMIT") or "")[:7]
+    return jsonify(ok=True, rooms=rooms, build=build, now=time.time())
 
 
 if __name__ == "__main__":
