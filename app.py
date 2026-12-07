@@ -1507,7 +1507,8 @@ def _clip(text, limit=38):
             out.append(w[:limit])      # 띄어쓰기 없는 긴 덩어리는 어절 경계가 없다
             break
         out.append(w)
-    while len(out) > 1 and (out[-1] in _JOSA_ONLY or out[-1] in _DANGLING_TAIL):
+    while len(out) > 1 and (out[-1] in _JOSA_ONLY or out[-1] in _DANGLING_TAIL
+                            or out[-1].endswith("의")):
         out.pop()
     return " ".join(out).rstrip(" ,") + "…"
 
