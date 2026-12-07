@@ -4590,8 +4590,8 @@ def claim_reply_new():
         if left:
             return json_error("공감·반박을 너무 빨리 올렸어요 — %d초 뒤에 다시 남겨 주세요." % left, 429)
         rid = add_claim_reply(conn, claim_id, room, uid, me["nickname"], kind, body, now)
-        # 가끔 AI가 내 의견에 반응한다
-        if random.random() < 0.5:
+        # AI가 내 공감·반박에 되받아친다 (티키타카)
+        if random.random() < 0.75:
             schedule_claim_replies(conn, room, claim_id, body, now,
                                    forced_kind=("disagree" if kind == "agree" else "agree"),
                                    force=True, target_nick=me["nickname"])
