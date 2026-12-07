@@ -1723,7 +1723,8 @@ def _pick_template(pool, slots, bodies, tone=None, forbid=()):
 # 공감/반박 버튼과 말투가 어긋나지 않았는지 확인하는 표시 낱말
 STANCE_MARKS = {
     "agree": ("동의", "맞네", "맞는", "좋네", "좋은 지적", "방향은", "인정",
-              "나도 같은", "그 말은 옳", "힘이 있네", "그렇군", "알겠네"),
+              "나도 같은", "그 말은 옳", "힘이 있네", "그렇군", "알겠네",
+              "나도 보네"),
     "disagree": ("아니", "아닐", "반대", "그렇다고만은", "글쎄", "잠깐", "다만",
                  "그런데", "아직 없네", "다른 길", "의심", "그림자", "않네",
                  "단정", "다르네", "자장가"),
@@ -1736,10 +1737,10 @@ LEADS = {
     },
     "plato": {
         "agree": ("방향은 맞네.", "나도 같은 빛을 보네.", "좋은 지적일세."),
-        "disagree": ("아니네.", "그건 그림자일세.", "아름답지만 참은 아닐 수 있네."),
+        "disagree": ("그렇게 보지는 않네.", "그건 그림자일세.", "아름답지만 참은 아닐 수 있네."),
     },
     "nietzsche": {
-        "agree": ("좋네.", "그 말은 힘이 있네.", "동의하네."),
+        "agree": ("좋네.", "그 말은 힘이 있네.", "그건 나도 보네."),
         "disagree": ("아니네.", "그건 자장가일세.", "나는 그렇게 보지 않네."),
     },
 }
@@ -2150,8 +2151,9 @@ def build_reply(room, persona, kind, target, ctx=None, avoid=None):
     move_types = _move_types(persona, kind, a, off_topic)
     used_by_hook = _needs(hook) if hook else set()
     forbid_slots = (used_by_hook & {"q", "r"})
-    if slots.get("q") and slots.get("q") == slots.get("r"):
-        # 인용 구절과 근거 구절이 같으면 한 문장에서 두 번 인용하지 않는다
+    q_val, r_val = slots.get("q") or "", slots.get("r") or ""
+    if q_val and r_val and (q_val == r_val or r_val in q_val or q_val in r_val):
+        # 인용 구절과 근거 구절이 겹치면 한 문장에서 두 번 인용하지 않는다
         forbid_slots = {"q", "r"} if forbid_slots else set()
     move, fallback = None, None
     for mtype in move_types[:5]:
@@ -2194,7 +2196,8 @@ def build_reply(room, persona, kind, target, ctx=None, avoid=None):
         elif lead and random.random() < 0.6:
             cand = _fill(lead, slots).strip()
             head = cand.split(" ")[0].strip(".")
-            if head not in body:
+            tail = cand.split(" ")[-1].strip(".")
+            if head not in body and tail not in body:
                 lead_txt = cand
     line = " ".join(p for p in (lead_txt, body) if p)
     if lead_txt and line.count(lead_txt.strip()) > 1:
