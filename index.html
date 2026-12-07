@@ -164,6 +164,8 @@
 
   /* 시트 */
   .scrim{position:absolute;inset:0;z-index:8;background:rgba(2,4,12,.62);backdrop-filter:blur(2px)}
+  /* 주장을 타이핑하는 동안에는 배경을 흐리지 않는다 — 올라온 주장을 또렷이 읽을 수 있게 */
+  .scrim.soft{background:rgba(2,4,12,.28);backdrop-filter:none;-webkit-backdrop-filter:none}
   .sheet{position:absolute;z-index:9;left:0;right:0;bottom:0;max-height:82vh;display:flex;flex-direction:column;
     background:linear-gradient(180deg,rgba(16,23,48,.98),rgba(8,12,28,.99));
     border-top:1px solid rgba(127,215,255,.26);border-radius:22px 22px 0 0;
@@ -220,6 +222,77 @@
   .btn:active{transform:scale(.99)}
   .fine{margin:0;font-size:11px;line-height:1.6;color:#7d8bb4}
   .err{margin:0;font-size:11.5px;color:#ffb3c1}
+
+  /* 주장 시트 안의 ‘지금 무대’ — 타이핑 중에도 새 주장을 바로 읽고 답한다 */
+  .claim-live{border:1px solid rgba(255,214,140,.32);border-radius:14px;padding:9px 11px;
+    background:linear-gradient(160deg,rgba(48,36,14,.55),rgba(10,16,30,.92));
+    display:flex;flex-direction:column;gap:5px;transition:box-shadow .25s ease,border-color .25s ease}
+  .claim-live.flash{border-color:rgba(255,224,150,.9);box-shadow:0 0 0 2px rgba(255,214,140,.28),0 0 26px rgba(255,190,90,.35)}
+  .claim-live .cl-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .claim-live .cl-new{font-size:10px;font-weight:800;letter-spacing:.04em;color:#0a1020;
+    background:linear-gradient(135deg,#ffe3a3,#ffb86b);border-radius:999px;padding:2px 8px}
+  .claim-live .cl-body{margin:0;font-family:"Hahmlet",serif;font-size:13.5px;line-height:1.5;
+    color:#fff6e8;word-break:keep-all;max-height:5.2em;overflow-y:auto}
+  .claim-live .cl-body.empty{font-family:'Pretendard',sans-serif;font-size:11.5px;color:#9fb0d4}
+  .claim-live .cl-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;
+    font-size:10.5px;color:#cfd9f2}
+  .claim-live .cl-who{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .claim-live .cl-cnt{flex:0 0 auto;font-family:'Galmuri11',monospace;color:#dbe9ff}
+  .claim-live .cl-actions{display:flex;gap:6px;margin-top:2px}
+  .claim-live .cl-btn{flex:1 1 auto;border-radius:10px;padding:7px 6px;font-size:11.5px;font-weight:700;
+    cursor:pointer;border:1px solid var(--line-strong);background:rgba(24,35,68,.75);color:#dbe7ff}
+  .claim-live .cl-btn.agree{border-color:rgba(126,240,198,.45);color:#c9ffe9}
+  .claim-live .cl-btn.dis{border-color:rgba(255,143,163,.45);color:#ffd6dd}
+  .claim-live .cl-btn:disabled{opacity:.4;cursor:not-allowed}
+
+  /* 항해 미션 카드 */
+  .mission-card{border:1px solid rgba(126,240,198,.26);border-radius:16px;padding:9px 12px;
+    background:linear-gradient(160deg,rgba(10,34,34,.55),rgba(10,16,30,.92));
+    display:flex;flex-direction:column;gap:7px}
+  .mission-card .mc-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .mission-card .mc-stage{font-family:'Galmuri11',monospace;font-size:9.5px;letter-spacing:.05em;
+    color:#bff7e2;border:1px solid rgba(126,240,198,.35);border-radius:999px;padding:2px 8px;white-space:nowrap}
+  .mc-track{display:flex;align-items:center;gap:5px}
+  .mc-track .mc-bar{position:relative;flex:1 1 auto;height:7px;border-radius:999px;
+    background:rgba(20,44,44,.9);border:1px solid rgba(126,240,198,.2);overflow:hidden}
+  .mc-track .mc-bar i{display:block;height:100%;width:2%;border-radius:999px;
+    background:linear-gradient(90deg,#2fd1a6,#7ef0c6 60%,#e6fff6);transition:width .5s ease}
+  .mc-track .mc-next{font-size:10px;color:#9fd8c6;white-space:nowrap;flex:0 0 auto}
+  .mc-legs{display:flex;flex-direction:column;gap:4px}
+  .mc-leg{display:flex;align-items:center;gap:6px;font-size:11px;color:#cfdcf8}
+  .mc-leg .mc-ico{flex:0 0 auto;width:14px;text-align:center}
+  .mc-leg .mc-lb{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .mc-leg .mc-num{font-family:'Galmuri11',monospace;font-size:10px;color:#9fb0d4;flex:0 0 auto}
+  .mc-leg.done{color:#c9ffe9}
+  .mc-leg.done .mc-num{color:#7ef0c6}
+  .mc-leg.done .mc-lb{text-decoration:none}
+  .mc-leg.done .mc-ico{color:#7ef0c6}
+  .mc-reward{margin:0;font-size:10.5px;line-height:1.5;color:#9fd8c6}
+
+  /* 주제 추천 */
+  .pick-suggest{display:flex;flex-direction:column;gap:6px;margin:8px 0 2px}
+  .pick-suggest .ps-head{font-size:10.5px;letter-spacing:.06em;color:#b9a8e6}
+  .pick-suggest button{text-align:left;border:1px solid rgba(201,167,255,.35);border-radius:12px;
+    background:rgba(28,20,52,.72);color:#f2eaff;padding:9px 11px;cursor:pointer;display:flex;
+    flex-direction:column;gap:2px}
+  .pick-suggest button b{font-family:"Hahmlet",serif;font-size:13.5px;font-weight:600;line-height:1.4;
+    word-break:keep-all}
+  .pick-suggest button span{font-size:10.5px;color:#b9a8e6;line-height:1.45;
+    display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+  .pick-suggest button:active{transform:scale(.99)}
+
+  /* 항해 등급 · 배지 */
+  .summary-rank{display:flex;align-items:center;gap:12px;margin:11px 0 3px;padding:10px 12px;
+    border:1px solid rgba(255,214,140,.3);border-radius:14px;
+    background:linear-gradient(135deg,rgba(54,40,12,.6),rgba(12,20,40,.9))}
+  .summary-rank .sr-grade{font-family:'Galmuri11',monospace;font-size:30px;line-height:1;font-weight:700;
+    color:#ffd98f;text-shadow:0 0 16px rgba(255,190,90,.55)}
+  .summary-rank .sr-copy{min-width:0;flex:1 1 auto;display:flex;flex-direction:column;gap:2px}
+  .summary-rank .sr-copy b{font-family:"Hahmlet",serif;font-size:15px;color:#fff3d9}
+  .summary-rank .sr-copy span{font-size:11px;color:#c9b6a4;line-height:1.45}
+  .sr-badges{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+  .sr-badge{font-size:10px;border:1px solid var(--line);border-radius:999px;padding:2px 7px;color:#7d8bb4}
+  .sr-badge.got{border-color:rgba(255,214,140,.5);color:#ffe3b0;background:rgba(255,214,140,.1)}
 
   /* ================= 선실 ================= */
   #room{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;
@@ -367,6 +440,8 @@
     z-index:60;background:rgba(14,22,44,.96);border:1px solid rgba(127,215,255,.4);color:#dff0ff;
     padding:10px 16px;border-radius:12px;font-size:12.5px;box-shadow:var(--shadow);max-width:86vw;
     text-align:center;line-height:1.5}
+  /* 주장 시트를 열어 둔 채 알림이 뜨면 초안을 가리지 않도록 위쪽에 띄운다 */
+  .toast.top{bottom:auto;top:calc(72px + env(safe-area-inset-top))}
 
   /* ================= 선실 · 2D 픽셀 캐빈 ================= */
   /* 좁은 화면에서는 주제 바를 두 줄로 — 위: 뒤로·초대·타이머 / 아래: 주제·질문 전체 폭 */
@@ -603,6 +678,14 @@
   #room{height:100vh;height:100dvh}
   .cabin-stage{min-height:170px}
   .stage-panel{max-height:46vh;-webkit-overflow-scrolling:touch}
+  /* 모바일은 한 화면에 주장까지 함께 보이도록 미션 카드를 한 줄로 압축한다 */
+  @media (max-width:767px){
+    .mission-card{padding:8px 11px;gap:5px}
+    .mc-legs{flex-direction:row;flex-wrap:wrap;gap:4px 12px}
+    .mc-leg .mc-lb{display:none}
+    .mc-leg .mc-num{color:#dbe9ff}
+    .mc-reward{font-size:10px}
+  }
 
   /* 태블릿 · 넓은 화면: 좌우 2단 — 왼쪽 선실 캔버스+조이스틱, 오른쪽 연료·주제·토론·투표 패널 */
   @media (min-width:768px){
@@ -872,6 +955,7 @@
         <div id="wait-actions" class="wait-actions hidden">
           <button id="btn-start" class="btn primary" type="button">출항</button>
           <button id="btn-start-ai" class="btn ghost" type="button">🤖 AI 승무원 태우고 출항</button>
+          <button id="btn-start-auto" class="btn ghost" type="button">🎲 추천 주제로 바로 시작</button>
         </div>
         <button id="btn-leave" class="btn ghost small" type="button">정거장으로 내리기</button>
         <button id="btn-invite2" class="btn ghost small" type="button">🔗 초대 링크 복사</button>
@@ -895,6 +979,18 @@
         <span class="fp" id="fuel-pct-2">0%</span>
       </div>
       <div id="typing" class="typing hidden"><span class="dots"><i></i><i></i><i></i></span><span id="typing-text"></span></div>
+      <div id="mission-card" class="mission-card hidden">
+        <div class="mc-head">
+          <span class="label">🧭 항해 미션</span>
+          <span id="mc-stage" class="mc-stage">출항 준비</span>
+        </div>
+        <div class="mc-track">
+          <span class="mc-bar"><i id="mc-bar"></i></span>
+          <span id="mc-next" class="mc-next"></span>
+        </div>
+        <div id="mc-legs" class="mc-legs"></div>
+        <p id="mc-reward" class="mc-reward"></p>
+      </div>
       <div id="spot-card" class="spot-card">
         <div class="spot-card-head">
           <span class="label">🎤 스포트라이트</span>
@@ -933,6 +1029,9 @@
         <p id="pick-title" class="pick-title">주제를 고르는 차례</p>
         <p id="pick-copy" class="fine"></p>
         <div id="pick-custom" class="custom-box">
+          <div id="pick-suggest" class="pick-suggest">
+            <span class="ps-head">🎲 주제를 고르기 번거로울 땐 — 하나만 누르면 바로 시작</span>
+          </div>
           <input id="pick-title-input" type="text" maxlength="34" autocomplete="off"
                  placeholder="일상 고민, 인간관계, 심오한 질문 등 아무 주제나 적어 보세요">
           <textarea id="pick-q-input" rows="2" maxlength="240"
@@ -975,6 +1074,14 @@
           <div class="stat"><b id="stat-agree">0</b><span>공감</span></div>
           <div class="stat"><b id="stat-disagree">0</b><span>반박</span></div>
         </div>
+        <div id="summary-rank" class="summary-rank hidden">
+          <span id="summary-grade" class="sr-grade">A</span>
+          <div class="sr-copy">
+            <b id="summary-title">성좌의 항해사</b>
+            <span id="summary-rank-note"></span>
+            <div id="summary-badges" class="sr-badges"></div>
+          </div>
+        </div>
         <div id="summary-top" class="quote hidden">
           <span class="q-label">가장 많은 공감을 받은 주장</span>
           <p id="top-text"></p>
@@ -1008,6 +1115,21 @@
       <button class="sheet-close" data-room-close type="button" aria-label="닫기">✕</button>
     </div>
     <div class="sheet-body">
+      <div id="claim-live" class="claim-live">
+        <div class="cl-head">
+          <span class="label">🎤 지금 무대</span>
+          <span id="claim-live-new" class="cl-new hidden">새 주장</span>
+        </div>
+        <p id="claim-live-body" class="cl-body">아직 무대가 비어 있어요.</p>
+        <div class="cl-foot">
+          <span id="claim-live-author" class="cl-who"></span>
+          <span id="claim-live-counts" class="cl-cnt"></span>
+        </div>
+        <div class="cl-actions">
+          <button id="claim-live-agree" class="cl-btn agree" type="button">👍 공감 달기</button>
+          <button id="claim-live-disagree" class="cl-btn dis" type="button">⚡ 반박 달기</button>
+        </div>
+      </div>
       <p class="fine">핵심 주장을 한 문장으로 올리면 그 주장이 모닥불 앞 스포트라이트를 차지합니다. 다른 승무원들이 공감과 반박으로 답하고, 그 답이 생각 연료가 됩니다. 횟수 제한 없이 얼마든지 올릴 수 있어요(도배 방지를 위해 연속 전송은 잠깐씩 기다려 주세요).</p>
       <textarea id="claim-input" rows="4" maxlength="400" placeholder="예: 먼저 연락하는 쪽이 더 용기 있는 사람이라고 봐요."></textarea>
       <p id="claim-err" class="err hidden"></p>
@@ -1109,10 +1231,68 @@
     return h >>> 0;
   }
 
+  /* ===================================================================
+     다른 접속자 이동 동기화
+     서버 스냅샷은 폴링(1.2초)과 내 이동 응답(0.85초) 두 곳에서 서로 다른
+     시각으로 도착한다. 예전에는 늦게 도착한 오래된 스냅샷이 새 목표를
+     덮어써서 다른 사람 캐릭터가 뒤로 튕겼다. 지금은
+       ① 스냅샷의 서버 시각(at)을 비교해 오래된 것은 버리고,
+       ② 두 스냅샷 사이 이동 속도로 목표를 앞으로 예측(extrapolate)하고,
+       ③ 뒤로 가는 보정(롤백)은 천천히 따라가게 해서 튕김 없이 부드럽게 만든다.
+     =================================================================== */
+  var NET_SNAP = 560;        // 이보다 멀면(끊겼다 돌아온 경우만) 바로 붙인다
+  var NET_PREDICT = 0.9;     // 예측을 앞으로 내다보는 최대 시간(초)
+  var NET_BACK = 110;        // 뒤로 가는 보정의 최대 속도(px/초) — 튕김 대신 미끄러짐
+
+  function netApply(o, sx, sy, at, moving){
+    if (sx == null || sy == null) return false;
+    if (at != null && o.at != null && at < o.at - 0.0005) return false;  // 늦게 도착한 옛 스냅샷
+    var dtS = (at != null && o.at != null) ? (at - o.at) : 0;
+    if (dtS > 0.12 && dtS < 8){
+      var vx = (sx - o.sx) / dtS, vy = (sy - o.sy) / dtS;
+      var sp = Math.sqrt(vx*vx + vy*vy), cap = 320;
+      if (sp > cap){ vx = vx * cap / sp; vy = vy * cap / sp; }
+      o.vx = (o.vx || 0) * 0.35 + vx * 0.65;
+      o.vy = (o.vy || 0) * 0.35 + vy * 0.65;
+    }
+    if (!moving){ o.vx = 0; o.vy = 0; }
+    o.sx = sx; o.sy = sy;
+    if (at != null) o.at = at;
+    o.atLocal = performance.now() / 1000;
+    return true;
+  }
+
+  function netFollow(o, dt, nowSec, walkRate){
+    var age = Math.max(0, Math.min(NET_PREDICT, nowSec - (o.atLocal || nowSec)));
+    var tx = o.sx + (o.vx || 0) * age;
+    var ty = o.sy + (o.vy || 0) * age;
+    var dx = tx - o.x, dy = ty - o.y;
+    var d = Math.sqrt(dx*dx + dy*dy);
+    if (o.fresh || d > NET_SNAP){       // 처음 본 접속자·아주 오래 끊긴 경우만 스냅
+      o.x = tx; o.y = ty;
+      o.fresh = false;
+      d = 0;
+    }
+    if (d > 0.35){
+      // 예측이 지나쳐 되돌아오는 값(롤백)은 느리게 — 앞으로 가는 보정은 민첩하게
+      var back = ((o.vx || o.vy) ? (dx * (o.vx || 0) + dy * (o.vy || 0)) < 0 : false);
+      var step = d * (1 - Math.exp(-(back ? 6 : 14) * dt));
+      if (back) step = Math.min(step, NET_BACK * dt);
+      o.x += dx / d * step;
+      o.y += dy / d * step;
+      o.moving = step > 0.35;
+    } else {
+      o.moving = false;
+    }
+    if (o.moving) o.walk = (o.walk || 0) + dt * (walkRate || 9.5);
+  }
+
   var toastTimer = null;
   function toast(msg){
     var t = $("toast");
     t.textContent = msg;
+    var sheet = $("claim-sheet");
+    t.classList.toggle("top", !!(sheet && !sheet.classList.contains("hidden")));
     t.classList.remove("hidden");
     clearTimeout(toastTimer);
     toastTimer = setTimeout(function(){ t.classList.add("hidden"); }, 3400);
@@ -1431,18 +1611,10 @@
     clampCamera();
 
     /* 다른 접속자 */
+    var nowSec = now / 1000;
     for (var id in others){
       if (!Object.prototype.hasOwnProperty.call(others, id)) continue;
-      var o = others[id];
-      var odx = o.tx - o.x, ody = o.ty - o.y;
-      var od = Math.sqrt(odx*odx + ody*ody);
-      if (od > 260){ o.x = o.tx; o.y = o.ty; od = 0; }
-      else if (od > 0.4){
-        var kk = Math.min(1, dt * 5.5);
-        o.x += odx * kk; o.y += ody * kk;
-      }
-      o.moving = od > 1.6 || o.moving;
-      if (o.moving) o.walk = (o.walk || 0) + dt * 11.5;
+      netFollow(others[id], dt, nowSec, 11.5);
     }
 
     /* NPC 배회 */
@@ -2168,6 +2340,7 @@
         "background:rgba(0,0,0,.82);color:#9ff;font:10px/1.35 monospace;padding:6px 8px;" +
         "border-radius:8px;pointer-events:none;white-space:pre-wrap";
       document.body.appendChild(diagEl);
+      window.__agoraPeek = netSnapshot;
       setInterval(diagUpdate, 1000);
       diagUpdate();
     } catch (e) {}
@@ -2186,7 +2359,23 @@
         diagProbe,
         "err " + DRAW_ERR_LOGGED + " " + (LAST_DRAW_ERR || "-")
       ].join("\n");
+      window.__agoraNet = netSnapshot();
     } catch (e) {}
+  }
+
+  /* 점검 스크립트가 다른 접속자 위치 보정을 프레임마다 관찰할 수 있게 내보낸다 */
+  function netSnapshot(){
+    try {
+      var inRoom = !$("room").classList.contains("hidden");
+      var src = inRoom ? (C.others || {}) : (others || {});
+      var dump = {};
+      for (var id in src){
+        if (!Object.prototype.hasOwnProperty.call(src, id)) continue;
+        var o = src[id];
+        dump[id] = { x: o.x, y: o.y, sx: o.sx, sy: o.sy, at: o.at, moving: !!o.moving };
+      }
+      return { inRoom: inRoom, others: dump };
+    } catch (e) { return { inRoom: false, others: {} }; }
   }
 
   function spriteCells(pal, opts, dir, frame){
@@ -2475,12 +2664,18 @@
       var o = others[p.id];
       if (!o){
         o = others[p.id] = {
-          x: p.x, y: p.y, tx: p.x, ty: p.y, dir: p.dir, moving: !!p.moving, walk: 0,
+          x: p.x, y: p.y, sx: p.x, sy: p.y, tx: p.x, ty: p.y, vx: 0, vy: 0, at: null,
+          atLocal: performance.now() / 1000, fresh: true,
+          dir: p.dir, moving: !!p.moving, walk: 0,
           nickname: p.nickname, palette: paletteFor(p.nickname), seed: Math.random() * 6
         };
       } else {
-        o.tx = p.x; o.ty = p.y; o.dir = p.dir || o.dir;
-        o.moving = !!p.moving && (Math.abs(o.tx - o.x) + Math.abs(o.ty - o.y) > 1.2);
+        if (netApply(o, p.x, p.y, res.now, p.moving)){
+          if (!p.moving && o.moving && Math.abs(o.sx - o.x) + Math.abs(o.sy - o.y) < 2){
+            o.moving = false;
+          }
+        }
+        o.dir = p.dir || o.dir;
         o.nickname = p.nickname;
       }
     });
@@ -2873,7 +3068,8 @@
     replying: false, replyKind: "agree", replyTargetId: null,
     claimBusy: false, replyBusy: false,
     phase: null, fuel: null, lastTopicKey: "", lastClaimId: null, lastPhase: null,
-    summaryData: null, lastNoticeRoom: null, lastNoticeAt: 0, crewSig: ""
+    summaryData: null, lastNoticeRoom: null, lastNoticeAt: 0, crewSig: "",
+    composerOpen: false, composerSeenId: null, pollMs: null
   };
 
   var joy2 = { active: false, id: null, dx: 0, dy: 0, R: 32 };
@@ -3454,17 +3650,7 @@
 
     for (var id in C.others){
       if (!Object.prototype.hasOwnProperty.call(C.others, id)) continue;
-      var o = C.others[id];
-      var odx = o.tx - o.x, ody = o.ty - o.y;
-      var od = Math.sqrt(odx * odx + ody * ody);
-      if (od > 240){ o.x = o.tx; o.y = o.ty; od = 0; }
-      else if (od > 0.4){
-        var k = Math.min(1, dt * 6);
-        o.x += odx * k;
-        o.y += ody * k;
-      }
-      o.moving = od > 1.6;
-      if (o.moving) o.walk = (o.walk || 0) + dt * 9.5;
+      netFollow(C.others[id], dt, now, 9.5);
     }
 
     if (C.dirty && now - C.lastSync > 0.85){
@@ -3523,11 +3709,11 @@
         moving: C.me.moving ? 1 : 0
       }
     }).then(function(res){
-      if (res && res.crew) applyCrewPositions(res.crew);
+      if (res && res.crew) applyCrewPositions(res.crew, res.now);
     }).catch(function(){});
   }
 
-  function applyCrewPositions(crew){
+  function applyCrewPositions(crew, at){
     if (!crew) return;
     var seen = {};
     crew.forEach(function(c){
@@ -3536,14 +3722,15 @@
       var o = C.others[c.id];
       if (!o){
         C.others[c.id] = {
-          x: c.x, y: c.y, tx: c.x, ty: c.y, dir: c.dir || "up",
+          x: c.x, y: c.y, sx: c.x, sy: c.y, vx: 0, vy: 0, at: at || null,
+          atLocal: performance.now() / 1000, fresh: true,
+          tx: c.x, ty: c.y, dir: c.dir || "up",
           moving: !!c.moving, walk: 0, nickname: c.nickname,
           persona: c.persona || null,
           palette: paletteFor(c.nickname)
         };
       } else {
-        o.tx = c.x;
-        o.ty = c.y;
+        netApply(o, c.x, c.y, at, c.moving);
         o.dir = c.dir || o.dir;
         o.nickname = c.nickname;
         o.persona = c.persona || null;
@@ -3604,6 +3791,7 @@
     $("wait-panel").classList.toggle("hidden", mode !== "waiting");
     $("summary-main").classList.toggle("hidden", mode !== "finished");
     $("spot-card").classList.toggle("hidden", mode !== "debating");
+    $("mission-card").classList.toggle("hidden", mode !== "debating");
     $("pick-card").classList.toggle("hidden", mode !== "picking");
     $("vote-card").classList.toggle("hidden", mode !== "voting");
     $("btn-claim").classList.toggle("hidden", mode !== "debating");
@@ -3799,7 +3987,7 @@
         cabinCamera();
       }
     }
-    applyCrewPositions(data.crew);
+    applyCrewPositions(data.crew, data.now);
     applyEmotes(data.emotes || []);
     $("crew-count").textContent = String((data.crew || []).length);
     var crewSig = (data.crew || []).map(function(c){ return c.id + "|" + c.nickname; }).join(",");
@@ -3814,7 +4002,11 @@
       R.lastNoticeAt = notice.at || 0;
     } else if (notice.at && notice.at > (R.lastNoticeAt || 0)){
       R.lastNoticeAt = notice.at;
-      if (notice.text) toast("👋 " + notice.text);
+      /* 항해가 끝난 화면에서는 단계 알림을 띄우지 않고, 알림이 이미 이모지로 시작하면 👋를 붙이지 않는다 */
+      if (notice.text && r.status !== "finished"){
+        var pre = /^[가-힣A-Za-z0-9\u3131-\u318E]/.test(notice.text) ? "👋 " : "";
+        toast(pre + notice.text);
+      }
     }
 
     var st = data.stage || { current: null, timeline: [] };
@@ -3871,6 +4063,7 @@
 
     showMode(r.status);
     renderStage(st);
+    renderMission(r.status === "debating" ? data.mission : null);
     renderTyping(data.typing || []);
     if (r.status === "waiting") renderWaiting(data);
     if (r.status === "picking") renderPick(data.pick, r);
@@ -3918,9 +4111,76 @@
       return;
     }
     $("pick-title").textContent = "당신 차례예요 🔥";
-    $("pick-copy").textContent = "이번 6분 동안 이야기할 주제를 직접 적어 주세요. " + p.remaining +
-      "초 안에 정하지 않으면 AI 승무원이 대신 골라 드려요.";
+    $("pick-copy").textContent = "직접 적어도 되고, 아래 추천 주제를 그냥 누르면 바로 6분이 시작돼요. " +
+      p.remaining + "초 안에 정하지 않으면 AI 승무원이 대신 골라 드려요.";
     form.classList.remove("hidden");
+    renderPickSuggestions(p);
+  }
+
+  var pickSuggestSig = "";
+  function renderPickSuggestions(p){
+    var box = $("pick-suggest");
+    if (!box) return;
+    var list = (p && p.suggestions) || [];
+    var sig = list.map(function(t){ return t.title; }).join("|");
+    if (sig === pickSuggestSig && box.querySelectorAll("button").length === list.length) return;
+    pickSuggestSig = sig;
+    var head = box.querySelector(".ps-head");
+    box.textContent = "";
+    if (head) box.appendChild(head);
+    list.forEach(function(t, i){
+      var b = el("button");
+      b.type = "button";
+      b.appendChild(el("b", null, "🎲 " + t.title));
+      b.appendChild(el("span", null, t.question || ""));
+      b.addEventListener("click", function(){ sendPickSuggest(i, b, t); });
+      box.appendChild(b);
+    });
+  }
+
+  var pickSuggestBusy = false;
+  function sendPickSuggest(index, btn, topic){
+    if (pickSuggestBusy) return;
+    pickSuggestBusy = true;
+    if (btn) btn.disabled = true;
+    var body = { suggest: true, index: index };
+    if (topic && topic.title){ body.title = topic.title; body.question = topic.question || ""; }
+    api("api/pick", { method: "POST", body: body })
+      .then(function(data){
+        R.lastSig = "";
+        renderRoom(data);
+        toast("🎲 추천 주제로 6분 이야기를 시작했어요");
+      })
+      .catch(function(e){
+        toast(e.message || "주제를 꺼내지 못했어요.");
+        if (btn) btn.disabled = false;
+      })
+      .then(function(){ pickSuggestBusy = false; });
+  }
+
+  function renderMission(m){
+    var card = $("mission-card");
+    if (!card) return;
+    if (!m){ card.classList.add("hidden"); return; }
+    card.classList.remove("hidden");
+    var pct = Math.round(Math.max(0, Math.min(1, m.ratio || 0)) * 100);
+    $("mc-bar").style.width = Math.max(2, pct) + "%";
+    $("mc-stage").textContent = (m.stage_emoji || "🪵") + " " + (m.stage_name || "출항 준비") + " · " + pct + "%";
+    $("mc-next").textContent = m.arrived
+      ? ("🌟 " + (m.constellation || "") + " 도착")
+      : ("다음 단계 " + (m.next_at || 0) + "%");
+    var box = $("mc-legs");
+    box.textContent = "";
+    (m.legs || []).forEach(function(leg){
+      var row = el("div", "mc-leg" + (leg.done ? " done" : ""));
+      row.title = leg.label + " (" + leg.have + "/" + leg.need + ")";
+      row.setAttribute("aria-label", leg.label + " " + leg.have + " of " + leg.need);
+      row.appendChild(el("span", "mc-ico", leg.done ? "✓" : leg.emoji));
+      row.appendChild(el("span", "mc-lb", leg.label));
+      row.appendChild(el("span", "mc-num", leg.done ? "완료" : (leg.have + "/" + leg.need)));
+      box.appendChild(row);
+    });
+    $("mc-reward").textContent = m.reward || "";
   }
 
   function renderVote(v, r){
@@ -3960,6 +4220,72 @@
     box.classList.remove("hidden");
   }
 
+  /* --------- 주장 타이핑 중에도 무대를 또렷이 — 새 주장 알림 --------- */
+  var claimLiveTimer = null;
+  function openClaimComposer(){
+    R.composerOpen = true;
+    R.composerSeenId = R.stage && R.stage.current ? R.stage.current.id : null;
+    $("claim-err").classList.add("hidden");
+    $("room-scrim").classList.add("soft");   // 배경을 흐리지 않는다
+    openRoomSheet("claim-sheet");
+    renderClaimLive(false);
+    startPoll(1000);                          // 새 주장을 빨리 알아채도록 조금 더 자주
+  }
+
+  function closeClaimComposer(){
+    R.composerOpen = false;
+    $("room-scrim").classList.remove("soft");
+    var box = $("claim-live");
+    if (box) box.classList.remove("flash");
+    var badge = $("claim-live-new");
+    if (badge) badge.classList.add("hidden");
+    clearTimeout(claimLiveTimer);
+    if (R.room && R.room.room && R.room.room.status !== "finished") startPoll(POLL_MS);
+  }
+
+  function renderClaimLive(flash){
+    var box = $("claim-live");
+    if (!box) return;
+    var cur = R.stage && R.stage.current;
+    var body = $("claim-live-body");
+    var badge = $("claim-live-new");
+    if (!cur){
+      body.textContent = "아직 무대가 비어 있어요. 첫 주장을 올려 보세요.";
+      body.classList.add("empty");
+      $("claim-live-author").textContent = "";
+      $("claim-live-counts").textContent = "";
+      $("claim-live-agree").disabled = true;
+      $("claim-live-disagree").disabled = true;
+      return;
+    }
+    body.classList.remove("empty");
+    body.textContent = cur.body;
+    $("claim-live-author").textContent =
+      (cur.is_ai ? "🤖 " : "🎙 ") + cur.nickname + (cur.is_me ? " (나)" : " · 방금 올라옴");
+    $("claim-live-counts").textContent = "👍 " + cur.agrees + " · ⚡ " + cur.disagrees;
+    $("claim-live-agree").disabled = !!cur.is_me;
+    $("claim-live-disagree").disabled = !!cur.is_me;
+    if (flash){
+      box.classList.remove("flash");
+      void box.offsetWidth;
+      box.classList.add("flash");
+      badge.classList.remove("hidden");
+      clearTimeout(claimLiveTimer);
+      claimLiveTimer = setTimeout(function(){
+        box.classList.remove("flash");
+        badge.classList.add("hidden");
+      }, 7000);
+    }
+    try { body.scrollTop = 0; } catch (e) {}
+  }
+
+  function replyFromComposer(kind){
+    var cur = R.stage && R.stage.current;
+    if (!cur || cur.is_me) return;
+    closeRoomSheets();   // 쓰던 주장 초안은 시트 안에 그대로 남는다
+    openReply(kind);
+  }
+
   /* --------- 스포트라이트 무대 카드 --------- */
   function renderStage(stage){
     R.stage = stage || { current: null, timeline: [], count: 0 };
@@ -3974,6 +4300,16 @@
       $("spot-cnt").textContent = "👍 " + cur.agrees + " ⚡ " + cur.disagrees;
     } else {
       banner.classList.add("hidden");
+    }
+
+    /* 주장을 타이핑하는 중이면 새 주장을 바로 읽을 수 있게 시트 안 무대를 갱신한다 */
+    if (R.composerOpen){
+      var isNew = cur && cur.id !== R.composerSeenId;
+      renderClaimLive(!!isNew);
+      R.composerSeenId = cur ? cur.id : null;
+      if (isNew && !cur.is_me){
+        toast("🎤 " + cur.nickname + " 님이 새 주장을 올렸어요 — 읽고 답해 보세요");
+      }
     }
 
     var sig = !cur ? "none" : [
@@ -4155,6 +4491,14 @@
     lines.push("📊 주장 " + (s.claims || 0) + " · 공감 " + (s.agrees || 0) +
       " · 반박 " + (s.disagrees || 0) + " · 6분 라운드 " + (s.round_count || 0) +
       " · 생각 연료 " + (s.fuel || 0));
+    if (s.grade){
+      lines.push("🏅 항해 등급 " + s.grade + " · " + (s.title || "항해사") +
+        (s.best_fuel ? (" · 라운드 최고 연료 " + s.best_fuel + "%") : ""));
+    }
+    var gotBadges = (s.badges || []).filter(function(b){ return b.got; });
+    if (gotBadges.length){
+      lines.push("🎖 배지: " + gotBadges.map(function(b){ return b.emoji + " " + b.label; }).join(" · "));
+    }
     if (s.top_agree){
       lines.push("👍 가장 많은 공감: “" + s.top_agree.body + "” — " +
         s.top_agree.nickname + (s.top_agree.is_ai ? "(AI)" : ""));
@@ -4255,6 +4599,36 @@
     var when = new Date();
     var dateStr = when.getFullYear() + ". " + (when.getMonth() + 1) + ". " + when.getDate();
     g.fillText((r.name || "항해 요약") + " · " + dateStr, 80, 246);
+
+    /* 항해 등급 · 배지 */
+    if (s.grade){
+      var gx = W - 80, gy = 208;
+      g.textAlign = "center";
+      g.fillStyle = "rgba(54,40,12,.85)";
+      rr(g, gx - 148, gy - 56, 148, 112, 24); g.fill();
+      g.strokeStyle = "rgba(255,214,140,.55)";
+      g.lineWidth = 3;
+      rr(g, gx - 148, gy - 56, 148, 112, 24); g.stroke();
+      g.fillStyle = "#ffd98f";
+      g.font = "700 58px 'Galmuri11','JetBrains Mono',monospace";
+      g.fillText(s.grade, gx - 74, gy + 8);
+      g.fillStyle = "#c9b6a4";
+      g.font = "500 19px 'Pretendard',sans-serif";
+      g.fillText(s.title || "항해사", gx - 74, gy + 42);
+      g.textAlign = "left";
+    }
+    if (s.badges && s.badges.length){
+      var cx0 = 80, cy0 = 284;
+      g.font = "600 19px 'Pretendard',sans-serif";
+      s.badges.forEach(function(b){
+        var btxt = b.emoji + " " + b.label;
+        var bwid = g.measureText(btxt).width;
+        if (cx0 + bwid > W - 200) return;
+        g.fillStyle = b.got ? "#ffe3b0" : "rgba(150,168,206,.34)";
+        g.fillText(btxt, cx0, cy0);
+        cx0 += bwid + 16;
+      });
+    }
 
     g.fillStyle = "#ffb86b";
     g.font = "600 25px 'Pretendard',sans-serif";
@@ -4444,6 +4818,23 @@
     $("summary-sub").textContent = (s.claims || 0) + "개의 주장과 " + (s.replies || 0) +
       "개의 공감·반박, 모닥불에 쌓인 생각 연료 " + (s.fuel || 0) + "로 항해를 마쳤습니다.";
 
+    var rank = $("summary-rank");
+    if (s.grade){
+      rank.classList.remove("hidden");
+      $("summary-grade").textContent = s.grade;
+      $("summary-title").textContent = (s.grade === "S" ? "🌟 " : "") + (s.title || "항해사");
+      $("summary-rank-note").textContent = (s.grade_note || "") +
+        " · 라운드 최고 연료 " + (s.best_fuel || 0) + "%" +
+        (s.arrived_rounds ? (" · 성좌 " + (s.arrived_rounds) + "회 도착") : "");
+      var bb = $("summary-badges");
+      bb.textContent = "";
+      (s.badges || []).forEach(function(b){
+        bb.appendChild(el("span", "sr-badge" + (b.got ? " got" : ""), b.emoji + " " + b.label));
+      });
+    } else {
+      rank.classList.add("hidden");
+    }
+
     var top = $("summary-top");
     if (s.top_agree){
       top.classList.remove("hidden");
@@ -4513,9 +4904,13 @@
   }
 
   /* --------- 폴링 --------- */
-  function startPoll(){
-    if (R.pollTimer) return;
-    R.pollTimer = setInterval(pollRoom, 1800);
+  var POLL_MS = 1200;   // 다른 승무원 위치가 더 촘촘히 들어오면 이동이 훨씬 부드럽다
+  function startPoll(ms){
+    ms = ms || R.pollMs || POLL_MS;
+    if (R.pollTimer && R.pollMs === ms) return;
+    if (R.pollTimer) clearInterval(R.pollTimer);
+    R.pollMs = ms;
+    R.pollTimer = setInterval(pollRoom, ms);
   }
   function stopPoll(){
     if (R.pollTimer){ clearInterval(R.pollTimer); R.pollTimer = null; }
@@ -4565,6 +4960,7 @@
     $("claim-sheet").classList.add("hidden");
     $("timeline-sheet").classList.add("hidden");
     $("crew-sheet").classList.add("hidden");
+    closeClaimComposer();
   }
 
   /* --------- 이벤트 --------- */
@@ -4622,10 +5018,11 @@
     setupCabinJoystick();
 
     $("btn-claim").addEventListener("click", function(){
-      $("claim-err").classList.add("hidden");
-      openRoomSheet("claim-sheet");
+      openClaimComposer();
       setTimeout(function(){ try { $("claim-input").focus(); } catch (e) {} }, 80);
     });
+    $("claim-live-agree").addEventListener("click", function(){ replyFromComposer("agree"); });
+    $("claim-live-disagree").addEventListener("click", function(){ replyFromComposer("disagree"); });
     $("claim-send").addEventListener("click", sendClaim);
     $("claim-input").addEventListener("keydown", function(e){
       if (e.key === "Enter" && (e.metaKey || e.ctrlKey)){ e.preventDefault(); sendClaim(); }
@@ -4657,6 +5054,14 @@
       api("api/start", { method: "POST", body: { with_ai: true } })
         .then(function(data){ R.lastSig = ""; renderRoom(data); })
         .catch(function(e){ toast(e.message); });
+    });
+    $("btn-start-auto").addEventListener("click", function(){
+      var btn = $("btn-start-auto");
+      btn.disabled = true;
+      api("api/start", { method: "POST", body: { with_ai: true, auto_topic: true } })
+        .then(function(data){ R.lastSig = ""; renderRoom(data); toast("🎲 추천 주제로 항해를 시작했어요"); })
+        .catch(function(e){ toast(e.message); })
+        .then(function(){ btn.disabled = false; });
     });
 
     $("btn-end").addEventListener("click", function(){ requestEnd($("btn-end")); });

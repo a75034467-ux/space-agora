@@ -58,6 +58,25 @@ REPLY_LIMIT = 180
 SPOTLIGHT_IDLE = 46      # 이만큼 무대가 비면 AI 승무원이 스스로 주장을 올린다
 FUEL_MAX = 100           # 생각 연료 게이지 만땅
 
+# 항해 미션 — 라운드마다 생각 연료 단계와 개인 미션 3개를 달성하면 보상을 준다.
+FUEL_STAGES = (
+    (25, "불씨", "🔥"),
+    (50, "모닥불", "🏕"),
+    (75, "횃불", "🕯"),
+    (100, "별빛 항로", "🌟"),
+)
+CONSTELLATIONS = ("리라", "오리온", "카시오페이아", "백조자리", "독수리자리", "북극성")
+MISSION_CLAIMS = 3        # 미션 1: 한 라운드에 내 주장 3개
+MISSION_REPLIES = 6       # 미션 2: 한 라운드에 공감·반박 6개
+MISSION_AI = 1            # 미션 3: AI 철학자와 주고받기 1회
+# 항해 등급 — 주장·공감·반박·라운드를 점수로 환산한다.
+GRADES = (
+    (80, "S", "별빛 항해사", "모닥불이 꺼지지 않은 항해였습니다"),
+    (45, "A", "성좌의 항해사", "주장과 반박이 고르게 오간 항해였습니다"),
+    (20, "B", "모닥불 승무원", "불씨를 잘 지핀 항해였습니다"),
+    (0, "C", "첫 항해자", "다음 항해에서 더 멀리 가 볼 수 있습니다"),
+)
+
 # 공개 웹 안전장치
 CLAIM_COOLDOWN = 3.0     # 같은 승무원의 연속 주장 간격(초)
 REPLY_COOLDOWN = 3.0     # 같은 승무원의 연속 공감/반박 간격(초)
@@ -1536,6 +1555,8 @@ ROOM_EXTRA_COLUMNS = (
     ("last_tick", "REAL"),
     ("notice", "TEXT"),
     ("notice_at", "REAL"),
+    ("fuel_stage", "INTEGER NOT NULL DEFAULT 0"),
+    ("pick_suggest", "TEXT"),
 )
 
 CREW_EXTRA_COLUMNS = (
@@ -1726,6 +1747,13 @@ def fuel_of(conn, room, now):
                 + (SELECT COUNT(*) FROM claim_replies WHERE room_id=? AND visible_at<=? AND kind='disagree') * 8""",
         (room["id"], now, room["id"], now, room["id"], now),
     ).fetchone()[0] or 0
+    stage = sum(1 for th, _name, _emoji in FUEL_STAGES if value >= th)
+    if stage:
+        _th, stage_name, stage_emoji = FUEL_STAGES[stage - 1]
+    else:
+        stage_name, stage_emoji = "출항 준비", "🪵"
+    next_at = FUEL_STAGES[stage][0] if stage < len(FUEL_STAGES) else None
+    const = CONSTELLATIONS[(max(1, rno) - 1) % len(CONSTELLATIONS)]
     return {
         "value": value,
         "max": FUEL_MAX,
@@ -1735,7 +1763,120 @@ def fuel_of(conn, room, now):
         "agrees": ag,
         "disagrees": di,
         "round": rno,
+        "stage": stage,
+        "stage_name": stage_name,
+        "stage_emoji": stage_emoji,
+        "stages": [{"at": th, "name": nm, "emoji": em} for th, nm, em in FUEL_STAGES],
+        "next_at": next_at,
+        "constellation": const,
+        "arrived": stage >= len(FUEL_STAGES),
     }
+
+
+def mission_payload(conn, room, uid, now):
+    """이번 라운드의 항해 미션 — 생각 연료 단계 + 내가 달성할 목표 3가지."""
+    rno = int(room["round_no"] or 0)
+    fuel = fuel_of(conn, room, now)
+    mine_claims = conn.execute(
+        "SELECT COUNT(*) FROM claims WHERE room_id=? AND round_no=? AND user_id=? AND visible_at<=?",
+        (room["id"], rno, uid, now),
+    ).fetchone()[0] or 0
+    mine_replies = conn.execute(
+        "SELECT COUNT(*) FROM claim_replies WHERE room_id=? AND round_no=? AND user_id=? AND visible_at<=?",
+        (room["id"], rno, uid, now),
+    ).fetchone()[0] or 0
+    # AI 철학자와 주고받기 — 내 주장에 AI가 답했거나, 내가 AI 주장에 답한 경우
+    ai_touch = conn.execute(
+        """SELECT COUNT(*) FROM claim_replies r JOIN claims c ON c.id = r.claim_id
+           WHERE r.room_id=:room AND r.round_no=:round AND r.visible_at<=:now
+             AND ((r.user_id=:uid AND c.is_ai=1) OR (c.user_id=:uid AND r.is_ai=1))""",
+        {"room": room["id"], "round": rno, "now": now, "uid": uid},
+    ).fetchone()[0] or 0
+    legs = [
+        {"id": "claim", "emoji": "🎤", "label": "주장 %d개 올리기" % MISSION_CLAIMS,
+         "have": mine_claims, "need": MISSION_CLAIMS, "done": mine_claims >= MISSION_CLAIMS},
+        {"id": "reply", "emoji": "⚡", "label": "공감·반박 %d개 남기기" % MISSION_REPLIES,
+         "have": mine_replies, "need": MISSION_REPLIES, "done": mine_replies >= MISSION_REPLIES},
+        {"id": "ai", "emoji": "🤖", "label": "AI 철학자와 주고받기",
+         "have": ai_touch, "need": MISSION_AI, "done": ai_touch >= MISSION_AI},
+    ]
+    cleared = sum(1 for l in legs if l["done"])
+    all_done = cleared >= len(legs)
+    if all_done:
+        reward = "🌟 ‘모닥불 지킴이’ 배지 — 이번 라운드 미션 완수"
+    elif cleared:
+        reward = "별빛 조각 %d/3 — 미션 3개를 모두 채우면 배지" % cleared
+    else:
+        reward = "미션을 하나씩 채워 별빛 조각을 모아 보세요"
+    return {
+        "fuel": fuel["value"],
+        "ratio": fuel["ratio"],
+        "stage": fuel["stage"],
+        "stage_name": fuel["stage_name"],
+        "stage_emoji": fuel["stage_emoji"],
+        "stages": fuel["stages"],
+        "next_at": fuel["next_at"],
+        "constellation": fuel["constellation"],
+        "arrived": fuel["arrived"],
+        "legs": legs,
+        "cleared": cleared,
+        "total": len(legs),
+        "all_done": all_done,
+        "reward": reward,
+    }
+
+
+def note_fuel_stage(conn, room, now):
+    """생각 연료가 새 단계에 닿으면 배 전체에 알림을 남긴다(성좌 도착 · 단계 돌파)."""
+    if int(room["round_no"] or 0) <= 0 or room["status"] != "debating":
+        return room
+    fuel = fuel_of(conn, room, now)
+    stage = fuel["stage"]
+    if stage <= int(room["fuel_stage"] or 0):
+        return room
+    if fuel["arrived"]:
+        text = ("🌟 생각 연료 100% — 별빛 항로 ‘" + fuel["constellation"] +
+                "’에 도착! 모두 ‘별빛 항해’ 배지를 얻었습니다")
+    else:
+        text = ("🔥 생각 연료 " + str(FUEL_STAGES[stage - 1][0]) + "% — " +
+                fuel["stage_emoji"] + " " + fuel["stage_name"] + " 단계 돌파!")
+    conn.execute(
+        "UPDATE rooms SET fuel_stage=?, notice=?, notice_at=?, last_tick=? WHERE id=?",
+        (stage, text, now, now, room["id"]),
+    )
+    return fetch_room(conn, room["id"])
+
+
+def suggest_topics(conn, room, limit=3):
+    """주제를 정하는 차례에 한 번에 고를 수 있는 추천 주제 — 이 항해에서 쓴 주제는 뺀다.
+
+    같은 차례(라운드·순번)에는 같은 목록을 돌려준다. 화면이 1.2초마다 갱신될 때
+    추천 카드가 다른 주제로 바뀌어 누르려던 주제를 놓치는 일을 막는다.
+    """
+    key = "%d:%d" % (int(room["round_no"] or 0), int(room["pick_turn"] or 0))
+    saved = None
+    raw = room["pick_suggest"] if "pick_suggest" in room.keys() else None
+    if raw:
+        try:
+            data = json.loads(raw)
+            if isinstance(data, dict) and data.get("key") == key and data.get("list"):
+                saved = data["list"]
+        except (ValueError, TypeError):
+            saved = None
+    if saved:
+        return saved
+    taken = recent_titles(conn, room["id"])
+    pool = [t for t in AI_TOPIC_BANK if t["title"] not in taken]
+    if len(pool) < limit:
+        pool = list(AI_TOPIC_BANK)
+    picks = random.sample(pool, min(limit, len(pool)))
+    out = [{"title": t["title"], "question": t["question"], "field": t.get("field", "")}
+           for t in picks]
+    conn.execute(
+        "UPDATE rooms SET pick_suggest=? WHERE id=?",
+        (json.dumps({"key": key, "list": out}, ensure_ascii=False), room["id"]),
+    )
+    return out
 
 
 def pick_payload(conn, room, uid, now):
@@ -1759,6 +1900,8 @@ def pick_payload(conn, room, uid, now):
         "used": [TOPIC_BY_ID[i]["title"] for i in used if i in TOPIC_BY_ID],
         "note": room["pick_note"] or "",
         "limit": PICK_SECONDS,
+        "suggestions": suggest_topics(conn, room),
+        "auto_note": "추천 주제로 바로 시작할 수 있어요 — 주제를 직접 적지 않아도 됩니다",
     }
 
 
@@ -1854,7 +1997,8 @@ def choose_topic(conn, room, now, topic_id=None, title=None, question=None,
         """UPDATE rooms SET topic_id=?, title=?, question=?, custom=?, accent=?,
              round_no=?, status='debating', started_at=?, pick_deadline=NULL,
              vote_deadline=NULL, spotlight_claim=NULL, spotlight_at=NULL,
-             used_topics=?, pick_note=?, last_tick=? WHERE id=?""",
+             used_topics=?, pick_note=?, fuel_stage=0, pick_suggest=NULL,
+             last_tick=? WHERE id=?""",
         (tid, ttl, quest, custom, acc, rno, now, json.dumps(used),
          note or (picker_nick + "이(가) 골랐습니다"), now, room["id"]),
     )
@@ -1943,7 +2087,8 @@ def close_vote(conn, room, now):
         note = "찬반 투표 " + str(yes) + ":" + str(no) + " — 같은 주제로 한 번 더"
         conn.execute(
             """UPDATE rooms SET status='debating', round_no=?, started_at=?, vote_deadline=NULL,
-                 spotlight_claim=NULL, spotlight_at=NULL, pick_note=?, last_tick=? WHERE id=?""",
+                 spotlight_claim=NULL, spotlight_at=NULL, pick_note=?, fuel_stage=0,
+                 last_tick=? WHERE id=?""",
             (new_rno, now, note, now, room["id"]),
         )
         t = topic_of(room)
@@ -1989,6 +2134,7 @@ def tick_room(conn, room, now):
     elif status == "debating":
         if room["started_at"] and now >= room["started_at"] + DEBATE_SECONDS:
             return open_vote(conn, room, now)
+        return note_fuel_stage(conn, room, now)
     elif status == "voting":
         v = vote_payload(conn, room, "", now)
         if now >= (room["vote_deadline"] or now) or v["all_voted"]:
@@ -2038,7 +2184,7 @@ def lobby_state(conn, uid, now):
             me = item
         else:
             players.append(item)
-    return {"me": me, "players": players, "ships": ship_list(conn, uid, now)}
+    return {"me": me, "players": players, "ships": ship_list(conn, uid, now), "now": now}
 
 
 def ship_list(conn, uid, now):
@@ -2416,6 +2562,43 @@ def summary_payload(conn, room, uid, now):
             "claims": n,
         })
 
+    # 항해 등급 · 칭호 · 배지 — 라운드별로 모닥불에 쌓인 연료의 최고치까지 본다.
+    round_fuel = {}
+    for r in conn.execute(
+        "SELECT round_no, COUNT(*) AS n FROM claims WHERE room_id=? AND visible_at<=? GROUP BY round_no",
+        (room["id"], now),
+    ).fetchall():
+        round_fuel[r["round_no"]] = round_fuel.get(r["round_no"], 0) + (r["n"] or 0) * 14
+    for r in conn.execute(
+        """SELECT round_no, kind, COUNT(*) AS n FROM claim_replies
+           WHERE room_id=? AND visible_at<=? GROUP BY round_no, kind""",
+        (room["id"], now),
+    ).fetchall():
+        round_fuel[r["round_no"]] = round_fuel.get(r["round_no"], 0) + \
+            (r["n"] or 0) * (6 if r["kind"] == "agree" else 8)
+    best_fuel = max(round_fuel.values()) if round_fuel else 0
+    arrived_rounds = sum(1 for v in round_fuel.values() if v >= FUEL_MAX)
+    ai_touch_total = conn.execute(
+        """SELECT COUNT(*) FROM claim_replies r JOIN claims c ON c.id = r.claim_id
+           WHERE r.room_id=? AND r.visible_at<=? AND (c.is_ai<>r.is_ai)""",
+        (room["id"], now),
+    ).fetchone()[0] or 0
+    score = len(items) * 3 + total_agrees * 2 + total_disagrees * 2 + \
+        len(rounds) * 4 + arrived_rounds * 15
+    grade, title, grade_note = GRADES[-1][1], GRADES[-1][2], GRADES[-1][3]
+    for th, g, t, n in GRADES:
+        if score >= th:
+            grade, title, grade_note = g, t, n
+            break
+    badges = [
+        {"id": "claim", "emoji": "🎤", "label": "첫 주장", "got": len(items) >= 1},
+        {"id": "agree", "emoji": "👍", "label": "공감의 손", "got": total_agrees >= 5},
+        {"id": "spark", "emoji": "⚡", "label": "토론의 불꽃", "got": total_disagrees >= 5},
+        {"id": "ai", "emoji": "🤖", "label": "AI와 겨룬 자", "got": ai_touch_total >= 1},
+        {"id": "star", "emoji": "🌟", "label": "별빛 항로 도착", "got": arrived_rounds >= 1},
+    ]
+    const = CONSTELLATIONS[(max(1, len(rounds)) - 1) % len(CONSTELLATIONS)]
+
     return {
         "claims": len(items),
         "replies": total_replies,
@@ -2428,6 +2611,14 @@ def summary_payload(conn, room, uid, now):
         "rounds": rounds,
         "round_count": len(rounds),
         "fuel": fuel_of(conn, room, now)["total"],
+        "best_fuel": best_fuel,
+        "arrived_rounds": arrived_rounds,
+        "constellation": const,
+        "score": score,
+        "grade": grade,
+        "title": title,
+        "grade_note": grade_note,
+        "badges": badges,
         "crew_lines": [{"nickname": k, "count": v} for k, v in speaker],
         "timeline": list(reversed(items)),
         "duration": DEBATE_SECONDS,
@@ -2512,6 +2703,7 @@ def room_payload(conn, room, uid, now=None):
         "me": me,
         "stage": stage,
         "fuel": fuel,
+        "mission": mission_payload(conn, room, uid, now),
         "pick": pick,
         "vote": votes,
         "emotes": emote_payload(conn, room["id"], now),
@@ -3108,6 +3300,7 @@ def start():
     uid = user_id()
     data = request.get_json(silent=True) or {}
     with_ai = bool(data.get("with_ai"))
+    auto_topic = bool(data.get("auto_topic"))
     now = time.time()
     with tx() as conn:
         room = active_room(conn, uid)
@@ -3132,13 +3325,24 @@ def start():
         if total < 2:
             return json_error("출항하려면 승무원이 2명 이상이어야 해요. AI 승무원을 태워보세요.", 409)
 
-        capacity = total if personas else room["capacity"]
+        capacity = int(room["capacity"] or MIN_CAPACITY)
+        if personas:
+            # AI를 태웠다고 정원을 현재 인원수로 덮어쓰지 않는다 —
+            # 남은 자리를 다른 승무원이 탈 수 있도록 최소 한 자리는 비워 둔다.
+            capacity = min(MAX_CAPACITY, max(capacity, total + 1))
+        note = "출항 — 첫 번째 승무원이 이번 라운드의 주제를 정합니다"
+        if auto_topic:
+            note = "출항 — 추천 주제로 바로 이야기를 시작합니다"
         conn.execute(
             """UPDATE rooms SET status='picking', pick_turn=0, pick_deadline=?, round_no=0,
-                 used_topics='[]', pick_note=?, capacity=?, started_at=NULL, last_tick=? WHERE id=?""",
-            (now + PICK_SECONDS, "출항 — 첫 번째 승무원이 이번 라운드의 주제를 정합니다",
-             capacity, now, room["id"]),
+                 used_topics='[]', pick_note=?, capacity=?, started_at=NULL, fuel_stage=0,
+                 last_tick=? WHERE id=?""",
+            (now + PICK_SECONDS, note, capacity, now, room["id"]),
         )
+        room = fetch_room(conn, room["id"])
+        if auto_topic:
+            room = auto_choose_topic(conn, room, now, picker_nick="",
+                                     note="추천 주제로 항해를 시작했습니다 — 6분 이야기 시작")
         room = tick_room(conn, fetch_room(conn, room["id"]), now)
 
         return jsonify(ok=True, **room_payload(conn, room, uid, now))
@@ -3268,7 +3472,7 @@ def room_move():
             "UPDATE crew SET x=?, y=?, dir=?, moving=? WHERE room_id=? AND user_id=?",
             (x, y, d, moving, room["id"], uid),
         )
-        return jsonify(ok=True, crew=crew_positions(conn, room["id"]))
+        return jsonify(ok=True, crew=crew_positions(conn, room["id"]), now=now)
 
 
 @app.post("/api/emote")
@@ -3447,7 +3651,27 @@ def pick_topic():
             return json_error("이번 차례는 " + who + "님이에요.", 403)
         topic_id = str(data.get("topic_id") or "").strip()
         new_room = None
-        if topic_id in TOPIC_BY_ID:
+        if data.get("suggest") or data.get("auto"):
+            # 주제를 직접 적지 않아도 되는 한 번 클릭 — 추천 주제 중 하나로 바로 시작한다.
+            picks = suggest_topics(conn, room)
+            if not picks:
+                return json_error("추천 주제를 꺼내지 못했어요.", 409)
+            try:
+                idx = int(data.get("index") or 0)
+            except (TypeError, ValueError):
+                idx = 0
+            pick = picks[idx % len(picks)]
+            sent_title = mask_profanity(str(data.get("title") or "").strip())[:TITLE_LIMIT]
+            if len(sent_title) >= 2:
+                # 화면에 보였던 그 주제를 그대로 쓴다 (목록이 달라졌더라도 누른 주제가 시작된다)
+                pick = {"title": sent_title,
+                        "question": mask_profanity(str(data.get("question") or "").strip())[:QUESTION_LIMIT]}
+            new_room = choose_topic(
+                conn, room, now, title=pick["title"], question=pick["question"],
+                picker_nick=picker["nickname"],
+                note=picker["nickname"] + "이(가) 추천 주제로 바로 시작했습니다",
+            )
+        elif topic_id in TOPIC_BY_ID:
             new_room = choose_topic(
                 conn, room, now, topic_id=topic_id, picker_nick=picker["nickname"],
                 note=picker["nickname"] + "이(가) 골랐습니다",
