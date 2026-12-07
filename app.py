@@ -1938,6 +1938,25 @@ MOVES = {
     },
 }
 
+# 내 주장에 달린 반박·지적에 답할 때 (짧아도 흘려보내지 않는다)
+CHALLENGE = {
+    "socrates": (
+        "내가 단정했나? 그렇다면 어느 부분이 지나쳤는지 짚어보게. 나머지는 그대로 두고.",
+        "그 지적을 받아들이겠네. 다만 ‘사람마다 다르다’는 말도 하나의 단정 아닌가?",
+        "좋네. 그럼 내 말에서 무엇을 빼야 자네가 받아들일 수 있나?",
+    ),
+    "plato": (
+        "단정이라는 지적, 받아들이네. 다만 자네 말도 하나의 형식을 세운 것일세.",
+        "그렇다면 우리가 무엇을 단정하지 않고 말할 수 있는지부터 정해보게.",
+        "지적은 옳네. 그러나 ‘다 다르다’고 말하는 순간 기준도 함께 사라지네.",
+    ),
+    "nietzsche": (
+        "단정했다고? 그럼 자네는 단정하지 않고 말해보게. 어디까지가 자네 확신인가.",
+        "그 지적이 자네를 편하게 만드나? ‘사람마다 다르다’로 물러서는 동안 아무것도 정해지지 않네.",
+        "그럼 자네 기준으로 다시 말해보게. 남의 기준을 빌리지 말고.",
+    ),
+}
+
 MOVE_SETS = {
     "socrates": ("gap", "premise", "definition", "reverse", "condition",
                  "experience", "question", "deepen", "pullback", "vague"),
@@ -2081,10 +2100,12 @@ def _context_slots(ctx):
     return slots
 
 
-def _move_types(persona, kind, analysis, off_topic):
+def _move_types(persona, kind, analysis, off_topic, challenged=False):
     """입장·근거·주제 이탈 여부에 따라 쓸 수 있는 논점을 고른다."""
     order = []
-    if analysis.get("vague"):
+    if challenged and (analysis.get("thin") or analysis.get("vague")):
+        order += ["challenge"] * 6      # 내 주장에 달린 지적에는 먼저 답한다
+    elif analysis.get("vague"):
         order += ["vague"] * 6
     elif analysis.get("thin"):
         order += ["thin"] * 6
@@ -2105,7 +2126,7 @@ def _move_types(persona, kind, analysis, off_topic):
                   "rule", "structure", "origin", "herd", "choice", "strength",
                   "whole", "long"]
     order += ["premise", "gap", "deepen", "definition", "interest", "structure"]
-    have = set(MOVES[persona])
+    have = set(MOVES[persona]) | ({"challenge"} if persona in CHALLENGE else set())
     picked = []
     for t in order:
         if t in have and t not in picked:
@@ -2153,7 +2174,8 @@ def build_reply(room, persona, kind, target, ctx=None, avoid=None):
         if hook_sel is None:
             hook_sel = _pick_tt(HOOKS[persona], slots, bodies, tone=kind)
     hook_tone, hook = hook_sel if hook_sel else ("neutral", None)
-    move_types = _move_types(persona, kind, a, off_topic)
+    move_types = _move_types(persona, kind, a, off_topic,
+                             challenged=bool(ctx.get("reply_target")))
     used_by_hook = _needs(hook) if hook else set()
     forbid_slots = (used_by_hook & {"q", "r"})
     q_val, r_val = slots.get("q") or "", slots.get("r") or ""
@@ -2161,8 +2183,12 @@ def build_reply(room, persona, kind, target, ctx=None, avoid=None):
         # 인용 구절과 근거 구절이 겹치면 한 문장에서 두 번 인용하지 않는다
         forbid_slots = {"q", "r"} if forbid_slots else set()
     move, fallback = None, None
+    # 짧은 말·주제 이탈·질문에는 그 상황에 맞는 논점을 먼저 쓴다
+    special = bool(move_types) and move_types[0] in ("thin", "vague", "pullback",
+                                                     "question", "challenge")
     for mtype in move_types[:5]:
-        pool = [("neutral", x) for x in MOVES[persona][mtype]]
+        source = CHALLENGE[persona] if mtype == "challenge" else MOVES[persona].get(mtype)
+        pool = [("neutral", x) for x in (source or ())]
         if "k" not in used_by_hook:
             # 훅이 개념을 말하지 않았으면 논점이 개념을 붙잡게 한다
             with_k = [t for t in pool if "k" in _needs(t[1])]
@@ -2172,13 +2198,17 @@ def build_reply(room, persona, kind, target, ctx=None, avoid=None):
             continue
         if fallback is None:
             fallback = cand
+        if special and mtype == move_types[0]:
+            move = cand
+            break
         if "k" in used_by_hook or "k" in _needs(cand):
             move = cand
             break
     move = move or fallback
     if not move:
         for mtype in move_types[:3]:
-            move = _pick_template([("neutral", x) for x in MOVES[persona][mtype]],
+            source = CHALLENGE[persona] if mtype == "challenge" else MOVES[persona].get(mtype)
+            move = _pick_template([("neutral", x) for x in (source or ())],
                                   slots, bodies)
             if move:
                 break
@@ -3871,7 +3901,7 @@ def bot_personas(conn, room_id):
 
 def schedule_claim_replies(conn, room, claim_id, claim_body, now,
                            exclude_persona=None, forced_kind=None, force=False,
-                           target_nick="", target_is_ai=False):
+                           target_nick="", target_is_ai=False, target_is_reply=False):
     """올라온 주장에 AI 승무원 1~2명이 공감/반박 한 줄을 단다 (지연 공개)."""
     personas = [p for p in bot_personas(conn, room["id"]) if p != exclude_persona]
     if not personas:
@@ -3888,6 +3918,8 @@ def schedule_claim_replies(conn, room, claim_id, claim_body, now,
     used = recent_ai_lines(conn, room["id"])
     base_ctx = dialog_context(conn, room, claim_id, claim_body, target_nick,
                               target_is_ai, now)
+    if target_is_reply:
+        base_ctx["reply_target"] = True
     delay = random.uniform(4.5, 8.0)
     for persona in personas[:count]:
         ctx = dict(base_ctx, self=PERSONAS[persona]["name"])
@@ -4601,7 +4633,8 @@ def claim_reply_new():
         if random.random() < 0.75:
             schedule_claim_replies(conn, room, claim_id, body, now,
                                    forced_kind=("disagree" if kind == "agree" else "agree"),
-                                   force=True, target_nick=me["nickname"])
+                                   force=True, target_nick=me["nickname"],
+                                   target_is_reply=True)
         return jsonify(ok=True, reply_id=rid, claim_id=claim_id,
                        **room_payload(conn, fetch_room(conn, room["id"]), uid, now))
 
