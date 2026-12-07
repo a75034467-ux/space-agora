@@ -54,7 +54,7 @@ ROOM_IDLE = 60 * 30      # 30분 동안 아무도 폴링하지 않은 항해는 
 # 주장 · 공감/반박
 CLAIM_LIMIT = 400
 REPLY_LIMIT = 180
-CLAIM_PER_ROUND = 4      # 한 라운드에서 한 사람이 올릴 수 있는 주장 수
+# 주장·공감/반박 횟수 제한은 두지 않는다 — 도배 방지는 아래 쿨타임(최소 간격)만 담당한다.
 SPOTLIGHT_IDLE = 46      # 이만큼 무대가 비면 AI 승무원이 스스로 주장을 올린다
 FUEL_MAX = 100           # 생각 연료 게이지 만땅
 
@@ -2849,7 +2849,6 @@ def load():
         cabin=CABIN,
         fire=CABIN["fire"],
         claim_limit=CLAIM_LIMIT,
-        claim_per_round=CLAIM_PER_ROUND,
         reply_limit=REPLY_LIMIT,
         station={"name": "우주 정거장 아고라", "spawn": SPAWN, "world": {"w": WORLD_W, "h": WORLD_H}},
     )
@@ -3376,12 +3375,6 @@ def claim_new():
         left = cooldown_left(conn, "claims", room["id"], uid, now, CLAIM_COOLDOWN)
         if left:
             return json_error("주장을 너무 빨리 올렸어요 — %d초 뒤에 다시 올려 주세요." % left, 429)
-        mine = conn.execute(
-            "SELECT COUNT(*) FROM claims WHERE room_id=? AND user_id=? AND is_ai=0 AND round_no=?",
-            (room["id"], uid, int(room["round_no"] or 0)),
-        ).fetchone()[0]
-        if mine >= CLAIM_PER_ROUND:
-            return json_error("이번 라운드에서 올릴 수 있는 주장을 다 채웠어요 (라운드당 최대 %d). 다음 라운드를 기다려 주세요." % CLAIM_PER_ROUND, 409)
         cid = add_claim(conn, room, uid, me["nickname"], body, now)
         schedule_claim_replies(conn, room, cid, body, now)
         return jsonify(ok=True, claim_id=cid,
@@ -3424,12 +3417,6 @@ def claim_reply_new():
         left = cooldown_left(conn, "claim_replies", room["id"], uid, now, REPLY_COOLDOWN)
         if left:
             return json_error("공감·반박을 너무 빨리 올렸어요 — %d초 뒤에 다시 남겨 주세요." % left, 429)
-        already = conn.execute(
-            "SELECT COUNT(*) FROM claim_replies WHERE claim_id=? AND user_id=?",
-            (claim_id, uid),
-        ).fetchone()[0]
-        if already >= 3:
-            return json_error("한 주장에는 세 번까지 답할 수 있어요.", 409)
         rid = add_claim_reply(conn, claim_id, room, uid, me["nickname"], kind, body, now)
         # 가끔 AI가 내 의견에 반응한다
         if random.random() < 0.5:

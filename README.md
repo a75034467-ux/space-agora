@@ -50,6 +50,7 @@
 ### 2. 🔥 모닥불 6분 순환 자유 토론 & 생각 연료
 선실 한가운데 모닥불이 타오르고, 라운드마다 새 주제가 깔립니다. 한 라운드는 **6분(360초)**.
 차례가 되면 스포트라이트가 나를 비추고 **주장**을 올리고, 다른 승무원은 **공감(👍)** 또는 **반박(⚡)** 으로 답합니다. 주장 +14 · 공감 +6 · 반박 +8씩 **생각 연료** 게이지가 차오릅니다.
+주장·공감·반박에는 **횟수 제한이 없습니다** — 한 라운드에 몇 번이든 올릴 수 있고, 한 주장에 몇 번이든 답할 수 있습니다(도배 방지를 위한 3초 최소 간격만 있습니다).
 6분이 지나면 **"한 번 더 논쟁할까?" 찬반 투표**(40초)가 열리고, AI 승무원들도 각자 표를 던집니다.
 연료가 아직 적으면 "더 하자" 쪽으로, 게이지가 가득 차면 "충분히 나눴다" 쪽으로 기웁니다.
 6분이 짧아서 말이 길어지면 자연스럽게 핵심만 남습니다.
@@ -110,10 +111,13 @@ PORT=5000 gunicorn app:app --bind 0.0.0.0:$PORT --workers 1 --threads 4
 python tests/smoke_test.py                        # 임시 포트에 앱을 띄워 전 흐름을 HTTP로 점검
 SERVER=gunicorn python tests/smoke_test.py        # 배포와 같은 gunicorn 명령으로 점검
 TEST_PORT=5090 DATA_DIR=/tmp/agora-test python tests/smoke_test.py
+python tests/mobile_view_test.py                  # 390×844 화면에서 긴 주제 줄바꿈·주장/공감 반복 점검(Playwright)
 ```
 
 두 명의 접속자가 로비 입장 → 방 생성 → 입장 → 출항 → 주제 정하기 → 주장/반박까지,
 초대 링크 탑승·이모지 리액션·쿨타임·비속어 마스킹·방장 강퇴·AI 바로 체험을 함께 확인하고 서버를 내립니다.
+주장·공감·반박에 횟수 제한이 없는지(한 라운드에 주장 5개, 한 주장에 답 4개)도 확인합니다.
+`mobile_view_test.py`는 Playwright(Chromium)가 설치돼 있어야 하며, 스크린샷을 `reports/space-agora-mobile/`에 남깁니다.
 
 ## 🧱 기술 스택
 
@@ -135,6 +139,7 @@ space-agora/
 ├── Procfile            # gunicorn 실행 명령
 ├── render.yaml         # Render 블루프린트
 ├── tests/smoke_test.py # 앱을 띄워 전 흐름을 HTTP로 점검
+├── tests/mobile_view_test.py # 390×844 모바일 화면 점검(Playwright)
 └── docs/               # README용 배너·스크린샷
 ```
 

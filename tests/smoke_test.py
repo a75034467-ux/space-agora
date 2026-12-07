@@ -3,7 +3,9 @@
 실제 포트에 앱을 띄워 GET / · /api/health 와 두 승무원의 로비 입장 → 방 생성 →
 입장 → 주제 정하기 → 주장/반박 흐름을 HTTP로 확인하고 서버를 내린다.
 초대 링크 탑승, 이모지 리액션, 전송 쿨타임, 비속어 마스킹, 방장 강퇴,
-AI랑 바로 체험 흐름까지 함께 점검한다.
+AI랑 바로 체험 흐름까지 함께 점검한다. 주장·공감·반박에 횟수 제한이 없는지
+(한 라운드에 주장 5개, 한 주장에 답 4개)도 함께 확인하고,
+모바일 주제 바가 ... 로 잘리지 않는 CSS가 들어갔는지 정적으로 검사한다.
 
     python tests/smoke_test.py            # python app.py 로 기동
     SERVER=gunicorn python tests/smoke_test.py   # 배포와 같은 gunicorn으로 기동
@@ -96,6 +98,23 @@ try:
                    "agora.guide_seen", "/?room=", "api/emote", "AI랑 바로 체험", "결과 카드 저장"):
         if needle not in html:
             failures.append("GET / 응답에 %r 없음" % needle)
+    # 모바일 주제 바(제목·질문) 줄바꿈 CSS — ... 생략 금지
+    for needle in (".rbar .mid .ti{display:block",
+                   ".rbar .mid .q{display:block",
+                   "@media (max-width:767px)",
+                   ".rbar .mid{order:3;flex:1 1 100%;text-align:left}"):
+        if needle not in html:
+            failures.append("모바일 주제 바 CSS 누락: %r" % needle)
+    if "#room-question{margin:1px 0 0;font-size:10.5px;line-height:1.45;color:#8fa4cc;" not in html:
+        failures.append("#room-question 주제 바 규칙이 없음")
+    for sel in ("#room-question{margin:1px 0 0", ".rbar .mid .ti{display:block", ".rbar .mid .q{display:block"):
+        block = html.split(sel)[1].split("}")[0] if sel in html else ""
+        if "white-space:normal" not in block:
+            failures.append("%s 가 줄바꿈(white-space:normal)이 아님: %r" % (sel, block))
+        if "ellipsis" in block or "nowrap" in block:
+            failures.append("%s 가 아직 … 로 잘림: %r" % (sel, block))
+    if "라운드마다 4개까지" in html:
+        failures.append("주장 횟수 제한 안내 문구가 남아 있음")
     status, payload, _ = call("GET", "/api/health")
     if not (payload or {}).get("ok"):
         failures.append("/api/health ok 아님: %s" % payload)
@@ -172,6 +191,41 @@ try:
             failures.append("반박 등록 실패: %s" % cid_room)
     else:
         failures.append("현재 주장 없음 — 반박 테스트 불가")
+
+    print("== 횟수 제한 없음 — 한 주장에 공감·반박 4번")
+    if cur.get("id"):
+        for i in range(3):
+            time.sleep(3.2)
+            _, pmore, _ = call("POST", "/api/reply", ua,
+                               {"claim_id": cur["id"], "kind": "agree" if i % 2 else "disagree",
+                                "body": "같은 주장에 %d번째로 다는 의견입니다." % (i + 2)})
+            if not (pmore or {}).get("ok"):
+                failures.append("한 주장에 %d번째 답이 막힘(횟수 제한): %s" % (i + 2, pmore))
+        _, pa4, _ = call("GET", "/api/room", ua)
+        same_claim = None
+        for cl in [((pa4 or {}).get("stage") or {}).get("current") or {}] + \
+                   list(((pa4 or {}).get("stage") or {}).get("timeline") or []):
+            if cl.get("id") == cur["id"]:
+                same_claim = cl
+        reply_total = (same_claim or {}).get("reply_count") or 0
+        print("  같은 주장에 달린 답(전체):", reply_total)
+        if reply_total < 4:
+            failures.append("한 주장에 답 4개가 쌓이지 않음: %s" % reply_total)
+
+    print("== 횟수 제한 없음 — 한 라운드에 주장 5번")
+    time.sleep(3.2)
+    ok_claims = 0
+    for i in range(5):
+        if i:
+            time.sleep(3.2)
+        _, pfive, _ = call("POST", "/api/claim", ua, {"body": "연속 주장 %d번째 — 라운드 횟수 제한 확인." % (i + 1)})
+        if (pfive or {}).get("ok"):
+            ok_claims += 1
+        else:
+            failures.append("한 라운드에 %d번째 주장이 막힘(횟수 제한): %s" % (i + 1, pfive))
+    print("  라운드 안에서 올린 주장:", ok_claims, "개(기대 5)")
+    if ok_claims < 5:
+        failures.append("주장 횟수 제한이 남아 있음: %d/5" % ok_claims)
 
     print("== 이모지 리액션 (다른 승무원 화면에 보이는지)")
     _, pem, _ = call("POST", "/api/emote", ua, {"emoji": "👏"})
